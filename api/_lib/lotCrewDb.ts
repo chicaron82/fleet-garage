@@ -16,7 +16,7 @@ export interface CrewPayload {
   leftOff?: { userId: string; name: string }[];
 }
 
-interface Loaded { members: CrewMember[]; leftOff: { userId: string; name: string }[] }
+interface Loaded { members: CrewMember[]; leftOff: { userId: string; name: string }[]; rows: RosterRow[] }
 
 async function loadMembers(db: SupabaseClient, nowMs: number): Promise<Loaded> {
   const day = shiftBusinessDate(new Date(nowMs));
@@ -44,12 +44,12 @@ async function loadMembers(db: SupabaseClient, nowMs: number): Promise<Loaded> {
   });
   const leftOff = offIds.map(id => ({ userId: id, name: (byId.get(id)?.name as string) ?? '' }))
     .sort((a, b) => a.name.localeCompare(b.name));
-  return { members: crewOf(rows, day, nowMs, new Set(offIds)), leftOff };
+  return { members: crewOf(rows, day, nowMs, new Set(offIds)), leftOff, rows };
 }
 
 export async function loadCrew(db: SupabaseClient, nowMs: number, withNames: boolean): Promise<CrewPayload> {
-  const { members, leftOff } = await loadMembers(db, nowMs);
-  return { summary: crewSummary(members), ...(withNames ? { members, leftOff } : {}) };
+  const { members, leftOff, rows } = await loadMembers(db, nowMs);
+  return { summary: crewSummary(members, rows), ...(withNames ? { members, leftOff } : {}) };
 }
 
 /** Leave someone off the crew line, or bring them back (migration 155). */

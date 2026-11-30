@@ -5,6 +5,7 @@
 import { useState } from 'react';
 import { BAY_DIRTIES_MAX, isBayStale, whenOf } from '../../lib/lotBay';
 import { hapticLight } from '../../lib/haptics';
+import { NOT_IN_FG } from '../../lib/lotCrew';
 import type { LotBayState } from '../../hooks/useLotBay';
 import type { BayField, useBayTapsSignedIn } from '../../hooks/useBayTaps';
 import type { UndoNote } from '../../hooks/useUndoNote';
@@ -16,9 +17,11 @@ const TONE = {
   dirties: { box: 'bg-red-50 dark:bg-red-900/20', label: 'text-red-800 dark:text-red-300', quick: 'text-red-700 dark:text-red-400' },
 } as const;
 
-function Quick({ n, word, sign, tone, onTap }: { n: number; word: string; sign: '−' | '+'; tone: string; onTap: () => void }) {
+function Quick({ n, word, sign, tone, onTap, posted = true }: { n: number; word: string; sign: '−' | '+'; tone: string; onTap: () => void; posted?: boolean }) {
+  // Disabled for no drivers on, or for no driver schedule in FG at all: say which (2026-11-30, two kinds of zero).
+  const off = posted ? `${word}: no drivers on` : `${word}: driver schedule not in FG yet`;
   return (
-    <button type="button" onClick={onTap} disabled={n < 1} aria-label={n < 1 ? `${word}: no drivers on` : `${word} ${n}, one per driver on`}
+    <button type="button" onClick={onTap} disabled={n < 1} aria-label={n < 1 ? off : `${word} ${n}, one per driver on`} title={n < 1 && !posted ? NOT_IN_FG : undefined}
       className={`${SMALL} min-w-[3.6rem] px-2 grid justify-items-center content-center leading-none gap-0.5`}>
       <span className={`font-mono text-base ${tone}`}>{sign}{n}</span>
       <span className="text-[10px] font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">{word}</span>
@@ -66,7 +69,7 @@ function CountBlock({ field, value, at, nowMs, onStep, onSet, onZero, quick }: {
 }
 
 /** Both counts, with drain and fill sized to the drivers on now. `taps` is the signed-in writer. */
-export function ErinCountBlocks({ erin, taps, drivers }: { erin: LotBayState; taps: ReturnType<typeof useBayTapsSignedIn>; drivers: number }) {
+export function ErinCountBlocks({ erin, taps, drivers, driversPosted = true }: { erin: LotBayState; taps: ReturnType<typeof useBayTapsSignedIn>; drivers: number; driversPosted?: boolean }) {
   const bay = erin.bay;
   if (!bay) return null;
   const tap = (f: () => unknown) => () => { hapticLight(); void f(); };
@@ -74,10 +77,10 @@ export function ErinCountBlocks({ erin, taps, drivers }: { erin: LotBayState; ta
     <>
       <CountBlock field="cleans" value={bay.cleans} at={bay.cleansAt} nowMs={erin.nowMs}
         onStep={d => { hapticLight(); void taps.tapCleans(d); }} onSet={n => taps.setCount('cleans', n)} onZero={tap(() => taps.setCount('cleans', 0))}
-        quick={<Quick n={drivers} word="drain" sign="−" tone={TONE.cleans.quick} onTap={tap(() => taps.drain(drivers))} />} />
+        quick={<Quick n={drivers} word="drain" sign="−" tone={TONE.cleans.quick} onTap={tap(() => taps.drain(drivers))} posted={driversPosted} />} />
       <CountBlock field="dirties" value={bay.dirties} at={bay.dirtiesAt} nowMs={erin.nowMs}
         onStep={d => { hapticLight(); void taps.stepDirties(d); }} onSet={n => taps.setCount('dirties', n)} onZero={tap(() => taps.setCount('dirties', 0))}
-        quick={<Quick n={drivers} word="fill" sign="+" tone={TONE.dirties.quick} onTap={tap(() => taps.fill(drivers))} />} />
+        quick={<Quick n={drivers} word="fill" sign="+" tone={TONE.dirties.quick} onTap={tap(() => taps.fill(drivers))} posted={driversPosted} />} />
     </>
   );
 }

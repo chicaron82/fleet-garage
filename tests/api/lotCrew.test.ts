@@ -2,7 +2,7 @@
 // just shows who's scheduled (regardless if I've marked present or not)"*; sick and no-shows drop off the count.
 // docs/ticket-crew-line-is-the-schedule.md.
 import { describe, it, expect } from 'vitest';
-import { crewOf, crewRoleOf, crewSummary, winnipegInstant, type RosterRow } from '../../api/_lib/lotCrew';
+import { crewOf, crewRoleOf, crewSummary, schedulePosted, winnipegInstant, type RosterRow } from '../../api/_lib/lotCrew';
 
 const DAY = '2026-10-15';
 const at = (hhmm: string, day = DAY) => winnipegInstant(day, hhmm);
@@ -164,5 +164,26 @@ describe('called in on a day off: logged hours make you crew', () => {
   it('a day off or PTO with nothing logged is still not crew', () => {
     const off = [row('a', 'A', 'VSA', null, null, 'day-off'), row('b', 'B', 'VSA', null, null, 'pto')];
     expect(crewOf(off, NIGHT, at('19:15', NIGHT))).toEqual([]);
+  });
+});
+
+// Aaron, 2026-11-30 (docs/ticket-crew-line-schedule-not-in-fg.md): zero rows of a role = its sheet isn't in FG yet.
+describe('is the schedule in FG?', () => {
+  const vsasOnly = roster.filter(r => crewRoleOf(r.profileRole) !== 'driver');
+  it('⭐ no driver rows at all: drivers not posted, VSAs posted', () => {
+    const s = crewSummary(crewOf(vsasOnly, DAY, at('11:00')), vsasOnly);
+    expect(s.driver).toEqual({ on: 0, out: 0, posted: false });
+    expect(s.vsa.posted).toBe(true);
+  });
+  it('⭐ a driver who is OFF still proves the sheet is loaded', () => {
+    const rows = [...vsasOnly, row('rey', 'Rey', 'Driver', null, null, 'day-off')];
+    expect(schedulePosted(rows, 'driver')).toBe(true);
+    expect(crewSummary(crewOf(rows, DAY, at('11:00')), rows).driver).toEqual({ on: 0, out: 0, posted: true });
+  });
+  it('CSRs and HIRs never count as a driver or VSA schedule', () => {
+    expect(schedulePosted([row('rena', 'Rena', 'CSR', '06:30:00', '15:00:00')], 'vsa')).toBe(false);
+  });
+  it('without rows, the summary is unchanged (no flag)', () => {
+    expect(crewSummary(crewOf(roster, DAY, at('11:00'))).driver).toEqual({ on: 3, out: 0 });
   });
 });

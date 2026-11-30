@@ -14,6 +14,14 @@ describe('crewLine', () => {
   it('nobody on', () => {
     expect(crewLine({ on: 0, out: 0 })).toBe('None on right now');
   });
+  // Aaron, 2026-11-30: a role with no schedule in FG is not "none on". His words: "Schedule not in FG yet".
+  it('⭐ no schedule in FG for the role: says so, not "None on right now"', () => {
+    expect(crewLine({ on: 0, out: 0, posted: false })).toBe('Schedule not in FG yet');
+  });
+  it('posted, or an older payload with no flag: unchanged', () => {
+    expect(crewLine({ on: 0, out: 0, posted: true })).toBe('None on right now');
+    expect(crewLine({ on: 2, out: 0, posted: true })).toBe('2 on');
+  });
 });
 
 // Aaron, 2026-10-15: *"i'm thinking of removing those who's shift window has passed"* — folded, never lost.

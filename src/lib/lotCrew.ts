@@ -22,9 +22,13 @@ export interface CrewMember {
 }
 
 export interface CrewSummary {
-  vsa: { on: number; out: number };
-  driver: { on: number; out: number };
+  /** `posted: false` = no schedule of that role in FG for the day (absent on an older payload: treat as posted). */
+  vsa: { on: number; out: number; posted?: boolean };
+  driver: { on: number; out: number; posted?: boolean };
 }
+
+/** The words for a role whose schedule isn't loaded (Aaron's pick, 2026-11-30). */
+export const NOT_IN_FG = 'Schedule not in FG yet';
 
 export interface CrewPayload {
   summary: CrewSummary;
@@ -33,8 +37,9 @@ export interface CrewPayload {
   leftOff?: { userId: string; name: string }[];
 }
 
-/** "2 on · 1 out", or "None on right now". */
-export function crewLine(s: { on: number; out: number }): string {
+/** "2 on · 1 out", "None on right now", or, with no schedule in FG for the day, "Schedule not in FG yet". */
+export function crewLine(s: { on: number; out: number; posted?: boolean }): string {
+  if (s.posted === false) return NOT_IN_FG;
   if (s.on + s.out === 0) return 'None on right now';
   const parts = [`${s.on} on`];
   if (s.out) parts.push(`${s.out} out`);

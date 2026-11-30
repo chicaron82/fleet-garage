@@ -123,16 +123,27 @@ export function crewOf(
 }
 
 export interface CrewSummary {
-  vsa: { on: number; out: number };
-  driver: { on: number; out: number };
+  vsa: { on: number; out: number; posted?: boolean };
+  driver: { on: number; out: number; posted?: boolean };
 }
 
-/** Numbers only: what the read-only view gets. */
-export function crewSummary(members: readonly CrewMember[]): CrewSummary {
+/** Is that role's schedule in FG for the day at all? ANY row of the role counts, day-offs included: a loaded sheet
+ *  carries every driver, off or on (Nov 24-29: 12 driver rows a day), so zero rows means it isn't loaded yet, not
+ *  that nobody works. Two kinds of zero (Aaron, 2026-11-30, docs/ticket-crew-line-schedule-not-in-fg.md). */
+export function schedulePosted(rows: readonly RosterRow[], role: CrewRole): boolean {
+  return rows.some(r => crewRoleOf(r.profileRole) === role);
+}
+
+/** Numbers only: what the read-only view gets. With `rows`, each role also says whether its schedule is in FG. */
+export function crewSummary(members: readonly CrewMember[], rows?: readonly RosterRow[]): CrewSummary {
   const s: CrewSummary = { vsa: { on: 0, out: 0 }, driver: { on: 0, out: 0 } };
   for (const m of members) {
     if (m.out) s[m.role].out += 1;
     else if (m.onNow) s[m.role].on += 1;
+  }
+  if (rows) {
+    s.vsa.posted = schedulePosted(rows, 'vsa');
+    s.driver.posted = schedulePosted(rows, 'driver');
   }
   return s;
 }

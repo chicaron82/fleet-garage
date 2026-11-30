@@ -53,7 +53,7 @@ export function ErinCountSheet({ erin, by, onClose }: { erin: LotBayState; by: s
           <button type="button" onClick={onClose} className="text-sm font-semibold text-gray-500 dark:text-gray-400 cursor-pointer px-1">Done</button>
         </div>
 
-        <ErinCountBlocks erin={erin} taps={taps} drivers={drivers} />
+        <ErinCountBlocks erin={erin} taps={taps} drivers={drivers} driversPosted={crew?.summary.driver.posted !== false} />
 
         <button type="button" onClick={copy}
           className="w-full rounded-xl bg-fg-yellow hover:bg-fg-yellow-hi py-3.5 text-base font-bold text-black cursor-pointer">

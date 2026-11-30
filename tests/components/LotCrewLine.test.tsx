@@ -25,6 +25,13 @@ describe('LotCrewLine', () => {
     expect(screen.getByText('1 on')).toBeTruthy();
   });
 
+  // 2026-11-30: a missing VSA sheet is not an empty bay. Grey words, never the red alarm.
+  it('⭐ no VSA schedule in FG: the words, and NOT urgent', () => {
+    const { container } = render(<LotCrewLine summary={{ vsa: { on: 0, out: 0, posted: false }, driver: { on: 0, out: 0, posted: false } }} />);
+    expect(container.querySelector('[data-urgent]')).toBeNull();
+    expect(screen.getAllByText('Schedule not in FG yet')).toHaveLength(2);
+  });
+
   it('no drivers on stays quiet: the urgency is the bay', () => {
     const { container } = render(<LotCrewLine summary={crew(1, 0, 0)} />);
     expect(container.querySelector('[data-urgent]')).toBeNull();

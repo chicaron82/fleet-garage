@@ -177,7 +177,7 @@ export function LotLookoutView({ onNavigate }: { onNavigate: (s: Screen) => void
           </div>
           {onBreak && <BayBreakStrip kind={erin.bay.breakKind ?? 'break'} onBack={() => void taps.setBreak(false)}
             note={erin.bay.breakNote ?? null} onNote={n => taps.setBreak(true, 'pulled', n)} />}
-          <ErinCountBlocks erin={erin} taps={taps} drivers={crew?.summary.driver.on ?? 0} />
+          <ErinCountBlocks erin={erin} taps={taps} drivers={crew?.summary.driver.on ?? 0} driversPosted={crew?.summary.driver.posted !== false} />
         </section>
       )}
 
