@@ -70,6 +70,25 @@ export function useClosingInventory(fleet: readonly Vehicle[] = []): ClosingInve
   const [carriedStatus, setCarriedStatus] = useState<InventoryStatus | null>(restored.carriedStatus);
   const [carriedRow, setCarriedRow] = useState(restored.carriedRow);
 
+  /**
+   * ⚠️⚠️ THE SHEET BELONGS TO A DAY, AND A MOUNTED SHEET CAN OUTLIVE IT (2026-11-30,
+   * docs/ticket-closing-inventory-day-rollover.md). `today` is read every render, but the state above was only ever set
+   * at mount, so a tab left on this screen since Thursday night re-rendered on Monday holding Thursday's cars, and every
+   * save effect below wrote them as MONDAY's sheet: localStorage, the server row, and the archive (re-dating its rows).
+   * His PC did exactly that. A reload was always safe; this closes the mounted path.
+   *
+   * ⭐ The reset happens DURING render, the React pattern for state derived from a changed input: React re-runs the
+   * render before committing, so no effect ever sees the new `today` paired with yesterday's entries. Yesterday's
+   * sheet was already saved under yesterday as it was made, so nothing is lost by dropping it here.
+   */
+  const [sheetDay, setSheetDay] = useState(today);
+  if (sheetDay !== today) {
+    setSheetDay(today);
+    setEntries([]);
+    setCarriedStatus(null);
+    setCarriedRow('');
+  }
+
   // ⚠️ Writes on every change rather than on an unmount or a beforeunload: the failure this exists
   // for is the app being KILLED, which runs no cleanup. A save that only happens on a tidy exit
   // protects the case that was never in danger.
@@ -108,6 +127,8 @@ export function useClosingInventory(fleet: readonly Vehicle[] = []): ClosingInve
    * one wind it backwards and replay rows — harmless (every write is an upsert by id) but pointless.
    */
   const archivedThrough = useRef(0);
+  // A new business day archives from scratch (the high-water mark was yesterday's). Declared first, so it runs first.
+  useEffect(() => { archivedThrough.current = 0; }, [today]);
   useEffect(() => {
     if (all.length === 0) return;
     void archiveSheet(all, today, archivedThrough.current).then(mark => {
