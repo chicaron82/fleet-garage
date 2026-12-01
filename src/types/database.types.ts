@@ -150,6 +150,8 @@ export type Database = {
           plate: string
           recorded_at: string
           rental_class: string | null
+          sent_up_at: string | null
+          sent_up_by: string | null
           seq: number
           status: string
           unit_number: string | null
@@ -165,6 +167,8 @@ export type Database = {
           plate: string
           recorded_at?: string
           rental_class?: string | null
+          sent_up_at?: string | null
+          sent_up_by?: string | null
           seq?: number
           status: string
           unit_number?: string | null
@@ -180,6 +184,8 @@ export type Database = {
           plate?: string
           recorded_at?: string
           rental_class?: string | null
+          sent_up_at?: string | null
+          sent_up_by?: string | null
           seq?: number
           status?: string
           unit_number?: string | null

@@ -3,9 +3,9 @@
 // up: *"FG doesn't need to know about an ASAP vehicle. Just that something we cleaned was sent up right away and marking
 // it as such"*. Its own file because lotBayLogDb.ts is at its line cap; the rules are pure in lotBayLog.ts / lotBay.ts.
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { changedExitCount } from './lotBay.js';
+import { bayChange, changedExitCount } from './lotBay.js';
 import { moveCountSafely } from './lotCount.js';
-import { changeExitPlan, nextWasExit, type BayExit, type ChangeableExit } from './lotBayLog.js';
+import { changeExitPlan, dayBefore, nextWasExit, type BayExit, type ChangeableExit } from './lotBayLog.js';
 import { BAY_LOG_COLS, BayLogRefusal } from './lotBayLogDb.js';
 
 const SAID: Record<BayExit, string> = { clean: 'a Clean', erin: 'an Erin car', mhold: 'on M hold', bhold: 'on B hold', skip: 'bumped' };
@@ -96,4 +96,31 @@ export async function sentUpByTrip(db: SupabaseClient, plate: string, today: str
     .eq('id', newest.id).eq('exit', 'clean').eq('sent_up', false).select(BAY_LOG_COLS).maybeSingle();
   if (error) throw error;
   return { row: row ?? null };
+}
+
+/**
+ * Last night's Available car, ✈ sent up from this morning's log (migration 174, docs/ticket-clopen-carryover.md). Aaron,
+ * on a clopen: *"they'll be on the lot tomorrow morning. and i could mark them up as sent when the drivers take them"*,
+ * and *"yes it should take off a clean"*: with 2/22 at close and both gone first thing, the morning reads 0/22.
+ * The stamp first, guarded so a double tap marks once, then the cleans by the trip's own rule (tripClean: −1 a clean
+ * used, +1 its take-back). A count that can't move (already 0, or busy) leaves the mark and says so: the car did go up.
+ */
+export async function carrySent(db: SupabaseClient, id: string, sent: boolean, by: string, nowIso: string, today: string) {
+  const { data: was, error: readErr } = await db.from('closing_inventory_entries').select('plate, day, status, sent_up_at').eq('id', id).maybeSingle();
+  if (readErr) throw readErr;
+  if (!was) throw new BayLogRefusal('That car is off last night\'s sheet now.');
+  if (was.status !== 'A') throw new BayLogRefusal(`${was.plate} wasn't Available on last night's sheet.`);
+  if (was.day !== dayBefore(today)) throw new BayLogRefusal('Only last night\'s cars carry into today.');
+  const mark = sent ? { sent_up_at: nowIso, sent_up_by: by } : { sent_up_at: null, sent_up_by: null };
+  const q = db.from('closing_inventory_entries').update(mark).eq('id', id);
+  const { data: row, error } = await (sent ? q.is('sent_up_at', null) : q.not('sent_up_at', 'is', null))
+    .select('id, sent_up_at, sent_up_by').maybeSingle();
+  if (error) throw error;
+  if (!row) throw new BayLogRefusal(sent ? `${was.plate} is already sent up.` : `${was.plate} wasn't sent up.`);
+  const moved = await moveCountSafely(db, r => bayChange(r, { action: 'tripClean', delta: sent ? -1 : 1, by }, nowIso, today))
+    .catch(() => ({ kind: 'refused' as const, error: 'The count did not save.' }));
+  const warning = moved.kind === 'refused'
+    ? `${was.plate} is marked${sent ? ' sent up' : ' back'}, but the cleans count did not move (${moved.error.replace(/\.$/, '')}). Check it.`
+    : undefined;
+  return { carry: row, bay: moved.kind === 'saved' ? moved.saved : null, ...(warning ? { warning } : {}) };
 }

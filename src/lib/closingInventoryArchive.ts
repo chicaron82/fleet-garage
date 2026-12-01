@@ -138,3 +138,52 @@ export async function clearArchivedDay(day: string): Promise<void> {
       .eq('user_id', userId));
   } catch { /* offline / transient — the sheet is already cleared where he can see it */ }
 }
+
+// ── The clopen carryover (migration 174, docs/ticket-clopen-carryover.md) ────────────────────────────────────────────
+// Aaron, 2026-11-30: *"on my clopens, is it possible to carryover the available to the next day's log? maybe separate
+// them. they'll be on the lot tomorrow morning. and i could mark them up as sent when the drivers take them"*. Last
+// night's Available cars ARE the closing inventory's 'A' rows: his closing log's "clean not picked up" is the same count.
+
+/** One of last night's Available cars, as this morning's log shows it. `sentAt` null = still on the lot. */
+export interface CarryCar {
+  id: string; plate: string; vehicleId: string | null; unitNumber: string | null; rentalClass: string | null;
+  row: string; sentAt: string | null;
+}
+export interface CarryRow {
+  id: string; plate: string; vehicle_id: string | null; unit_number: string | null; rental_class: string | null;
+  status: string; lot_row: string | null; seq: number | null; sent_up_at: string | null;
+}
+
+const rowKey = (r: string) => { const n = parseInt(r, 10); return Number.isNaN(n) ? Number.MAX_SAFE_INTEGER : n; };
+
+/**
+ * Available cars only, one line per plate (two phones archiving the same car is one car on the lot; a sent mark on
+ * either copy counts), in the order he walks them: by lot row, then the order he wrote them down.
+ */
+export function carriedAvailable(rows: readonly CarryRow[]): CarryCar[] {
+  const byPlate = new Map<string, CarryRow>();
+  for (const r of rows) {
+    if (r.status !== 'A') continue;
+    const had = byPlate.get(r.plate);
+    if (!had || (!had.sent_up_at && r.sent_up_at)) byPlate.set(r.plate, r);
+  }
+  return [...byPlate.values()]
+    .sort((a, b) => rowKey(a.lot_row ?? '') - rowKey(b.lot_row ?? '') || (a.seq ?? 0) - (b.seq ?? 0))
+    .map(r => ({
+      id: r.id, plate: r.plate, vehicleId: r.vehicle_id, unitNumber: r.unit_number, rentalClass: r.rental_class,
+      row: r.lot_row ?? '', sentAt: r.sent_up_at,
+    }));
+}
+
+/** Last night's Available cars, or null when unreachable (offline / signed out): the log then shows no section. */
+export async function loadCarryover(lastNight: string): Promise<CarryCar[] | null> {
+  try {
+    const { data, error } = await supabase.from('closing_inventory_entries')
+      .select('id, plate, vehicle_id, unit_number, rental_class, status, lot_row, seq, sent_up_at')
+      .eq('day', lastNight).eq('status', 'A');
+    if (error || !data) return null;
+    return carriedAvailable(data as CarryRow[]);
+  } catch {
+    return null;
+  }
+}

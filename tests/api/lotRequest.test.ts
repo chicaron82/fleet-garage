@@ -34,6 +34,7 @@ describe('parseLotRequest', () => {
       bayBumpToNextUp: { id: 1 }, bayNote: { id: 1, note: 'x' }, bayLinkHold: { id: 1, holdId: 'h-1' },
       bayAdd: { vehicleId: 'v-1' }, bayAddUndo: { id: 1 }, bayRemove: { id: 1 },
       bayChangeExit: { id: 1, exit: 'bhold' }, baySentUp: { id: 1, sent: true }, bayTripSentUp: { plate: 'kur 261' }, baySendAllUp: {}, baySendAllUndo: { ids: [1] },
+      bayCarrySent: { id: '93f262fb-6ef1-49e0-a3be-b4adb027a288', sent: true },
     };
     for (const action of BAY_LOG_ACTIONS) {
       expect(sample[action], `a sample for ${action}`).toBeDefined();

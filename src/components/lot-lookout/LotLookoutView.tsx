@@ -9,11 +9,13 @@
 // today's list (a car already cleaned is added from the empty bay's lookup, 2026-11-19), the crew, the links.
 import { useCallback, useState } from 'react';
 import { initialsOf } from '../../lib/lotLookout';
+import { vehicleNameText } from '../../lib/vehicleName';
 import { inTheBay, sameHoldChoices, sameHoldLabel, unflaggedHoldIds, type BayLeave, type BayLogRow, type HoldExit } from '../../lib/lotBayLog';
 import type { BayListEdit } from '../lot/BayLogList';
 import { shiftDateStr, shiftDayLabel } from '../../lib/shiftDay';
 import { useBayLog } from '../../hooks/useBayLog';
 import { useBayDay } from '../../hooks/useBayDay';
+import { useCarryover } from '../../hooks/useCarryover';
 import { useLotBay } from '../../hooks/useLotBay';
 import { useBayTapsSignedIn } from '../../hooks/useBayTaps';
 import { useLotCrew } from '../../hooks/useLotCrew';
@@ -27,6 +29,7 @@ import { BayInTheBay } from '../lot/BayInTheBay';
 import { BayFind } from '../lot/BayFind';
 import { BayLogList } from '../lot/BayLogList';
 import { BayDayHeader } from '../lot/BayDayHeader';
+import { BayCarryover } from '../lot/BayCarryover';
 import { BayBreakButton, BayBreakStrip } from '../lot/BayBreak';
 import { isOnBreak, lastActivity } from '../../lib/countKept';
 import { ErinCountBlocks, UndoNoteBar } from '../lot/ErinCountBlocks';
@@ -68,7 +71,13 @@ export function LotLookoutView({ onNavigate }: { onNavigate: (s: Screen) => void
   const [y, m, d] = day.split('-').map(Number);
   const dayLabel = isToday ? `Today · ${shiftDayLabel()}` : shiftDayLabel(new Date(y!, m! - 1, d!, 12));
   // M / B rows with no hold flagged yet carry Flag it (2026-11-03): the form when he has a minute, the car and type chosen.
-  const { holds } = useVehicleHoldContext();
+  const { holds, vehicles } = useVehicleHoldContext();
+  // From last night's close (migration 174, docs/ticket-clopen-carryover.md): his Available cars, each ✈ Sent.
+  const carry = useCarryover(shiftDateStr(-1), by, show);
+  const carOf = (c: { vehicleId: string | null; plate: string }) => {
+    const v = vehicles.find(x => x.id === c.vehicleId) ?? vehicles.find(x => x.licensePlate === c.plate);
+    return v ? [vehicleNameText(v), v.color].filter(Boolean).join(' · ') : '';
+  };
   const listRows: BayLogRow[] | null = isToday ? bay.rows : record.pastRows;
   const toFlag = listRows ? unflaggedHoldIds(listRows, holds) : new Set<number>();
   const flag = (id: number) => {
@@ -162,6 +171,8 @@ export function LotLookoutView({ onNavigate }: { onNavigate: (s: Screen) => void
       {isToday && bay.nextIssue && <p role="alert" className="text-sm font-semibold text-red-700 dark:text-red-400">{bay.nextIssue}</p>}
       {/* Only while it has something to say: an empty bar left a hole under the card (render check, 2026-10-29). */}
       {note && <UndoNoteBar note={note} clear={clearNote} />}
+
+      {isToday && carry.cars && <BayCarryover cars={carry.cars} busy={carry.busy} carOf={carOf} onSent={(c, sent) => void carry.mark(c, sent)} />}
 
       {isToday && erin.bay && (
         <section aria-label="Erin St" className="space-y-2">

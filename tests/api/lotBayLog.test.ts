@@ -108,3 +108,22 @@ describe('startOdometer: a bay row carries an odo only from today (docs/ticket-b
     expect(startOdometer({}, today)).toBeNull();
   });
 });
+
+// The clopen carryover (migration 174, docs/ticket-clopen-carryover.md).
+import { dayBefore } from '../../api/_lib/lotBayLog';
+describe('bayCarrySent', () => {
+  const ID = '93f262fb-6ef1-49e0-a3be-b4adb027a288';
+  it('parses a carried car by its archive uuid, sent or taken back', () => {
+    expect(parseBayLog({ action: 'bayCarrySent', id: ID, sent: true }, 'Aaron S.')).toEqual({ action: 'bayCarrySent', id: ID, sent: true, by: 'Aaron S.' });
+    expect(parseBayLog({ action: 'bayCarrySent', id: ID, sent: false }, 'Aaron S.')).toMatchObject({ sent: false });
+  });
+  it('refuses a number id (that is a bay-log line, not a carried car) or a missing sent', () => {
+    expect(parseBayLog({ action: 'bayCarrySent', id: 42, sent: true }, 'A')).toEqual({ error: 'Which car?' });
+    expect(parseBayLog({ action: 'bayCarrySent', id: ID }, 'A')).toEqual({ error: 'Sent up, or not?' });
+  });
+  it('⭐ "last night" is the shift-day before, across a month and a year', () => {
+    expect(dayBefore('2026-12-01')).toBe('2026-11-30');
+    expect(dayBefore('2027-01-01')).toBe('2026-12-31');
+    expect(dayBefore('2026-03-01')).toBe('2026-02-28');
+  });
+});

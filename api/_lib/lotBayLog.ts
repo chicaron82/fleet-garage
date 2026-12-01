@@ -41,9 +41,20 @@ export type BayLogRequest =
   | { action: 'bayTripSentUp'; plate: string; by: string }
   // ✈ Send all up, and its Undo by the ids it marked (2026-11-10, docs/ticket-bay-total-and-send-all-up.md).
   | { action: 'baySendAllUp'; by: string }
-  | { action: 'baySendAllUndo'; ids: number[]; by: string };
+  | { action: 'baySendAllUndo'; ids: number[]; by: string }
+  // Last night's Available car, carried into the morning's log, ✈ sent up: a stamp on its closing-inventory archive row
+  // and a clean off Erin's count (migration 174, docs/ticket-clopen-carryover.md). `id` is that row's uuid.
+  | { action: 'bayCarrySent'; id: string; sent: boolean; by: string };
 
-export const BAY_LOG_ACTIONS: readonly BayLogRequest['action'][] = ['bayStart', 'bayExit', 'bayExitUndo', 'bayStandbySet', 'bayStandbyClear', 'bayBumpToNextUp', 'bayNote', 'bayLinkHold', 'bayAdd', 'bayAddUndo', 'bayRemove', 'bayChangeExit', 'baySentUp', 'bayTripSentUp', 'baySendAllUp', 'baySendAllUndo'];
+export const BAY_LOG_ACTIONS: readonly BayLogRequest['action'][] = ['bayStart', 'bayExit', 'bayExitUndo', 'bayStandbySet', 'bayStandbyClear', 'bayBumpToNextUp', 'bayNote', 'bayLinkHold', 'bayAdd', 'bayAddUndo', 'bayRemove', 'bayChangeExit', 'baySentUp', 'bayTripSentUp', 'baySendAllUp', 'baySendAllUndo', 'bayCarrySent'];
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/** The shift-day before `day` (YYYY-MM-DD → YYYY-MM-DD): "last night" for the carried-over Available cars. */
+export function dayBefore(day: string): string {
+  const [y, m, d] = day.split('-').map(Number);
+  return new Date(Date.UTC(y, m - 1, d - 1)).toISOString().slice(0, 10);
+}
 
 /** A trip's plate as the bay log writes it: trips hold "KUR 261", the log never has a space. Null when it is not one. */
 export function tripPlate(v: unknown): string | null {
@@ -190,6 +201,11 @@ export function parseBayLog(b: Record<string, unknown>, by: string): BayLogReque
       const ids = b.ids.map(rowId);
       if (ids.some(x => x == null)) return { error: 'Nothing to undo.' };
       return { action: 'baySendAllUndo', ids: ids as number[], by };
+    }
+    case 'bayCarrySent': {
+      if (typeof b.id !== 'string' || !UUID.test(b.id)) return { error: 'Which car?' };
+      if (typeof b.sent !== 'boolean') return { error: 'Sent up, or not?' };
+      return { action: 'bayCarrySent', id: b.id, sent: b.sent, by };
     }
     default:
       return { error: 'Unknown action.' };

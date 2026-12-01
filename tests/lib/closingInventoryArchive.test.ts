@@ -100,3 +100,23 @@ describe('planArchive', () => {
     expect(planArchive(all, DAY, USER, 0).highWater).toBe(90);
   });
 });
+
+// The clopen carryover (migration 174, docs/ticket-clopen-carryover.md): last night's Available cars, this morning.
+import { carriedAvailable, type CarryRow } from '../../src/lib/closingInventoryArchive';
+describe('carriedAvailable', () => {
+  const r = (plate: string, status: string, lot_row: string | null, seq: number, sent_up_at: string | null = null, id = plate): CarryRow =>
+    ({ id, plate, vehicle_id: null, unit_number: null, rental_class: 'B5', status, lot_row, seq, sent_up_at });
+  it('⭐ only Available cars carry: dirties, holds and foreign stay on last night\'s sheet', () => {
+    expect(carriedAvailable([r('AAA1', 'A', '3', 0), r('BBB2', 'D', '', 1), r('CCC3', 'M', '', 2), r('DDD4', 'B', '', 3), r('EEE5', 'F', '', 4)])
+      .map(c => c.plate)).toEqual(['AAA1']);
+  });
+  it('in walking order: lot row, then the order written; a car with no row goes last', () => {
+    expect(carriedAvailable([r('ROW5', 'A', '5', 0), r('NOROW', 'A', null, 1), r('ROW3B', 'A', '3', 3), r('ROW3A', 'A', '3', 2)])
+      .map(c => c.plate)).toEqual(['ROW3A', 'ROW3B', 'ROW5', 'NOROW']);
+  });
+  it('one line per plate, and a sent mark on either copy counts', () => {
+    const out = carriedAvailable([r('AAA1', 'A', '3', 0, null, 'x'), r('AAA1', 'A', '3', 0, '2026-12-01T12:00:00Z', 'y')]);
+    expect(out).toHaveLength(1);
+    expect(out[0]).toMatchObject({ id: 'y', sentAt: '2026-12-01T12:00:00Z' });
+  });
+});
