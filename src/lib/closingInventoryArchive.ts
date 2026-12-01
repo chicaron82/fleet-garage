@@ -17,6 +17,7 @@
 import { supabase, writeWithRefresh } from './supabase';
 import { currentUserId } from './closingInventorySync';
 import type { InventoryEntry, InventoryStatus } from './closingInventory';
+import type { NamedVehicle } from './vehicleName';
 
 /** One archived line. Mirrors the table in migration 146. */
 export interface ArchiveRow {
@@ -176,6 +177,23 @@ export function carriedAvailable(rows: readonly CarryRow[]): CarryCar[] {
 }
 
 /** Last night's Available cars, or null when unreachable (offline / signed out): the log then shows no section. */
+/**
+ * The read-only /lot/view has no fleet context, so it names the carried cars itself: one read of just those vehicles,
+ * by id. Keyed by vehicle id; a car FG doesn't know is simply absent (the line shows the plate alone).
+ */
+export async function loadCarryNames(cars: readonly CarryCar[]): Promise<Map<string, NamedVehicle & { color: string | null }>> {
+  const ids = [...new Set(cars.map(c => c.vehicleId).filter((x): x is string => !!x))];
+  const out = new Map<string, NamedVehicle & { color: string | null }>();
+  if (ids.length === 0) return out;
+  try {
+    const { data } = await supabase.from('vehicles').select('id, year, make, model, color, is_tesla, is_hybrid').in('id', ids);
+    for (const v of data ?? []) {
+      out.set(v.id, { year: v.year, make: v.make, model: v.model, color: v.color, isTesla: !!v.is_tesla, isHybrid: !!v.is_hybrid });
+    }
+  } catch { /* names are a nicety; the plates still show */ }
+  return out;
+}
+
 export async function loadCarryover(lastNight: string): Promise<CarryCar[] | null> {
   try {
     const { data, error } = await supabase.from('closing_inventory_entries')

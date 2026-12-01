@@ -8,12 +8,17 @@
 import type { CarryCar } from '../../lib/closingInventoryArchive';
 import { clockOf } from '../../lib/lotBay';
 
-export function BayCarryover({ cars, busy, carOf, onSent }: {
+//
+// READ ONLY (2026-12-01, docs/ticket-lot-view-carryover.md): /lot/view shows the same list with no `onSent`, so no
+// buttons: a sent car reads "✈ sent HH:MM", one still on the lot reads nothing. Aaron at his open: *"Cars from last night
+// not showing on read-only, even after I tested the send."*
+export function BayCarryover({ cars, busy = null, carOf, onSent }: {
   cars: readonly CarryCar[];
-  busy: string | null;
+  busy?: string | null;
   /** "2026 Kia Seltos · Grey", from the fleet; empty when FG doesn't know the car. */
   carOf: (car: CarryCar) => string;
-  onSent: (car: CarryCar, sent: boolean) => void;
+  /** Absent = read only. */
+  onSent?: (car: CarryCar, sent: boolean) => void;
 }) {
   if (cars.length === 0) return null;
   const left = cars.filter(c => !c.sentAt).length;
@@ -36,7 +41,9 @@ export function BayCarryover({ cars, busy, carOf, onSent }: {
                 {car && <span className="block truncate text-xs text-gray-500 dark:text-gray-400">{car}</span>}
                 {where && <span className="block text-xs text-gray-500 dark:text-gray-400">{where}</span>}
               </span>
-              {c.sentAt ? (
+              {!onSent ? (
+                c.sentAt && <span className="shrink-0 text-right text-xs font-bold text-sky-700 dark:text-sky-300">✈ sent {clockOf(c.sentAt)}</span>
+              ) : c.sentAt ? (
                 <button type="button" disabled={busy === c.id} onClick={() => onSent(c, false)}
                   aria-label={`${c.plate} sent up at ${clockOf(c.sentAt)}. Tap to put it back on the lot`}
                   className="shrink-0 min-h-9 text-right text-xs font-bold text-sky-700 dark:text-sky-300 cursor-pointer touch-manipulation disabled:opacity-40">

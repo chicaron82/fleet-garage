@@ -38,4 +38,15 @@ describe('BayCarryover', () => {
     render(<BayCarryover cars={[car('LUR111')]} busy="id-LUR111" carOf={() => ''} onSent={() => {}} />);
     expect((screen.getByRole('button', { name: /LUR111/ }) as HTMLButtonElement).disabled).toBe(true);
   });
+
+  // /lot/view (docs/ticket-lot-view-carryover.md): no onSent = read only. Aaron: *"Cars from last night not showing on
+  // read-only, even after I tested the send."*
+  it('read only: the list with no buttons, and a sent car shows its time', () => {
+    render(<BayCarryover cars={[car('LUR111'), car('LUR222', '2026-12-01T11:46:00Z')]} carOf={() => '2026 Kia Seltos · Grey'} />);
+    expect(screen.getByText('LUR111')).toBeTruthy();
+    expect(screen.getByText('LUR222')).toBeTruthy();
+    expect(screen.queryAllByRole('button')).toHaveLength(0);
+    expect(screen.getByText(/✈ sent/)).toBeTruthy();
+    expect(screen.getByText('1 available · 1 sent up')).toBeTruthy();
+  });
 });

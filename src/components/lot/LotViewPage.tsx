@@ -38,12 +38,14 @@ import { useLotCrew } from '../../hooks/useLotCrew';
 import { isCountKept, isOnBreak, lastActivity, lastHand } from '../../lib/countKept';
 import { whenOf } from '../../lib/lotBay';
 import { inTheBay } from '../../lib/lotBayLog';
-import { shiftDayLabel } from '../../lib/shiftDay';
+import { shiftDateStr, shiftDayLabel } from '../../lib/shiftDay';
 import { BayFind } from './BayFind';
 import { BayLogList } from './BayLogList';
 import { LotBayStrip } from './LotBayStrip';
 import { BayTodayTiles } from './BayTodayTiles';
 import { LotCrewLine } from './LotCrewLine';
+import { BayCarryover } from './BayCarryover';
+import { useCarryoverView } from '../../hooks/useCarryoverView';
 
 // One column on a phone; from `lg`, a fixed glance column beside the log.
 const COLUMNS = 'space-y-3 lg:space-y-0 lg:grid lg:grid-cols-[minmax(0,30rem)_minmax(0,1fr)] lg:gap-8 lg:items-start';
@@ -52,6 +54,8 @@ export function LotViewPage() {
   const erin = useLotBay();
   const bay = useBayLog();
   const { crew } = useLotCrew();
+  // From last night's close (docs/ticket-lot-view-carryover.md): read only, shown only when last night left Available cars.
+  const carry = useCarryoverView(shiftDateStr(-1));
   const open = inTheBay(bay.rows);
   const [shown, setShown] = useState(false);
   // One filter for the tiles (desktop) and the chips (phone): both drive the same list.
@@ -131,6 +135,7 @@ export function LotViewPage() {
             </section>
             {erin.bay ? <LotBayStrip bay={erin.bay} nowMs={erin.nowMs} big idle={idle && shown} />
               : <p className="text-sm text-red-700 dark:text-red-400">Erin St's count could not load.</p>}
+            {carry.cars && <BayCarryover cars={carry.cars} carOf={carry.carOf} />}
             <div data-desktop-only data-fit-stack className="hidden lg:flex lg:flex-col gap-5">
               <BayTodayTiles rows={bay.rows} filter={filter} onFilter={setFilter} />
               <BayFind readOnly />
