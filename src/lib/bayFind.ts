@@ -59,3 +59,22 @@ export function bayAppearances(rows: readonly BayLogRow[], today: string, { read
     };
   });
 }
+
+/** A span on screen, top to bottom, in the page's own pixels (getBoundingClientRect). */
+export interface Span { top: number; bottom: number }
+/** Room left under a revealed car, so it doesn't sit flush on the keyboard. */
+export const REVEAL_MARGIN = 12;
+
+/**
+ * How far to scroll down so the day's first match sits above the keyboard (2026-12-02,
+ * docs/ticket-bay-find-scrolls-match-above-keyboard.md). Aaron: *"Would we be able to scroll the results up so the keyboard
+ * doesn't cover it if there's a match?"*. `visible` is what the phone shows (visualViewport: the keyboard already taken
+ * off). 0 when the car is already in sight. ⚠️ Never past `anchorTop` (the search box he is typing in): it stays on
+ * screen, even if that leaves the car only part-way up.
+ */
+export function revealBy(item: Span, visible: Span, anchorTop: number | null = null): number {
+  if (item.bottom <= visible.bottom) return 0;
+  let by = item.bottom - visible.bottom + REVEAL_MARGIN;
+  if (anchorTop !== null) by = Math.min(by, anchorTop - visible.top);
+  return Math.max(0, Math.round(by));
+}

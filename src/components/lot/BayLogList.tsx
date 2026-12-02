@@ -13,9 +13,10 @@
 // The read-only link on a desktop (2026-11-19, docs/ticket-lot-view-desktop-layout.md): from `lg` up each car is ONE
 // line, time · plate · car · exit, for the counter's monitor. Read-only only: FG's own list keeps its stacked rows and
 // its edit buttons exactly as they were.
-import { useState, type ReactNode } from 'react';
+import { useRef, useState, type ReactNode } from 'react';
 import { bayLines, baySummary, type BayLineKind, type BayLogRow } from '../../lib/lotBayLog';
 import { bayListView, FOLD_KEEP, type BayFilter } from '../../lib/bayListView';
+import { useRevealFirstMatch } from '../../hooks/useRevealFirstMatch';
 import { BayChangeChoices, BayFlagChoices, BayNoteEditor, BayRemoveConfirm, BaySentUpToggle, type ChangeTo, type SameHoldChoice } from './BayLineEdit';
 
 const TONE: Record<BayLineKind, string> = {
@@ -85,6 +86,9 @@ export function BayLogList({ rows, readOnly = false, heading, empty = 'No cars t
   // A filter whose last car was undone falls away with its chip, instead of leaving an empty list behind it.
   const filter = picked && s[picked] > 0 ? picked : null;
   const view = bayListView(lines, { filter, fold: canEdit && !unfolded, pinned: edit?.flagIds, plate });
+  // Find's match, up above the keyboard (docs/ticket-bay-find-scrolls-match-above-keyboard.md).
+  const listRef = useRef<HTMLOListElement>(null);
+  useRevealFirstMatch(listRef, plate, plate ? view.shown.length : 0);
   const toggle = (f: BayFilter) => setPicked(p => (p === f ? null : f));
   const flag = (id: number) => {
     if (!edit) return;
@@ -123,7 +127,7 @@ export function BayLogList({ rows, readOnly = false, heading, empty = 'No cars t
               No {plate} on this day's list.
             </p>
           ) : (
-          <ol className="rounded-2xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 divide-y divide-gray-100 dark:divide-gray-800">
+          <ol ref={listRef} className="rounded-2xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 divide-y divide-gray-100 dark:divide-gray-800">
             {view.shown.map(l => {
               const finished = l.kind !== 'bay';
               const isOpen = open?.id === l.id;

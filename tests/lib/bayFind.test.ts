@@ -1,7 +1,7 @@
 // Find a car in the bay log (src/lib/bayFind.ts, docs/ticket-bay-log-find-a-car.md). Aaron, 2026-11-10: *"MCN117 for
 // instance. Can we search and then see the results of it's last appearances"*, and *"14 days on the read-only"*.
 import { describe, it, expect } from 'vitest';
-import { bayAppearances, daysBack, findKey, windowStart, READ_ONLY_DAYS } from '../../src/lib/bayFind';
+import { bayAppearances, daysBack, findKey, revealBy, windowStart, READ_ONLY_DAYS, REVEAL_MARGIN } from '../../src/lib/bayFind';
 import { clockOf } from '../../src/lib/lotBay';
 import type { BayLogRow } from '../../src/lib/lotBayLog';
 
@@ -56,5 +56,26 @@ describe('bayAppearances: how each line reads', () => {
   });
   it('a car still in the bay has no exit time', () => {
     expect(bayAppearances([row({ exit: null, exited_at: null })], '2026-11-10')[0]).toMatchObject({ label: 'In the bay', time: null });
+  });
+});
+
+// Aaron, 2026-12-02 (docs/ticket-bay-find-scrolls-match-above-keyboard.md): *"scroll the results up so the keyboard
+// doesn't cover it if there's a match"*. His phone: ~400px showing above the keyboard.
+describe('⭐ revealBy: just enough to lift the match above the keyboard', () => {
+  const shown = { top: 0, bottom: 400 };
+  it('a car under the keyboard comes up by the overlap plus the margin', () => {
+    expect(revealBy({ top: 450, bottom: 550 }, shown)).toBe(150 + REVEAL_MARGIN);
+  });
+  it('a car already in sight: nothing moves', () => {
+    expect(revealBy({ top: 200, bottom: 300 }, shown)).toBe(0);
+    expect(revealBy({ top: 300, bottom: 400 }, shown)).toBe(0);
+  });
+  it('the search box he is typing in never goes off the top: the scroll stops at it', () => {
+    expect(revealBy({ top: 650, bottom: 750 }, shown, 120)).toBe(120);
+    expect(revealBy({ top: 450, bottom: 550 }, shown, 300)).toBe(150 + REVEAL_MARGIN);
+  });
+  it('a page already panned (visualViewport.offsetTop) measures from where it shows', () => {
+    expect(revealBy({ top: 600, bottom: 700 }, { top: 250, bottom: 650 })).toBe(50 + REVEAL_MARGIN);
+    expect(revealBy({ top: 600, bottom: 700 }, { top: 250, bottom: 650 }, 250)).toBe(0);
   });
 });
