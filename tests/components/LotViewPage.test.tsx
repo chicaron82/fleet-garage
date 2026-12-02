@@ -11,6 +11,11 @@ const state = {
 vi.mock('../../src/hooks/useLotBay', () => ({ useLotBay: () => ({ bay: state.bay, log: [], loaded: true, nowMs: NOW, setBay: () => {} }) }));
 vi.mock('../../src/hooks/useBayLog', () => ({ useBayLog: () => ({ rows: state.rows, loaded: true, error: null }) }));
 vi.mock('../../src/hooks/useLotCrew', () => ({ useLotCrew: () => ({ crew: null }) }));
+// Last night's close on the read-only page (510a2daf, docs/ticket-lot-view-carryover.md): the hook is stubbed here so the
+// page's wiring is what's tested, and no test reaches the network.
+const carry: { cars: { plate: string }[] | null; day?: string } = { cars: null };
+vi.mock('../../src/hooks/useCarryoverView', () => ({ useCarryoverView: (day: string) => { carry.day = day; return { cars: carry.cars, carOf: () => '' }; } }));
+vi.mock('../../src/components/lot/BayCarryover', () => ({ BayCarryover: (p: { cars: { plate: string }[] }) => <p>carryover: {p.cars.map(c => c.plate).join(',')}</p> }));
 const strip: { big?: boolean; idle?: boolean } = {};
 vi.mock('../../src/components/lot/LotBayStrip', () => ({ LotBayStrip: (p: { big?: boolean; idle?: boolean }) => { strip.big = p.big; strip.idle = p.idle; return <p>the count</p>; } }));
 const list: { chipsClassName?: string; onFilter?: unknown } = {};
@@ -237,5 +242,23 @@ describe('LotViewPage, an idle count stays loud', () => {
     const { container } = render(<LotViewPage />);
     expect(container.querySelector('[data-stale-line]')).toBeNull();
     expect(strip.idle).toBe(false);
+  });
+});
+
+// Aaron at his open, 2026-12-01: "Cars from last night not showing on read-only, even after I tested the send."
+describe('LotViewPage, last night\'s close', () => {
+  beforeEach(() => { state.rows = []; state.bay = { ...state.bay, cleansAt: ago(5), dirtiesAt: ago(5), breakAt: null } as typeof state.bay; });
+
+  it('⭐ shows last night\'s carried cars on the read-only page, asked for by last night\'s day', () => {
+    carry.cars = [{ plate: 'LUR100' }, { plate: 'LZM200' }];
+    render(<LotViewPage />);
+    expect(screen.getByText('carryover: LUR100,LZM200')).toBeInTheDocument();
+    expect(carry.day).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+  });
+
+  it('nothing carried (or not loaded yet): no carryover block at all', () => {
+    carry.cars = null;
+    render(<LotViewPage />);
+    expect(screen.queryByText(/^carryover:/)).toBeNull();
   });
 });
