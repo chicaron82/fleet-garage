@@ -15,6 +15,9 @@ export function BayFind({ readOnly = false, onOpenDay, onKey, openBack }: {
   const find = useBayFind(typed, readOnly ? READ_ONLY_DAYS : undefined);
   const all = find.rows ? bayAppearances(find.rows, shiftDateStr(), { readOnly }) : null;
   const lines = all && openBack !== undefined ? all.filter(l => l.back !== openBack) : all;
+  // The open day's hits, said in the box (docs/ticket-bay-find-says-today-is-below.md). Aaron, 2026-12-02: *"The bay log
+  // search isn't picking up today"*: it had, in the list below, which the phone's keyboard covers.
+  const openHits = all && openBack !== undefined ? all.filter(l => l.back === openBack) : [];
   const change = (v: string) => { setTyped(v); onKey?.(findKey(v)); };
   const short = typed.trim() !== '' && !find.key;
   return (
@@ -26,6 +29,11 @@ export function BayFind({ readOnly = false, onOpenDay, onKey, openBack }: {
       {short && <p className="px-1 text-xs text-gray-500 dark:text-gray-400">Type {FIND_MIN} or more of the plate.</p>}
       {find.key && find.error && <p role="alert" className="px-1 text-xs font-semibold text-red-700 dark:text-red-400">{find.error}</p>}
       {find.key && !find.error && !lines && <p className="px-1 text-xs text-gray-500 dark:text-gray-400">Looking…</p>}
+      {openHits.length > 0 && (
+        <p data-open-day-hits className="px-1 text-xs font-semibold text-gray-700 dark:text-gray-200">
+          {openHits[0]!.dayLabel}: {openHits.length} below ↓
+        </p>
+      )}
       {/* Every hit on the open day: the list below is the answer, so no "hasn't come through". */}
       {lines && lines.length === 0 && all!.length === 0 && (
         <p className="px-1 text-sm text-gray-600 dark:text-gray-300">

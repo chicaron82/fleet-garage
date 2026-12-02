@@ -96,5 +96,45 @@ describe('⭐ Find hands the key up and leaves the open day out', () => {
     await new Promise(r => setTimeout(r, 400));
     expect(screen.queryByText(/hasn't come through/)).toBeNull();
     expect(screen.queryByRole('list', { name: 'Found in the bay log' })).toBeNull();
+    expect(screen.getByText('Today: 1 below ↓')).toBeInTheDocument();
+  });
+});
+
+// Aaron, 2026-12-02 (docs/ticket-bay-find-says-today-is-below.md): *"The bay log search isn't picking up today"*. LUR173
+// was today's 06:39 added-later Clean, in the list below, under the keyboard; the box showed only Nov 9.
+describe('⭐ the box says the open day has it, below', () => {
+  beforeEach(() => { answer = []; });
+  const type = (v: string) => fireEvent.change(screen.getByRole('searchbox', { name: /Find a plate/ }), { target: { value: v } });
+
+  it('LUR173: a hit today and an older one: "Today: 1 below ↓" and the older one listed', async () => {
+    answer = [row(9, 'LUR173', 'clean'), row(8, 'LUR173', 'erin', shiftDateStr(-23))];
+    render(<BayFind onOpenDay={() => {}} onKey={() => {}} openBack={0} />);
+    type('LUR173');
+    expect(await screen.findByText('Today: 1 below ↓')).toBeInTheDocument();
+    const found = screen.getByRole('list', { name: 'Found in the bay log' });
+    expect(within(found).getAllByRole('listitem')).toHaveLength(1);
+  });
+
+  it('another day open says that day, and counts each of its hits', async () => {
+    answer = [row(9, 'LUR173', 'clean', yesterday), row(7, 'LUR173', 'erin', yesterday), row(8, 'LUR173', 'clean')];
+    render(<BayFind onOpenDay={() => {}} onKey={() => {}} openBack={1} />);
+    type('LUR173');
+    expect(await screen.findByText('Yesterday: 2 below ↓')).toBeInTheDocument();
+  });
+
+  it('no hit on the open day: no pointer', async () => {
+    answer = [row(8, 'LUR173', 'erin', yesterday)];
+    render(<BayFind onOpenDay={() => {}} onKey={() => {}} openBack={0} />);
+    type('LUR173');
+    await screen.findByRole('list', { name: 'Found in the bay log' });
+    expect(screen.queryByText(/below ↓/)).toBeNull();
+  });
+
+  it('the read-only link (no open day) never points down', async () => {
+    answer = [row(9, 'LUR173', 'clean')];
+    render(<BayFind readOnly />);
+    type('LUR173');
+    await screen.findByRole('list', { name: 'Found in the bay log' });
+    expect(screen.queryByText(/below ↓/)).toBeNull();
   });
 });
