@@ -46,6 +46,7 @@ export function SwapShiftSheet({ shift, onClose, onDone }: Props) {
   const [mode, setMode] = useState<'swap' | 'giveaway'>('swap');
   const [targetId, setTargetId] = useState<string | null>(null);
   const [note, setNote] = useState('');
+  const [failed, setFailed] = useState(false);
 
   const sameDayByUser = new Map(shifts.filter(s => s.date === shift.date).map(s => [s.userId, s]));
   const crew = teamMembers.filter(u => u.id !== shift.userId && !isMockPersona(u));
@@ -57,11 +58,19 @@ export function SwapShiftSheet({ shift, onClose, onDone }: Props) {
 
   const confirm = async () => {
     if (!targetId) return;
-    if (mode === 'swap') {
-      const t = sameDayByUser.get(targetId);
-      if (t) await swap(shift, t, note);
-    } else {
-      await giveAway(shift, targetId, sameDayByUser.get(targetId) ?? null, note);
+    setFailed(false);
+    try {
+      if (mode === 'swap') {
+        const t = sameDayByUser.get(targetId);
+        if (t) await swap(shift, t, note);
+      } else {
+        await giveAway(shift, targetId, sameDayByUser.get(targetId) ?? null, note);
+      }
+    } catch {
+      // Both RPCs are one transaction (migration 107): a failure changed nothing, so the sheet stays for a retry. It
+      // used to throw past this with no word at all (found 2026-12-03, docs/ticket-swap-leaves-stale-shift-form.md).
+      setFailed(true);
+      return;
     }
     (onDone ?? onClose)();
   };
@@ -141,6 +150,7 @@ export function SwapShiftSheet({ shift, onClose, onDone }: Props) {
         >
           {busy ? 'Working…' : mode === 'swap' ? 'Confirm swap' : 'Confirm give-away'}
         </button>
+        {failed && <p role="alert" className="text-xs font-semibold text-red-700 dark:text-red-400">That didn't go through. Nothing changed. Try again.</p>}
       </div>
     </div>
   );

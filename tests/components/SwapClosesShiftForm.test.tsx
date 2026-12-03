@@ -69,19 +69,15 @@ describe('⭐ a swap that went through closes the form under it', () => {
     expect(screen.getByRole('button', { name: /Swap \/ give away/ })).toBeInTheDocument();
   });
 
-  it('a swap that failed closes nothing: he can retry', async () => {
+  it('a swap that failed closes nothing and says so: he can retry', async () => {
     swap.mockRejectedValue(new Error('rpc down'));
     const onClose = vi.fn();
-    const swallow = (e: PromiseRejectionEvent | Error) => { (e as PromiseRejectionEvent).preventDefault?.(); };
-    window.addEventListener('unhandledrejection', swallow as EventListener);
     render(<ShiftForm mode="edit" initial={rohan} onClose={onClose} />);
     openSwap();
     fireEvent.click(screen.getByRole('button', { name: /Vladimir/ }));
     fireEvent.click(screen.getByRole('button', { name: 'Confirm swap' }));
-    await waitFor(() => expect(swap).toHaveBeenCalledTimes(1));
-    await new Promise(r => setTimeout(r, 50));
+    expect(await screen.findByRole('alert')).toHaveTextContent("That didn't go through. Nothing changed. Try again.");
     expect(onClose).not.toHaveBeenCalled();
     expect(screen.getByText('Swap / Give Away')).toBeInTheDocument();
-    window.removeEventListener('unhandledrejection', swallow as EventListener);
   });
 });
