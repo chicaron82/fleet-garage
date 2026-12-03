@@ -149,7 +149,10 @@ export function ShiftForm(props: Props) {
 
   return (
     <>
-    {showSwap && existing && <SwapShiftSheet shift={existing} onClose={() => setShowSwap(false)} />}
+    {/* A swap that went through closes this form too: its fields still hold the shift as it was, and a Save here wrote
+        that back over the swap. Aaron, 2026-12-03 (Rohan → Vladimir): "both show as 18:00 to 22:00".
+        docs/ticket-swap-leaves-stale-shift-form.md */}
+    {showSwap && existing && <SwapShiftSheet shift={existing} onClose={() => setShowSwap(false)} onDone={props.onClose} />}
     <div className="fixed inset-0 bg-black/50 z-50 flex items-end justify-center p-4" onClick={props.onClose}>
       <div
         className="bg-white dark:bg-gray-900 rounded-2xl w-full max-w-sm p-5 space-y-4 transition-colors"

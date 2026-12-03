@@ -23,7 +23,11 @@ function shiftLabel(s: { shiftType: ShiftType; startTime?: string; endTime?: str
 
 interface Props {
   shift: ShiftWithUser;
+  /** Cancel: back to whatever opened the sheet. */
   onClose: () => void;
+  /** A swap or give-away that SUCCEEDED. The edit form that opened this closes on it: left open, it still held the shift
+   *  as it was, and its Save wrote that back over the swap (docs/ticket-swap-leaves-stale-shift-form.md). */
+  onDone?: () => void;
 }
 
 /**
@@ -33,7 +37,7 @@ interface Props {
  * replace-conflict if the taker already has a shift that day. Both go through
  * useShiftSwap as one confirmed action.
  */
-export function SwapShiftSheet({ shift, onClose }: Props) {
+export function SwapShiftSheet({ shift, onClose, onDone }: Props) {
   useEscapeKey(onClose);
   const { shifts } = useSchedule();
   const teamMembers = useTeamMembers();
@@ -59,7 +63,7 @@ export function SwapShiftSheet({ shift, onClose }: Props) {
     } else {
       await giveAway(shift, targetId, sameDayByUser.get(targetId) ?? null, note);
     }
-    onClose();
+    (onDone ?? onClose)();
   };
 
   return (
