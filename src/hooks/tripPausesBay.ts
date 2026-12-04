@@ -1,0 +1,42 @@
+// A run pauses the bay, and its return lifts only that pause (docs/ticket-vsa-run-is-a-timer.md). Aaron, 2026-12-03: *"yes to
+// being pulled away and back on return"*: the read-only link follows his runs without a second tap.
+//
+// • Start: Pulled away, but only on a bay with no pause on it (`ifClear`). His Break, or a Pulled away he set by hand with
+//   his own note, stays exactly as it is, and this run then has nothing to lift.
+// • Return: lifts only the pause stamped when the run left (`ifAt`). If he changed it since (a note, a Break), it stays.
+// • Remembered by trip id across a reload, like useTripTakesClean's clean, because the run itself survives one.
+// • The run is the thing: it never waits on this, and a pause that can't be set or lifted just doesn't happen.
+import { postLotSignedIn } from './useLotPin';
+
+const KEY = 'fg.tripsThatPausedTheBay';
+
+interface Paused { trip: string; at: string }
+const isPaused = (x: unknown): x is Paused => {
+  const p = x as Paused | null;
+  return !!p && typeof p.trip === 'string' && typeof p.at === 'string';
+};
+function readPaused(): Paused[] {
+  try {
+    const v: unknown = JSON.parse(localStorage.getItem(KEY) ?? '[]');
+    return Array.isArray(v) ? v.filter(isPaused) : [];
+  } catch { return []; }
+}
+function writePaused(items: Paused[]) {
+  try { localStorage.setItem(KEY, JSON.stringify(items.slice(-20))); } catch { /* private mode: the return just won't lift it */ }
+}
+
+/** The run has started: Pulled away, if nothing else has the bay paused. */
+export async function pauseBayForTrip(tripId: string, by: string): Promise<void> {
+  const r = await postLotSignedIn({ action: 'bayBreak', on: true, kind: 'pulled', ifClear: true, by });
+  const at = r.ok && r.json.skipped !== true ? (r.json.bay as { break_at?: unknown } | null | undefined)?.break_at : null;
+  if (typeof at === 'string') writePaused([...readPaused().filter(p => p.trip !== tripId), { trip: tripId, at }]);
+}
+
+/** The run is over (back, ended where it is, or thrown away): lift the pause it set, if it is still that pause. */
+export async function resumeBayForTrip(tripId: string, by: string): Promise<void> {
+  const all = readPaused();
+  const mine = all.find(p => p.trip === tripId);
+  if (!mine) return;
+  writePaused(all.filter(p => p.trip !== tripId));
+  await postLotSignedIn({ action: 'bayBreak', on: false, ifAt: mine.at, by });
+}

@@ -11,6 +11,10 @@ vi.mock('../../src/hooks/useLotPin', () => ({ postLotSignedIn: (b: Record<string
 vi.mock('../../src/lib/haptics', () => ({ hapticLight: vi.fn(), hapticMedium: vi.fn() }));
 vi.mock('../../src/lib/vsaTripWrite', () => ({ writeOrEnqueue: (...a: unknown[]) => write(...a) }));
 vi.mock('../../src/lib/garage-uploads', () => ({ pushNotification: vi.fn() }));
+// The run's own bay pause (docs/ticket-vsa-run-is-a-timer.md) is not a count: every run pauses the bay, shuttle and
+// Other included, since he is away either way. "Never touches the count" means no post but that one.
+const countPosts = () => post.mock.calls.map(c => c[0] as Record<string, unknown>).filter(b => b.action !== 'bayBreak');
+const pausePosts = () => post.mock.calls.map(c => c[0] as Record<string, unknown>).filter(b => b.action === 'bayBreak');
 vi.mock('../../src/lib/ev-detection', () => ({ detectTeslaByPlate: vi.fn(async () => ({ isTesla: false })) }));
 vi.mock('../../src/hooks/useInProgressRecovery', () => ({ useInProgressRecovery: vi.fn() }));
 vi.mock('../../src/context/AuthContext', () => ({
@@ -154,7 +158,8 @@ describe('useTripLifecycle — the trip takes the clean', () => {
     expect(result.current.tripState).toBe('in_transit');
     act(() => result.current.handleReset());
     await new Promise(r => setTimeout(r, 0));
-    expect(post).not.toHaveBeenCalled();
+    expect(countPosts()).toEqual([]);
+    expect(pausePosts()[0]).toMatchObject({ on: true, kind: 'pulled', ifClear: true });   // he's away all the same
   });
 
   it('⭐ a trip marked Other never touches the count, at start or on Reset (his ruling, 2026-11-03)', async () => {
@@ -164,7 +169,8 @@ describe('useTripLifecycle — the trip takes the clean', () => {
     expect(result.current.tripState).toBe('in_transit');
     act(() => result.current.handleReset());
     await new Promise(r => setTimeout(r, 0));
-    expect(post).not.toHaveBeenCalled();
+    expect(countPosts()).toEqual([]);
+    expect(pausePosts()[0]).toMatchObject({ on: true, kind: 'pulled', ifClear: true });
   });
 
   it.each(['COVERAGE_ASSIST', 'CODE_RED'] as const)('%s still takes one', async reason => {
@@ -180,5 +186,50 @@ describe('useTripLifecycle — the trip takes the clean', () => {
     await act(() => result.current.startTrip('ROUTINE', 'PERSONAL', ''));
     expect(result.current.tripState).toBe('form');
     expect(post).not.toHaveBeenCalled();
+  });
+});
+
+// A run pauses the bay; its return lifts only that pause (docs/ticket-vsa-run-is-a-timer.md). Aaron, 2026-12-03: *"yes to
+// being pulled away and back on return"*.
+describe('useTripLifecycle — the run pauses the bay, and lifts only its own pause', () => {
+  const AT = '2026-12-03T19:30:00.000+00:00';
+  const pausedAt = (at: string | null, skipped = false) => post.mockImplementation(async (b: Record<string, unknown>) =>
+    ({ ok: true, status: 200, json: b.action === 'bayBreak' && b.on === true ? { bay: at ? { break_at: at } : null, skipped } : {} }));
+
+  it('⭐ start: Pulled away on a clear bay; back: lifts that pause by its own time', async () => {
+    pausedAt(AT);
+    const { result } = renderHook(() => useTripLifecycle({}));
+    await act(() => result.current.startTrip('ROUTINE', 'PERSONAL', ''));
+    await new Promise(r => setTimeout(r, 0));
+    expect(calls('bayBreak')[0]).toMatchObject({ on: true, kind: 'pulled', ifClear: true });
+    await act(() => result.current.handleArrived(false));
+    await new Promise(r => setTimeout(r, 0));
+    expect(calls('bayBreak')[1]).toMatchObject({ on: false, ifAt: AT });
+  });
+
+  it('ended where it is (one-way) lifts it too, and a run thrown away (Reset) does as well', async () => {
+    pausedAt(AT);
+    const one = renderHook(() => useTripLifecycle({}));
+    await act(() => one.result.current.startTrip('ROUTINE', 'PERSONAL', ''));
+    await new Promise(r => setTimeout(r, 0));
+    await act(() => one.result.current.handleArrived(true));
+    await new Promise(r => setTimeout(r, 0));
+    expect(calls('bayBreak').filter(b => b.on === false)).toHaveLength(1);
+    const two = renderHook(() => useTripLifecycle({}));
+    await act(() => two.result.current.startTrip('ROUTINE', 'PERSONAL', ''));
+    await new Promise(r => setTimeout(r, 0));
+    act(() => two.result.current.handleReset());
+    await new Promise(r => setTimeout(r, 0));
+    expect(calls('bayBreak').filter(b => b.on === false)).toHaveLength(2);
+  });
+
+  it('⭐ the bay was already paused (his Break, his own note): the run set nothing, so its return lifts nothing', async () => {
+    pausedAt(null, true);
+    const { result } = renderHook(() => useTripLifecycle({}));
+    await act(() => result.current.startTrip('ROUTINE', 'PERSONAL', ''));
+    await new Promise(r => setTimeout(r, 0));
+    await act(() => result.current.handleArrived(false));
+    await new Promise(r => setTimeout(r, 0));
+    expect(calls('bayBreak').filter(b => b.on === false)).toEqual([]);
   });
 });

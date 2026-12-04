@@ -112,6 +112,16 @@ export default async function handler(req: LotHttpRequest, res: LotHttpResponse)
       const change = parsed.on
         ? { break_at: now, break_kind: parsed.kind, break_note: parsed.kind === 'pulled' ? parsed.note : null }
         : { break_at: null, break_note: null };
+      // A run's own pause (docs/ticket-vsa-run-is-a-timer.md): guarded, and a guard that doesn't hold is not an error,
+      // it is his own pause being left alone: `skipped`, with the bay as it is.
+      if (parsed.ifClear || parsed.ifAt) {
+        const q = db.from('lot_bay').update(change).eq('id', 1);
+        const guarded = parsed.ifAt ? q.eq('break_at', parsed.ifAt) : q.is('break_at', null);
+        const { data: saved, error } = await guarded.select().maybeSingle();
+        if (error) throw error;
+        res.status(200).json({ ok: true, bay: saved, skipped: !saved });
+        return;
+      }
       const { data: saved, error } = await db.from('lot_bay').update(change).eq('id', 1).select().single();
       if (error) throw error;
       res.status(200).json({ ok: true, bay: saved });

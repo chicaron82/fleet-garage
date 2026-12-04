@@ -24,7 +24,10 @@ export type LotRequest =
   | { action: 'leaveOff'; user: string; off: boolean; by: string }
   // On break (migration 166): on = he's off the floor, off = he's back. Any later tap ends it on its own.
   // note (migration 172): his own line, Pulled away only; null = none.
-  | { action: 'bayBreak'; on: boolean; by: string; kind: BayPauseKind; note: string | null };
+  | { action: 'bayBreak'; on: boolean; by: string; kind: BayPauseKind; note: string | null;
+      /** A run's own pause (docs/ticket-vsa-run-is-a-timer.md): `ifClear` pauses only a bay that isn't paused already;
+       *  `ifAt` lifts only the pause stamped at that moment, so his Break, or a pause he set by hand, is never lifted. */
+      ifClear?: true; ifAt?: string };
 
 /** A typed count at Erin St (dirties, and cleans since migration 156). A cap, so a fat-fingered 2300 is refused. */
 export const DIRTIES_MAX = 300;
@@ -123,7 +126,10 @@ export function parseLotRequest(body: unknown): LotRequest | { error: string } {
       const note = typeof b.note === 'string' ? b.note.trim().replace(/\s+/g, ' ') : '';
       if (note && !(b.on && kind === 'pulled')) return { error: 'A note goes with Pulled away.' };
       if (note.length > PAUSE_NOTE_MAX) return { error: `Keep the note to ${PAUSE_NOTE_MAX} characters.` };
-      return { action: 'bayBreak', on: b.on, by, kind, note: note || null };
+      if (b.ifClear !== undefined && !(b.ifClear === true && b.on)) return { error: 'Only a pause can wait for a clear bay.' };
+      if (b.ifAt !== undefined && !(typeof b.ifAt === 'string' && !b.on && !Number.isNaN(Date.parse(b.ifAt)))) return { error: 'Only Back lifts a pause by its time.' };
+      return { action: 'bayBreak', on: b.on, by, kind, note: note || null,
+        ...(b.ifClear === true ? { ifClear: true as const } : {}), ...(typeof b.ifAt === 'string' ? { ifAt: b.ifAt } : {}) };
     }
     default:
       return { error: 'Unknown action.' };

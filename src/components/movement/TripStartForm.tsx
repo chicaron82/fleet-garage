@@ -76,7 +76,9 @@ export function TripStartForm({
     // Seed the authorization from the trip type (routine = personal, coverage =
     // management); the VSA can still change it on the in-transit screen. Guarded:
     // if an off-standard timer is already running, confirm before double-running.
-    collision.guard(() => void t.startTrip(r, DEFAULT_AUTH[r] ?? null, ''));
+    // A run is a timer now (docs/ticket-vsa-run-is-a-timer.md): it saves its type's default authorization, Personal when
+    // the type has none, and the log is where he changes it afterwards.
+    collision.guard(() => void t.startTrip(r, DEFAULT_AUTH[r] ?? 'PERSONAL', ''));
   };
 
   // Scan-router "Start trip" auto-fires a Routine Transport run so the operator lands on the live
@@ -152,11 +154,8 @@ export function TripStartForm({
 
         {t.tripState === 'in_transit' && (
           <TripInTransit
-            authorization={t.authorization} setAuthorization={t.setAuthorization}
-            queue={t.queue}                 setQueue={t.setQueue}
-            queueArrival={t.queueArrival}   setQueueArrival={t.setQueueArrival}
+            authorization={t.authorization}
             departureTime={t.departureTime} elapsed={t.elapsed}
-            notes={t.notes}                 setNotes={t.setNotes}
             onArrived={t.handleArrived}
             onDelete={t.handleReset}
           />

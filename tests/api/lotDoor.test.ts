@@ -94,3 +94,63 @@ describe('api/lot — On break (migration 166, docs/ticket-lot-bay-on-break.md)'
     expect((await call({ action: 'bayBreak', on: true, by: 'AS' })).status).toBe(401);
   });
 });
+
+// A run pauses the bay and lifts only its own pause (docs/ticket-vsa-run-is-a-timer.md). Aaron, 2026-12-03: *"yes to
+// being pulled away and back on return"*. His own Break, or a pause he set by hand, is never lifted by a run's return.
+describe('api/lot — a run\'s own pause, guarded', () => {
+  function fakeGuarded(holds: boolean) {
+    const filters: [string, string, unknown][] = [], patches: Record<string, unknown>[] = [];
+    from.mockImplementation((() => ({
+      update(patch: Record<string, unknown>) {
+        patches.push(patch);
+        const chain = {
+          eq: (k: string, v: unknown) => { filters.push(['eq', k, v]); return chain; },
+          is: (k: string, v: unknown) => { filters.push(['is', k, v]); return chain; },
+          select: () => chain,
+          maybeSingle: async () => ({ data: holds ? { id: 1, ...patch } : null, error: null }),
+          single: async () => { throw new Error('a guarded pause must not use single()'); },
+        };
+        return chain;
+      },
+    })) as never);
+    return { filters, patches };
+  }
+
+  it('⭐ a run starting pauses only a bay with no pause on it', async () => {
+    const f = fakeGuarded(true);
+    const r = await call({ action: 'bayBreak', on: true, kind: 'pulled', ifClear: true, by: 'AS' }, 'Bearer good');
+    expect(r.status).toBe(200);
+    expect(f.filters).toContainEqual(['is', 'break_at', null]);
+    expect(f.patches[0]!.break_kind).toBe('pulled');
+    expect(r.json?.skipped).toBe(false);
+  });
+
+  it('⭐ already paused (his Break, his own Pulled away): left alone, and said so as skipped, not an error', async () => {
+    fakeGuarded(false);
+    const r = await call({ action: 'bayBreak', on: true, kind: 'pulled', ifClear: true, by: 'AS' }, 'Bearer good');
+    expect(r.status).toBe(200);
+    expect(r.json?.skipped).toBe(true);
+  });
+
+  it('⭐ the run returning lifts only the pause stamped when it left', async () => {
+    const f = fakeGuarded(true);
+    const at = '2026-12-03T17:45:02.465+00:00';
+    const r = await call({ action: 'bayBreak', on: false, ifAt: at, by: 'AS' }, 'Bearer good');
+    expect(r.status).toBe(200);
+    expect(f.filters).toContainEqual(['eq', 'break_at', at]);
+    expect(f.patches[0]).toEqual({ break_at: null, break_note: null });
+  });
+
+  it('a different pause by then (he changed it): nothing lifted, skipped', async () => {
+    fakeGuarded(false);
+    const r = await call({ action: 'bayBreak', on: false, ifAt: '2026-12-03T17:45:02.465+00:00', by: 'AS' }, 'Bearer good');
+    expect(r.json?.skipped).toBe(true);
+  });
+
+  it('the guards only go one way: ifClear on a Back, or ifAt on a pause, is refused', async () => {
+    fakeGuarded(true);
+    expect((await call({ action: 'bayBreak', on: false, ifClear: true, by: 'AS' }, 'Bearer good')).status).toBe(400);
+    expect((await call({ action: 'bayBreak', on: true, ifAt: '2026-12-03T17:45:02Z', by: 'AS' }, 'Bearer good')).status).toBe(400);
+    expect((await call({ action: 'bayBreak', on: false, ifAt: 'not a time', by: 'AS' }, 'Bearer good')).status).toBe(400);
+  });
+});

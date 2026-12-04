@@ -15,6 +15,8 @@ import { PILL_UNDO_MS, othPillPlan, tripPillPlan, type PillPlan } from '../lib/p
 import { endOthHeadless, endTripHeadless, PILL_OTH_COLS, PILL_TRIP_COLS, type PillOthRow, type PillTripRow } from '../lib/sessionEndHeadless';
 import { localDateStr } from './useFleetBalance';
 import { hapticLight } from '../lib/haptics';
+import { initialsOf } from '../lib/lotLookout';
+import { resumeBayForTrip } from './tripPausesBay';
 
 const SAID_MS = 2500;
 
@@ -46,6 +48,9 @@ export function usePillEnd(open: (kind: SessionKind) => void) {
     } catch (e) {
       console.error('[usePillEnd]', e);
     }
+    // A run ended from the pill, with its card not on screen: lift the bay pause it set (docs/ticket-vsa-run-is-a-timer.md).
+    // The card's own End already did when it ran (`ender`), and a second lift finds nothing remembered.
+    if (ok && kind === 'trip' && !ender) void resumeBayForTrip(row.id, initialsOf(user?.name ?? null) || 'FG');
     setHeld(p => ({ ...p, [kind]: undefined }));
     busy.current[kind] = false;
     refresh();

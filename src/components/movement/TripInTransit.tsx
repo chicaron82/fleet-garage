@@ -1,27 +1,22 @@
 import { useState } from 'react';
 import { fmtTime, TRIP_DURATION_THRESHOLDS } from '../../lib/vsa-trip';
-import type { Authorization, QueueSnapshot } from '../../lib/vsa-trip';
-import { NotesField, Pill } from './VSATripComponents';
+import type { Authorization } from '../../lib/vsa-trip';
 
+/** A run is a timer (docs/ticket-vsa-run-is-a-timer.md). Aaron, 2026-12-03: *"what if we made the VSA movement log simpler,
+ *  just being a timer that starts and ends. so don't need queue at departure and arrival"*. Over 30 days of his runs the
+ *  queue was filled on 0 of 25, and authorization was Personal on 24: so no pills, no tap to end. Authorization and a
+ *  reason for a long one are set afterwards, from the log (TripList's Edit). */
 export function TripInTransit({
-  authorization, setAuthorization,
-  queue, setQueue,
-  queueArrival, setQueueArrival,
+  authorization,
   departureTime, elapsed,
-  notes, setNotes,
   onArrived,
   onDelete,
 }: {
-  authorization: Authorization | null; setAuthorization: (a: Authorization) => void;
-  queue: QueueSnapshot | null;         setQueue: (q: QueueSnapshot) => void;
-  queueArrival: QueueSnapshot | null;  setQueueArrival: (q: QueueSnapshot) => void;
+  authorization: Authorization | null;
   departureTime: string; elapsed: string;
-  notes: string; setNotes: (v: string) => void;
   onArrived: (oneWay: boolean) => void;
   onDelete: () => void;
 }) {
-  const canEnd = authorization !== null;
-
   // A real run is ~8–15 min; under 5 is almost always a mis-tap on either
   // end-state. pendingShort holds the chosen path (oneWay true/false) while the
   // confirm card is up; null = no confirm. Applies to both buttons (ticket: a
@@ -56,44 +51,6 @@ export function TripInTransit({
         </div>
       </div>
 
-      {/* Queue at departure */}
-      <div>
-        <label className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1.5 uppercase tracking-wide">
-          Washbay Queue at Departure
-        </label>
-        <div className="flex gap-2">
-          <Pill label="0"   active={queue === '0'}        onClick={() => setQueue('0')} />
-          <Pill label="~5"  active={queue === '~5'}       onClick={() => setQueue('~5')} />
-          <Pill label="10+" active={queue === '10+'} danger onClick={() => setQueue('10+')} />
-        </div>
-      </div>
-
-      {/* Queue on return — round-trip reading only. "End Trip" (one-way) ignores
-          it and stores null; it's the captured queue for "Back at Washbay." */}
-      <div>
-        <label className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1.5 uppercase tracking-wide">
-          Washbay Queue on Return <span className="text-gray-400 dark:text-gray-600 normal-case font-normal">round trip · optional</span>
-        </label>
-        <div className="flex gap-2">
-          <Pill label="0"   active={queueArrival === '0'}        onClick={() => setQueueArrival('0')} />
-          <Pill label="~5"  active={queueArrival === '~5'}       onClick={() => setQueueArrival('~5')} />
-          <Pill label="10+" active={queueArrival === '10+'} danger onClick={() => setQueueArrival('10+')} />
-        </div>
-      </div>
-
-      {/* Authorization — pre-selected from the trip type, tap to change */}
-      <div>
-        <label className="block text-xs font-medium text-gray-700 dark:text-gray-300 mb-1.5 uppercase tracking-wide">
-          Authorization *
-        </label>
-        <div className="flex gap-2">
-          <Pill label="Management"    active={authorization === 'MANAGEMENT'} onClick={() => setAuthorization('MANAGEMENT')} />
-          <Pill label="Lead / Sr VSA" active={authorization === 'LEAD_VSA'}   onClick={() => setAuthorization('LEAD_VSA')} />
-          <Pill label="Personal"      active={authorization === 'PERSONAL'}   onClick={() => setAuthorization('PERSONAL')} />
-        </div>
-      </div>
-
-      <NotesField value={notes} onChange={setNotes} tripState="in_transit" />
 
       {pendingShort !== null ? (
         <div className="bg-amber-50 dark:bg-amber-900/20 border border-amber-300 dark:border-amber-800/50 rounded-lg px-4 py-3 space-y-3">
@@ -117,14 +74,6 @@ export function TripInTransit({
             </button>
           </div>
         </div>
-      ) : !canEnd ? (
-        <button
-          type="button"
-          disabled
-          className="w-full py-3 bg-green-600 disabled:opacity-40 disabled:cursor-not-allowed text-white font-semibold text-sm rounded-lg transition"
-        >
-          Select authorization to end trip
-        </button>
       ) : (
         <div className="space-y-2">
           <button

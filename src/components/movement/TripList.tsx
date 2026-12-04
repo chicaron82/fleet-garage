@@ -1,5 +1,7 @@
+import { useState } from 'react';
 import { getTripDurationMinutes, isTripFlagged } from '../../lib/trip-utils';
 import type { TripRun } from '../../data/trips';
+import { TripEditor, type TripEdit } from './TripEditor';
 
 function fmtTime(iso: string) {
   return new Date(iso).toLocaleTimeString('en-CA', { hour: '2-digit', minute: '2-digit' });
@@ -32,6 +34,8 @@ function TripBadge({ type }: { type: string }) {
 
 interface TripListProps {
   trips: TripRun[];
+  /** His own runs, editable afterwards (docs/ticket-vsa-run-is-a-timer.md): who sent him, and why it ran long. Absent = read. */
+  onEdit?: (id: string, edit: TripEdit) => Promise<boolean>;
 }
 
 /** Trip rows for the movement log.
@@ -41,7 +45,9 @@ interface TripListProps {
  *  Deleted 2026-08-17 (Aaron: *"just delete it lol brain cleared cache on it"*). The duration
  *  itself still shows inline on every row, and still goes amber past the flag threshold — that
  *  part was always live and stays. */
-export function TripList({ trips }: TripListProps) {
+export function TripList({ trips, onEdit }: TripListProps) {
+  // One run open at a time; `why` = opened from "+ Why so long?", straight to the reason.
+  const [open, setOpen] = useState<{ id: string; why: boolean } | null>(null);
   return (
     <div className="space-y-2">
       {trips.map(trip => {
@@ -104,9 +110,25 @@ export function TripList({ trips }: TripListProps) {
                 {trip.notes && (
                   <p className="text-xs text-gray-400 dark:text-gray-500 italic mt-2 transition-colors">"{trip.notes}"</p>
                 )}
+                {/* A run saved to the table (trip-…), not one still on its way there. */}
+                {onEdit && trip.id.startsWith('trip-') && open?.id !== trip.id && (
+                  <div className="mt-2 flex items-center gap-4 text-xs font-semibold">
+                    <button type="button" onClick={() => setOpen({ id: trip.id, why: false })}
+                      className="text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 cursor-pointer">Edit</button>
+                    {flagged && !trip.notes && (
+                      <button type="button" onClick={() => setOpen({ id: trip.id, why: true })}
+                        className="text-amber-700 dark:text-amber-400 cursor-pointer">+ Why so long?</button>
+                    )}
+                  </div>
+                )}
               </div>
               <TripBadge type={trip.tripType} />
             </div>
+            {onEdit && open?.id === trip.id && (
+              <TripEditor authorization={trip.authorization} notes={trip.notes} focusReason={open.why}
+                onCancel={() => setOpen(null)}
+                onSave={async edit => { const ok = await onEdit(trip.id, edit); if (ok) setOpen(null); return ok; }} />
+            )}
           </div>
         );
       })}

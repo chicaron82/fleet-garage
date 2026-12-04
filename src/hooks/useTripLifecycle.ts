@@ -18,6 +18,7 @@ import { initialsOf } from '../lib/lotLookout';
 import { elapsedSince, buildArrivalUpdate, buildTripStartInsert, parseRecoveredQueue } from '../lib/vsa-trip';
 import type { Reason, Authorization, QueueSnapshot, TripState } from '../lib/vsa-trip';
 import { notifyLongRun } from '../lib/tripEnd';
+import { pauseBayForTrip, resumeBayForTrip } from './tripPausesBay';
 import { detectTeslaByPlate } from '../lib/ev-detection';
 import type { TripRun } from '../data/trips';
 import type { EvAssetStatus } from '../types';
@@ -50,7 +51,8 @@ export function useTripLifecycle({
   const { refresh: refreshActiveSessions } = useActiveSessions();
   // A trip that is not a shuttle run takes a clean off Erin St (2026-11-03); its Reset gives it back. Not one marked
   // Other: *"don't include "other""* (his ruling, 2026-11-03 21:13; docs/ticket-trip-clean-not-other.md).
-  const erinClean = useTripTakesClean(initialsOf(user?.name ?? null) || 'FG');
+  const by = initialsOf(user?.name ?? null) || 'FG';
+  const erinClean = useTripTakesClean(by);
 
   const [tripState, setTripState]           = useState<TripState>('form');
   const [reason, setReason]                 = useState<Reason | null>(null);
@@ -169,6 +171,8 @@ export function useTripLifecycle({
     setStartError(false);
     setStarting(false);
     if (!isShuttle && r !== 'OTHER') void erinClean.take(tripId, vehiclePlate);
+    // The run pauses the bay; its return lifts only that pause (docs/ticket-vsa-run-is-a-timer.md). Any run: he's away.
+    void pauseBayForTrip(tripId, by);
 
     setPendingTripId(tripId);
 
@@ -193,7 +197,6 @@ export function useTripLifecycle({
   };
 
   const handleCodeRedDispatch = () => {
-    if (!queue) setQueue('0');
     void startTrip('CODE_RED', 'MANAGEMENT', 'Code Red dispatch');
   };
 
@@ -212,6 +215,7 @@ export function useTripLifecycle({
         arrived,
       ), 'id', pendingTripId);
       if (!ok) console.error('[TripStartForm] trip arrive update failed');
+      void resumeBayForTrip(pendingTripId, by);
     }
 
     setArrivalTime(arrived);
@@ -253,6 +257,7 @@ export function useTripLifecycle({
       // the not-yet-committed delete and re-reads the still-present in_progress row.
       void writeOrEnqueue('delete', {}, 'id', pendingTripId).then(refreshActiveSessions);
       void erinClean.giveBack(pendingTripId);
+      void resumeBayForTrip(pendingTripId, by);
     }
     setTripState('form');
     setPendingTripId(null);
