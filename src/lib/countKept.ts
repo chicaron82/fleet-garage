@@ -37,11 +37,9 @@ export function isCountKept(last: string | null, nowMs: number): boolean {
   return nowMs - Date.parse(last) <= COUNT_KEPT_MS;
 }
 
-/** He's on break: one was started, and nothing has happened since. */
-export function isOnBreak(breakAt: string | null | undefined, last: string | null): boolean {
-  if (!breakAt) return false;
-  return !last || Date.parse(breakAt) >= Date.parse(last);
-}
+/** He's on break: one was started, and nothing has happened since. The server asks the same question with the same rule
+ *  when a run pauses the bay, so it lives in api/_lib/bayPause.ts (docs/ticket-run-pause-reads-the-break-like-the-screen.md). */
+export { isOnBreak } from '../../api/_lib/bayPause';
 
 /** The last time he touched it at all, a break included: what the 2 h clock runs from. */
 export function lastHand(last: string | null, breakAt: string | null | undefined): string | null {

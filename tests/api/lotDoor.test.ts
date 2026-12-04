@@ -98,9 +98,22 @@ describe('api/lot — On break (migration 166, docs/ticket-lot-bay-on-break.md)'
 // A run pauses the bay and lifts only its own pause (docs/ticket-vsa-run-is-a-timer.md). Aaron, 2026-12-03: *"yes to
 // being pulled away and back on return"*. His own Break, or a pause he set by hand, is never lifted by a run's return.
 describe('api/lot — a run\'s own pause, guarded', () => {
-  function fakeGuarded(holds: boolean) {
-    const filters: [string, string, unknown][] = [], patches: Record<string, unknown>[] = [];
+  // The bay as the server reads it before a run's pause (docs/ticket-run-pause-reads-the-break-like-the-screen.md).
+  type Bay = { break_at: string | null; cleans_at: string | null; dirties_at: string | null };
+  const CLEAR: Bay = { break_at: null, cleans_at: '2026-12-04T20:05:47.902+00:00', dirties_at: '2026-12-04T20:05:10.292+00:00' };
+  const THURSDAYS_BREAK = '2026-12-03T18:53:19.914+00:00';   // the live row's stamp, 2026-12-04 15:06
+
+  function fakeGuarded(holds: boolean, bay: Bay = CLEAR, log: { started_at: string | null; exited_at: string | null }[] = []) {
+    const filters: [string, string, unknown][] = [], patches: Record<string, unknown>[] = [], ors: string[] = [];
     from.mockImplementation((() => ({
+      select() {
+        const read = {
+          eq: () => read,
+          single: async () => ({ data: bay, error: null }),
+          or: async (f: string) => { ors.push(f); return { data: log, error: null }; },
+        };
+        return read;
+      },
       update(patch: Record<string, unknown>) {
         patches.push(patch);
         const chain = {
@@ -113,22 +126,49 @@ describe('api/lot — a run\'s own pause, guarded', () => {
         return chain;
       },
     })) as never);
-    return { filters, patches };
+    return { filters, patches, ors };
   }
+  const startRun = () => call({ action: 'bayBreak', on: true, kind: 'pulled', ifClear: true, by: 'AS' }, 'Bearer good');
 
-  it('⭐ a run starting pauses only a bay with no pause on it', async () => {
+  it('a run starting on a bay never paused pauses it, guarded on no stamp', async () => {
     const f = fakeGuarded(true);
-    const r = await call({ action: 'bayBreak', on: true, kind: 'pulled', ifClear: true, by: 'AS' }, 'Bearer good');
+    const r = await startRun();
     expect(r.status).toBe(200);
     expect(f.filters).toContainEqual(['is', 'break_at', null]);
     expect(f.patches[0]!.break_kind).toBe('pulled');
     expect(r.json?.skipped).toBe(false);
   });
 
-  it('⭐ already paused (his Break, his own Pulled away): left alone, and said so as skipped, not an error', async () => {
-    fakeGuarded(false);
-    const r = await call({ action: 'bayBreak', on: true, kind: 'pulled', ifClear: true, by: 'AS' }, 'Bearer good');
+  it('⭐ a break he tapped out of left its stamp: the run still pauses, guarded on that stamp (12-04 15:06)', async () => {
+    const f = fakeGuarded(true, { ...CLEAR, break_at: THURSDAYS_BREAK });
+    const r = await startRun();
     expect(r.status).toBe(200);
+    expect(r.json?.skipped).toBe(false);
+    expect(f.patches[0]!.break_kind).toBe('pulled');
+    expect(f.filters).toContainEqual(['eq', 'break_at', THURSDAYS_BREAK]);
+    expect(f.filters).not.toContainEqual(['is', 'break_at', null]);
+  });
+
+  it('⭐ already paused (his Break, his own Pulled away, nothing since): left alone and nothing written, said as skipped', async () => {
+    const f = fakeGuarded(true, { ...CLEAR, break_at: '2026-12-04T20:10:00.000+00:00' });
+    const r = await startRun();
+    expect(r.status).toBe(200);
+    expect(r.json?.skipped).toBe(true);
+    expect(f.patches).toEqual([]);
+  });
+
+  it('a car leaving the bay after the stamp ends the pause too, the way his screen reads it', async () => {
+    const at = '2026-12-04T20:10:00.000+00:00';
+    const f = fakeGuarded(true, { ...CLEAR, break_at: at }, [{ started_at: '2026-12-04T20:00:00.000+00:00', exited_at: '2026-12-04T20:15:00.000+00:00' }]);
+    const r = await startRun();
+    expect(r.json?.skipped).toBe(false);
+    expect(f.filters).toContainEqual(['eq', 'break_at', at]);
+    expect(f.ors[0]).toMatch(/^shift_day\.eq\.\d{4}-\d{2}-\d{2},exit\.is\.null$/);   // the rows his screen reads
+  });
+
+  it('his own Break landing in the same moment wins: the guarded write finds nothing, skipped', async () => {
+    fakeGuarded(false, { ...CLEAR, break_at: THURSDAYS_BREAK });
+    const r = await startRun();
     expect(r.json?.skipped).toBe(true);
   });
 

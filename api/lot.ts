@@ -18,6 +18,7 @@ import type { LotRequest } from './_lib/lotRequest.js';
 import { shiftBusinessDate } from './_lib/shiftDay.js';
 import { leaveOff, loadCrew } from './_lib/lotCrewDb.js';
 import { boardAdd, boardClear, BoardRefusal } from './_lib/lotBayBoard.js';
+import { readBayPause } from './_lib/bayPause.js';
 
 interface LotHttpRequest {
   method?: string;
@@ -129,8 +130,20 @@ export default async function handler(req: LotHttpRequest, res: LotHttpResponse)
       // A run's own pause (docs/ticket-vsa-run-is-a-timer.md): guarded, and a guard that doesn't hold is not an error,
       // it is his own pause being left alone: `skipped`, with the bay as it is.
       if (parsed.ifClear || parsed.ifAt) {
+        // Return: only the stamp the run left. Start: "no pause on it" means what his screen means
+        // (docs/ticket-run-pause-reads-the-break-like-the-screen.md): a break he came back from by tapping leaves its
+        // stamp, and that is no pause. Written guarded on the stamp seen, so a Break he presses in the same moment wins.
+        let stamp: string | null = parsed.ifAt ?? null;
+        if (!parsed.ifAt) {
+          const seen = await readBayPause(db, shiftBusinessDate(new Date(now)));
+          if (seen.paused) {
+            res.status(200).json({ ok: true, bay: null, skipped: true });
+            return;
+          }
+          stamp = seen.breakAt;
+        }
         const q = db.from('lot_bay').update(change).eq('id', 1);
-        const guarded = parsed.ifAt ? q.eq('break_at', parsed.ifAt) : q.is('break_at', null);
+        const guarded = stamp ? q.eq('break_at', stamp) : q.is('break_at', null);
         const { data: saved, error } = await guarded.select().maybeSingle();
         if (error) throw error;
         res.status(200).json({ ok: true, bay: saved, skipped: !saved });
