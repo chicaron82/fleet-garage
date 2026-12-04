@@ -167,3 +167,13 @@ export function buildTripStartInsert(input: TripStartInput, now: string): Record
     status:              'in_progress',
   };
 }
+
+/**
+ * A logged run, told afterwards (docs/December/ticket-vsa-run-is-a-timer.md): the ONLY two columns the log's Edit writes.
+ * Who sent him, and a reason if it ran long, whitespace folded; an empty reason clears the old one. Pinned by its test,
+ * because a renamed column here would save nothing and say it had (R106, 2026-12-03).
+ */
+export function runEditPatch(edit: { authorization: Authorization; notes: string }): { auth_type: Authorization; notes: string | null } {
+  const notes = edit.notes.trim().replace(/\s+/g, ' ');
+  return { auth_type: edit.authorization, notes: notes || null };
+}

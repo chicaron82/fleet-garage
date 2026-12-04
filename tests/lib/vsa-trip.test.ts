@@ -1,5 +1,5 @@
 import { describe, it, expect, afterEach, vi } from 'vitest';
-import { fuelColor, elapsedSince, fmtTime, DEFAULT_AUTH, queueWorsened, buildArrivalUpdate, parseRecoveredQueue } from '../../src/lib/vsa-trip';
+import { fuelColor, elapsedSince, fmtTime, DEFAULT_AUTH, queueWorsened, buildArrivalUpdate, parseRecoveredQueue, runEditPatch } from '../../src/lib/vsa-trip';
 import type { ArrivalInput } from '../../src/lib/vsa-trip';
 
 afterEach(() => {
@@ -157,5 +157,17 @@ describe('parseRecoveredQueue', () => {
     expect(parseRecoveredQueue(undefined)).toBeNull();
     expect(parseRecoveredQueue({ label: 'Resumed' })).toBeNull();
     expect(parseRecoveredQueue({})).toBeNull();
+  });
+});
+
+// The log's Edit writes exactly these two columns (docs/December/ticket-vsa-run-is-a-timer.md). R106, 2026-12-03: the
+// save's shape was unpinned, so a renamed column would have saved nothing and said it had.
+describe('runEditPatch — who sent him, and why it ran long', () => {
+  it('⭐ auth_type and notes, nothing else; the reason folded to one line', () => {
+    expect(runEditPatch({ authorization: 'MANAGEMENT', notes: '  boss   asked for two ' }))
+      .toEqual({ auth_type: 'MANAGEMENT', notes: 'boss asked for two' });
+  });
+  it('an emptied reason clears the old one (null), not an empty string', () => {
+    expect(runEditPatch({ authorization: 'PERSONAL', notes: '   ' })).toEqual({ auth_type: 'PERSONAL', notes: null });
   });
 });

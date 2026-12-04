@@ -8,6 +8,7 @@ import { OffStandardTimeLog } from '../off-standard/OffStandardTimeLog';
 import { TripList } from './TripList';
 import type { TripEdit } from './TripEditor';
 import { writeOrEnqueue } from '../../lib/vsaTripWrite';
+import { runEditPatch } from '../../lib/vsa-trip';
 import { ModuleHeader } from '../shared/ModuleHeader';
 import type { TripRun } from '../../data/trips';
 import type { User } from '../../types';
@@ -40,8 +41,9 @@ export function MovementLogVsaView({ user, today, prefillPlate, prefillNonce, au
   const myLiveTrips = liveTrips.filter(t => t.driverId === user.id);
   // His run, told afterwards (docs/ticket-vsa-run-is-a-timer.md): who sent him, and why it ran long. Two columns, nothing else.
   const editRun = async (id: string, edit: TripEdit) => {
-    const { ok } = await writeOrEnqueue('update', { auth_type: edit.authorization, notes: edit.notes || null }, 'id', id);
-    if (ok) setLiveTrips(prev => prev.map(t => (t.id === id ? { ...t, authorization: edit.authorization, notes: edit.notes || undefined } : t)));
+    const patch = runEditPatch(edit);
+    const { ok } = await writeOrEnqueue('update', patch, 'id', id);
+    if (ok) setLiveTrips(prev => prev.map(t => (t.id === id ? { ...t, authorization: patch.auth_type, notes: patch.notes ?? undefined } : t)));
     return ok;
   };
 
