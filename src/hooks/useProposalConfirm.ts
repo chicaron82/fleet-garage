@@ -87,7 +87,7 @@ export function useProposalConfirm(deps: ProposalConfirmDeps) {
         return;
       }
       // Reminder → a shift_board whiteboard note filed under the user's NEXT shift, so it
-      // surfaces on My Shift then and auto-clears the shift after (addWhiteboardReminder).
+      // surfaces on My Day then (ShiftRemindersCard) and auto-clears the shift after (addWhiteboardReminder).
       if (proposal.kind === 'reminder') {
         const ok = await addWhiteboardReminder({
           body: proposal.text,

@@ -17,4 +17,3 @@ export * from './ShareAction';
 export * from './ShareTextButton';
 export * from './Toast';
 export * from './UserProfileMenu';
-export * from './WhiteboardView';

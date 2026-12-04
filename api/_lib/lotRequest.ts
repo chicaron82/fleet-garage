@@ -6,6 +6,7 @@
 // write (2026-10-14) was retired with the last page that used it, /lot/erin, on 2026-11-05.
 import type { BayRequest } from './lotBay.js';
 import { parseBayLog, BAY_LOG_ACTIONS, type BayLogRequest } from './lotBayLog.js';
+import { parseBoard, BOARD_ACTIONS, type BoardRequest } from './lotBayBoard.js';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -21,6 +22,7 @@ export const PAUSE_NOTE_MAX = 80;
 export type LotRequest =
   | BayRequest
   | BayLogRequest
+  | BoardRequest
   | { action: 'leaveOff'; user: string; off: boolean; by: string }
   // On break (migration 166): on = he's off the floor, off = he's back. Any later tap ends it on its own.
   // note (migration 172): his own line, Pulled away only; null = none.
@@ -61,6 +63,8 @@ export function parseLotRequest(body: unknown): LotRequest | { error: string } {
   // BAY_LOG_ACTIONS: on 2026-11-03 Next up shipped with its two actions in that list and NOT in a hand-copied case list
   // here, so the server answered his first real Next up with "Unknown action." One list, so it cannot drift again.
   if ((BAY_LOG_ACTIONS as readonly unknown[]).includes(b.action)) return parseBayLog(b, by);
+  // From the bay (migration 176, docs/ticket-bay-board-replaces-whiteboard.md): his lines for the read-only page.
+  if ((BOARD_ACTIONS as readonly unknown[]).includes(b.action)) return parseBoard(b);
   switch (b.action) {
     // Erin St's count (migration 153).
     case 'cleans':

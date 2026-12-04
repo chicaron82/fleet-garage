@@ -27,6 +27,8 @@ import { ModuleHeader } from '../shared/ModuleHeader';
 import { LotCrewLine } from '../lot/LotCrewLine';
 import { BayInTheBay } from '../lot/BayInTheBay';
 import { BayFind } from '../lot/BayFind';
+import { BayBoardEditor } from '../lot/BayBoard';
+import { useBayBoard } from '../../hooks/useBayBoard';
 import { BayLogList } from '../lot/BayLogList';
 import { BayDayHeader } from '../lot/BayDayHeader';
 import { BayCarryover } from '../lot/BayCarryover';
@@ -54,6 +56,7 @@ export function LotLookoutView({ onNavigate }: { onNavigate: (s: Screen) => void
   const [note, show, clearNote] = useUndoNote();
   const bay = useBayLog(by);
   const erin = useLotBay();
+  const board = useBayBoard();
   const taps = useBayTapsSignedIn(erin, show, by);
   const { crew, leaveOff } = useLotCrew({ signedIn: true });
   const { search } = useScanRouter();
@@ -191,6 +194,9 @@ export function LotLookoutView({ onNavigate }: { onNavigate: (s: Screen) => void
           <ErinCountBlocks erin={erin} taps={taps} drivers={crew?.summary.driver.on ?? 0} driversPosted={crew?.summary.driver.posted !== false} />
         </section>
       )}
+
+      {/* From the bay (migration 176): his lines for the read-only page. docs/ticket-bay-board-replaces-whiteboard.md */}
+      {isToday && <BayBoardEditor lines={board.lines} today={board.today} onAdd={board.add} onClear={board.clear} />}
 
       {/* 🔍 Find a car in the log (2026-11-10): the whole log here; a result opens its day. docs/ticket-bay-log-find-a-car.md */}
       <BayFind onOpenDay={setBack} onKey={setPlateKey} openBack={back} />

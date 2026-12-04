@@ -8,6 +8,7 @@ import { ModuleHeader } from '../shared/ModuleHeader';
 import { FleetBalanceEntryForm } from '../vehicle';
 import { OpeningLotCard } from './OpeningLotCard';
 import { PlateWatchCard } from './PlateWatchCard';
+import { ShiftRemindersCard } from './ShiftRemindersCard';
 import { MyTrailCard } from './MyTrailCard';
 import { usePeekAtTheDay } from '../../hooks/usePeekAtTheDay';
 import { OverflowSendsCard } from './OverflowSendsCard';
@@ -176,6 +177,8 @@ export function MyDayView({ onNavigate }: { onNavigate: (screen: Screen) => void
           The whiteboard by the off-standard sheets, in FG. Sits with the heads-ups
           because that is what it is. ⚠️ The SCAN is what makes a watch work
           (ScanPlateWatch) — this is where one is set and seen, not where it is caught. */}
+      {/* Reminders for this shift (2026-12-04): Effie's next-shift notes, moved here off the retired whiteboard. */}
+      <ShiftRemindersCard />
       <PlateWatchCard />
       {/* His own trail — silent until he has been somewhere, so it fills up through the shift. */}
       <MyTrailCard />

@@ -183,9 +183,9 @@ export function HoldProposalCard({ proposal, done = false, onConfirm, onDismiss,
   }
 
   // Reminder — a note Effie leaves on the shift whiteboard for the user's next shift.
-  // Blue: a personal note (surfaces on My Shift then, auto-clears after), not an ops write.
+  // Blue: a personal note (surfaces on My Day then, auto-clears after), not an ops write.
   if (proposal.kind === 'reminder') {
-    if (status === 'done') return <Receipt>On your shift board for next shift.</Receipt>;
+    if (status === 'done') return <Receipt>On your My Day for next shift.</Receipt>;
     return (
       <Shell tone="blue" kicker="Reminder — next shift">
         <p className="mt-1 text-sm font-medium text-gray-900 dark:text-gray-100">{proposal.text}</p>

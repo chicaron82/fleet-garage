@@ -265,7 +265,7 @@ export const TOOLS: Anthropic.Tool[] = [
   {
     name: 'propose_reminder',
     description:
-      'Draft a note to leave on the operator\'s SHIFT WHITEBOARD for their NEXT shift, for them to confirm — a one-off task or heads-up they want surfaced next shift ("remind me to pack the airport tomorrow", "remind me to check LFJ285", "note for next shift: overflow to AV Flight"). DIFFERENT from propose_memory: a reminder is a transient next-shift TASK that auto-clears after that shift; a memory is a durable FACT about the operator. Does NOT write — returns a confirm card the operator taps; it then lands on their My Shift whiteboard for the next shift and clears the shift after.',
+      'Draft a note for the operator\'s NEXT shift (shown on their My Day), for them to confirm — a one-off task or heads-up they want surfaced next shift ("remind me to pack the airport tomorrow", "remind me to check LFJ285", "note for next shift: overflow to AV Flight"). DIFFERENT from propose_memory: a reminder is a transient next-shift TASK that auto-clears after that shift; a memory is a durable FACT about the operator. Does NOT write — returns a confirm card the operator taps; it then shows on their My Day for the next shift and clears the shift after.',
     input_schema: {
       type: 'object',
       properties: {

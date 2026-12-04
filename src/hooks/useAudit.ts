@@ -144,8 +144,8 @@ export function useAudit() {
         vehicle_number: vehicleNumber,
         plate,
         owning_area:    owningArea,
-        crew:           crewMembers as unknown as Json,
-        sections:       sections    as unknown as Json,
+        crew:           crewMembers as unknown as NonNullable<Json>,
+        sections:       sections    as unknown as NonNullable<Json>,
         status:         finalStatus,
       }))).then(res => { if (res?.error) console.error('[useAudit] insert failed:', res.error); });
     }

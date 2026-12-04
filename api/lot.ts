@@ -17,6 +17,7 @@ import { carrySent, changeExit, sendAllUp, sentUpByTrip, setSentUp, undoSendAll 
 import type { LotRequest } from './_lib/lotRequest.js';
 import { shiftBusinessDate } from './_lib/shiftDay.js';
 import { leaveOff, loadCrew } from './_lib/lotCrewDb.js';
+import { boardAdd, boardClear, BoardRefusal } from './_lib/lotBayBoard.js';
 
 interface LotHttpRequest {
   method?: string;
@@ -95,6 +96,19 @@ export default async function handler(req: LotHttpRequest, res: LotHttpResponse)
         res.status(200).json({ ok: true, ...out });
       } catch (e) {
         if (!(e instanceof BayLogRefusal)) throw e;
+        res.status(409).json({ error: e.message });
+      }
+      return;
+    }
+    if (parsed.action === 'boardAdd' || parsed.action === 'boardClear') {
+      // From the bay (migration 176): his lines for the read-only page. A refusal (full board, already cleared) is a 409.
+      try {
+        const out = parsed.action === 'boardAdd'
+          ? await boardAdd(db, parsed, shiftBusinessDate(new Date(now)))
+          : await boardClear(db, parsed.id, now);
+        res.status(200).json({ ok: true, ...out });
+      } catch (e) {
+        if (!(e instanceof BoardRefusal)) throw e;
         res.status(409).json({ error: e.message });
       }
       return;

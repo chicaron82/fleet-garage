@@ -11,6 +11,9 @@ const state = {
 vi.mock('../../src/hooks/useLotBay', () => ({ useLotBay: () => ({ bay: state.bay, log: [], loaded: true, nowMs: NOW, setBay: () => {} }) }));
 vi.mock('../../src/hooks/useBayLog', () => ({ useBayLog: () => ({ rows: state.rows, loaded: true, error: null }) }));
 vi.mock('../../src/hooks/useLotCrew', () => ({ useLotCrew: () => ({ crew: null }) }));
+// From the bay (migration 176): the page's own board lines, set per test.
+const board = { lines: [] as { id: number; body: string; lasts: 'today' | 'cleared'; shiftDay: string }[] };
+vi.mock('../../src/hooks/useBayBoard', () => ({ useBayBoard: () => ({ lines: board.lines, loaded: true, today: '2026-11-05', add: async () => null, clear: async () => null }) }));
 // Last night's close on the read-only page (510a2daf, docs/ticket-lot-view-carryover.md): the hook is stubbed here so the
 // page's wiring is what's tested, and no test reaches the network.
 const carry: { cars: { plate: string }[] | null; day?: string } = { cars: null };
@@ -26,7 +29,7 @@ const { clockOf } = await import('../../src/lib/lotBay');
 const ago = (min: number) => new Date(NOW - min * 60_000).toISOString();
 
 describe('LotViewPage, when the count is not being kept', () => {
-  beforeEach(() => { state.rows = []; });
+  beforeEach(() => { state.rows = []; board.lines = []; });
 
   it('⭐ 2 h with nothing done: a card over the blurred page, in the bay\'s voice, with when it was last updated', () => {
     state.bay = { ...state.bay, cleansAt: ago(200), dirtiesAt: ago(190) };
@@ -44,6 +47,27 @@ describe('LotViewPage, when the count is not being kept', () => {
     render(<LotViewPage />);
     const card = screen.getByRole('region', { name: 'Not being kept' });
     expect(card.textContent).toContain(`Last updated Tue ${clockOf(tuesday)}.`);
+  });
+
+  // Aaron, 2026-12-04 (docs/ticket-bay-board-replaces-whiteboard.md): "gone for the day" matters most exactly when the count
+  // has gone stale, so his board shows ON the idle card, not only behind its blur.
+  it('⭐ the idle card carries his board: "Gone for the day" is read, not blurred', () => {
+    state.bay = { ...state.bay, cleansAt: ago(200), dirtiesAt: ago(190) };
+    board.lines = [{ id: 1, body: 'Gone for the day', lasts: 'today', shiftDay: '2026-11-05' }];
+    render(<LotViewPage />);
+    const card = screen.getByRole('region', { name: 'Not being kept' });
+    expect(card.textContent).toContain('Gone for the day');
+  });
+
+  it('a live count shows the board at the top of the page, and no board means no box', () => {
+    state.bay = { ...state.bay, cleansAt: ago(5), dirtiesAt: ago(5) };
+    board.lines = [{ id: 1, body: 'Pressure washer not usable', lasts: 'cleared', shiftDay: '2026-11-02' }];
+    const { unmount } = render(<LotViewPage />);
+    expect(screen.getByText('Pressure washer not usable')).toBeInTheDocument();
+    unmount();
+    board.lines = [];
+    render(<LotViewPage />);
+    expect(screen.queryByRole('region', { name: 'From the bay' })).toBeNull();
   });
 
   it('Show it anyway clears it for this visit', () => {

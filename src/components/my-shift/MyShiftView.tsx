@@ -8,7 +8,6 @@ import { WashbayClosingLog } from '../washbay/WashbayClosingLog';
 import { HandoffForm } from '../washbay/HandoffForm';
 import { AfternoonCheckIn } from '../check-in/AfternoonCheckIn';
 import { MidShiftCheckIn } from '../check-in/MidShiftCheckIn';
-import { WhiteboardView } from '../shared/WhiteboardView';
 import { ShiftSummarySection } from '../analytics/ShiftSummarySection';
 import { ShiftRatesCard } from '../analytics/ShiftRatesCard';
 import { ShiftReportExport } from '../analytics/ShiftReportExport';
@@ -158,7 +157,7 @@ export function MyShiftView({ onOpenVehicle }: {
   const { upsertEntry, getTodayEntry, getProjection } = useFleetBalanceContext();
 
   const handoffDoneToday  = !!latestHandoff && businessDateOf(latestHandoff.loggedAt) === localDateStr(0);
-  const [activeTab, setActiveTab]             = useState<'closing-duties' | 'summary' | 'whiteboard'>('closing-duties');
+  const [activeTab, setActiveTab]             = useState<'closing-duties' | 'summary'>('closing-duties');
   const [showHandoffForm, setShowHandoffForm] = useState(false);
   // ⭐⭐ THE HAND-OFF IS NEVER COLLAPSED (Aaron, 2026-09-16: *"Yes just open. That's the reason for
   // the complaint. Why I need to tap twice to log something."*)
@@ -209,7 +208,6 @@ export function MyShiftView({ onOpenVehicle }: {
         {([
           { id: 'closing-duties', label: 'Shift Duties' },
           { id: 'summary',        label: 'Shift Summary' },
-          { id: 'whiteboard',     label: 'Whiteboard' },
         ] as const).map(tab => (
           <button key={tab.id} type="button" onClick={() => setActiveTab(tab.id)}
             className={`flex-1 py-2 rounded-lg text-sm font-semibold transition-colors cursor-pointer ${
@@ -274,8 +272,8 @@ export function MyShiftView({ onOpenVehicle }: {
         </>
       )}
 
-      {/* Whiteboard */}
-      {activeTab === 'whiteboard' && <WhiteboardView />}
+      {/* The Whiteboard tab retired 2026-12-04 (6 notes ever, the last in July): what he writes for others is Lot
+          Lookout's "From the bay", and Effie's next-shift reminders show on My Day. docs/ticket-bay-board-replaces-whiteboard.md */}
 
       {/* ⭐ Effie's write history — LAST ON PURPOSE (Aaron, 2026-09-19). It is a provenance trail he
           reads rarely and never acts on mid-shift, so it sits below the work. Self-hides when empty. */}

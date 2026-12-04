@@ -46,6 +46,8 @@ import { BayTodayTiles } from './BayTodayTiles';
 import { LotCrewLine } from './LotCrewLine';
 import { BayCarryover } from './BayCarryover';
 import { useCarryoverView } from '../../hooks/useCarryoverView';
+import { useBayBoard } from '../../hooks/useBayBoard';
+import { BayBoardView } from './BayBoard';
 
 // One column on a phone; from `lg`, a fixed glance column beside the log.
 const COLUMNS = 'space-y-3 lg:space-y-0 lg:grid lg:grid-cols-[minmax(0,30rem)_minmax(0,1fr)] lg:gap-8 lg:items-start';
@@ -56,6 +58,8 @@ export function LotViewPage() {
   const { crew } = useLotCrew();
   // From last night's close (docs/ticket-lot-view-carryover.md): read only, shown only when last night left Available cars.
   const carry = useCarryoverView(shiftDateStr(-1));
+  // From the bay (migration 176): his own lines, on the page and on the idle card, where "gone for the day" matters most.
+  const board = useBayBoard();
   const open = inTheBay(bay.rows);
   const [shown, setShown] = useState(false);
   // One filter for the tiles (desktop) and the chips (phone): both drive the same list.
@@ -93,6 +97,7 @@ export function LotViewPage() {
               {last && <p className="mt-1 text-sm text-gray-600 dark:text-gray-300">Last updated {whenOf(last, erin.nowMs)}.</p>}
               {/* Aaron, 2026-11-25: the card said the count was old but not what to do instead. */}
               <p className="mt-1 text-sm font-semibold text-gray-800 dark:text-gray-100">Contact the bay directly.</p>
+              {board.lines.length > 0 && <BayBoardView lines={board.lines} today={board.today} className="mt-3 text-left" />}
               <button type="button" onClick={() => setShown(true)}
                 className="mt-3 rounded-xl border border-gray-300 dark:border-gray-600 px-4 py-2 text-sm font-semibold text-gray-800 dark:text-gray-100 hover:bg-gray-100 dark:hover:bg-gray-800">
                 Show it anyway
@@ -102,6 +107,7 @@ export function LotViewPage() {
           <div className={`${COLUMNS} ${covered ? 'blur-md pointer-events-none select-none' : ''}`} aria-hidden={covered || undefined}>
             <div data-column="glance" ref={fitOuter} data-fit={fitStep} className="lg:sticky lg:top-6">
             <div ref={fitInner} data-fit-stack className="flex flex-col gap-3 lg:gap-5">
+            <BayBoardView lines={board.lines} today={board.today} />
             {onBreak && (
               <p role="status" className="rounded-2xl border border-sky-300 dark:border-sky-700 bg-sky-50 dark:bg-sky-950 px-4 py-2.5 text-sm text-sky-900 dark:text-sky-100">
                 {/* Pulled away (migration 171): generic, never what the work was; no time on either. */}

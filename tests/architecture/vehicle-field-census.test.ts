@@ -36,6 +36,10 @@ const ROOT = process.cwd();
 const NOT_DISPLAYED: Record<string, string> = {
   updated_at: 'Row bookkeeping maintained by Supabase. It answers no question an operator asks; ' +
               'every "when did this change" surface reads the change log instead.',
+  archived_by_id: 'WHO archived a car is, in practice, always him: FG\'s sole user (51 of 51 set rows, 2026-12-04). The ' +
+                  'Archived list shows WHEN, and the change log treats this column as noise (vehicleChanges NOISE). ' +
+                  'Found 2026-12-04: it only ever looked "displayed" because the retired whiteboard rendered ANOTHER ' +
+                  'table\'s archived_by_id (whiteboard_notes); the census matches source text, so the name hid it.',
 };
 
 /** Every column on `vehicles`, from the GENERATED types — so a new migration's column lands here
