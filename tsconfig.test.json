@@ -32,5 +32,5 @@
     "erasableSyntaxOnly": true,
     "noFallthroughCasesInSwitch": true
   },
-  "include": ["tests", "src", "api"]
+  "include": ["tests", "src", "api", "shared"]
 }

@@ -1,4 +1,5 @@
-// Every relative import inside api/ must carry an explicit .js extension.
+// Every relative import inside api/ AND shared/ must carry an explicit .js extension,
+// and shared/ is the bottom layer — it may never import from api/ or src/.
 //
 // ⚠️ WHY THIS EXISTS — the scanner was DEAD IN PRODUCTION for 19 hours (2026-08-18 19:17 →
 // 2026-08-19 14:50) and nothing in the repo noticed. `api/keytag-read.ts` imported two new helpers
@@ -13,14 +14,18 @@
 // pass, and the deployed function is a crater. The only evidence was an ABSENCE — no spend row in
 // the ledger, because the code that writes one never ran.
 //
-// So the check is mechanical and lives here rather than in anyone's memory.
+// Extended 2026-12-05 (docs/ticket-misc-extract-shared-domain-lib.md) to cover `shared/` too:
+// a shared module importing another shared module without `.js` builds fine in Vite and dies on
+// Vercel the exact same way, and `shared/` must stay strictly below `api/` and `src/`.
 import { describe, it, expect } from 'vitest';
-import { readFileSync, readdirSync, statSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 
 const API = join(process.cwd(), 'api');
+const SHARED = join(process.cwd(), 'shared');
 
 function walk(dir: string, out: string[] = []): string[] {
+  if (!existsSync(dir)) return out;
   for (const entry of readdirSync(dir)) {
     const full = join(dir, entry);
     if (statSync(full).isDirectory()) walk(full, out);
@@ -30,12 +35,13 @@ function walk(dir: string, out: string[] = []): string[] {
 }
 
 /** Relative specifiers only — bare package names ('@supabase/supabase-js') must NOT have one. */
-const RELATIVE = /from\s+'(\.[^']*)'/g;
+const RELATIVE = /from\s+['"](\.[^'"]*)['"]/g;
+const FORBIDDEN_FROM_SHARED = /(?:^|\/)(?:api|src)(?:\/|$)/;
 
-describe('api/ import extensions', () => {
-  it('⭐ every relative import under api/ ends in .js', () => {
+describe('api/ and shared/ import extensions & layering', () => {
+  it('⭐ every relative import under api/ and shared/ ends in .js', () => {
     const offenders: string[] = [];
-    for (const file of walk(API)) {
+    for (const file of [...walk(API), ...walk(SHARED)]) {
       const src = readFileSync(file, 'utf8');
       for (const [, spec] of src.matchAll(RELATIVE)) {
         if (!spec.endsWith('.js')) {
@@ -50,6 +56,22 @@ describe('api/ import extensions', () => {
     ).toEqual([]);
   });
 
+  it('⭐ shared/ is the bottom layer — it never imports from api/ or src/', () => {
+    const offenders: string[] = [];
+    for (const file of walk(SHARED)) {
+      const src = readFileSync(file, 'utf8');
+      for (const [, spec] of src.matchAll(RELATIVE)) {
+        if (FORBIDDEN_FROM_SHARED.test(spec)) {
+          offenders.push(`${file.slice(process.cwd().length + 1)} → '${spec}'`);
+        }
+      }
+    }
+    expect(
+      offenders,
+      'shared/ must stay strictly below api/ and src/ (no upward imports):\n  ' + offenders.join('\n  '),
+    ).toEqual([]);
+  });
+
   it('the check would have caught the real regression', () => {
     // A guard nobody has seen fail is a guard nobody trusts. This proves the matcher fires on the
     // exact line that took the scanner down.
@@ -57,5 +79,8 @@ describe('api/ import extensions', () => {
     const specs = [...broken.matchAll(RELATIVE)].map(m => m[1]);
     expect(specs).toEqual(['./_lib/keytagEscalation']);
     expect(specs.every(s => s.endsWith('.js'))).toBe(false);
+    expect(FORBIDDEN_FROM_SHARED.test('../api/_lib/keytagRead.js')).toBe(true);
+    expect(FORBIDDEN_FROM_SHARED.test('../src/lib/shiftDay.js')).toBe(true);
+    expect(FORBIDDEN_FROM_SHARED.test('./vehicleClassCodex.js')).toBe(false);
   });
 });

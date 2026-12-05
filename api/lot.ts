@@ -18,7 +18,7 @@ import type { LotRequest } from './_lib/lotRequest.js';
 import { shiftBusinessDate } from './_lib/shiftDay.js';
 import { leaveOff, loadCrew } from './_lib/lotCrewDb.js';
 import { boardAdd, boardClear, BoardRefusal } from './_lib/lotBayBoard.js';
-import { readBayPause } from './_lib/bayPause.js';
+import { readBayPause } from '../shared/bayPause.js';
 
 interface LotHttpRequest {
   method?: string;

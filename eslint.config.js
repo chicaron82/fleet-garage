@@ -27,7 +27,7 @@ export default defineConfig([
     // api/** is IN scope too (added 2026-08-03): the serverless functions + their _lib
     // are logic that grows just like src/ — the cap once skipped api/, and fg-chat.ts
     // quietly reached 336 with no ritual catching it (ticket-api-line-gate).
-    files: ['src/**/*.{ts,tsx}', 'api/**/*.ts'],
+    files: ['src/**/*.{ts,tsx}', 'api/**/*.ts', 'shared/**/*.ts'],
     rules: {
       'max-lines': ['error', { max: 330, skipBlankLines: true, skipComments: true }],
     },
