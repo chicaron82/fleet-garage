@@ -11,6 +11,7 @@ import {
   ROW_CAPACITY, STATUS_LABELS, rowLabel, suggestBand,
   type InventoryEntry, type InventoryStatus,
 } from '../../lib/closingInventory';
+import { CustomRowChips } from './CustomRowChips';
 
 const STATUSES: readonly InventoryStatus[] = ['A', 'D', 'B', 'M', 'F'];
 
@@ -48,15 +49,16 @@ export function ClosingInventoryCard({
   addLabel?: string;
   skipLabel?: string;
 }) {
-  const [moreRows, setMoreRows] = useState(false);
+  // A carried row that lives under "more…" (7–12, or his own FF / BR / 6+) opens it, so the next car shows it picked.
+  const [moreRows, setMoreRows] = useState(() => !!entry.row && !['1', '2', '3', '4', '5'].includes(entry.row));
   const band = suggestBand(entry.rentalClass);
   const overflow = Object.keys(ROW_CAPACITY).filter(r => !['1', '2', '3', '4', '5'].includes(r));
 
-  const rowChip = (value: string, label: string) => {
+  const rowChip = (value: string, label: string, onPick = () => onChange({ row: value })) => {
     const on = entry.row === value;
     const suggested = !on && value === suggestedRow;
     return (
-      <button key={value} type="button" onClick={() => onChange({ row: value })} aria-pressed={on}
+      <button key={value} type="button" onClick={onPick} aria-pressed={on}
         className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold border cursor-pointer transition ${
           on ? 'bg-gray-900 border-gray-900 text-white dark:bg-gray-100 dark:border-gray-100 dark:text-gray-900'
             : suggested ? 'border-blue-400 text-blue-700 dark:text-blue-300 bg-blue-50 dark:bg-blue-950/40'
@@ -104,6 +106,7 @@ export function ClosingInventoryCard({
                 className="px-2.5 py-1.5 rounded-lg text-xs font-medium border border-dashed border-gray-300 dark:border-gray-600 text-gray-500 cursor-pointer">more…</button>
             )}
             {moreRows && overflow.map(r => rowChip(r, rowLabel(r)))}
+            {moreRows && <CustomRowChips current={entry.row} chip={rowChip} onPick={row => onChange({ row })} />}
           </div>
         </div>
       )}

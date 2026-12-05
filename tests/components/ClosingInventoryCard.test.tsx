@@ -2,8 +2,8 @@
 // screen, because both need a real key-tag photo to fire." That was WRONG about my own component.
 // The card is pure and prop-driven — no scan, no camera, no hook. I had mis-scoped the verification
 // problem and parked something I could have checked in ten minutes.
-import { describe, it, expect, vi } from 'vitest';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { render, screen, fireEvent, cleanup } from '@testing-library/react';
 import { ClosingInventoryCard, ClosingInventoryExclusion } from '../../src/components/my-shift/ClosingInventoryCard';
 import { ClosingInventorySheet } from '../../src/components/my-shift/ClosingInventorySheet';
 import { rowTally, type InventoryEntry } from '../../src/lib/closingInventory';
@@ -179,5 +179,41 @@ describe('ClosingInventoryCard as an editor', () => {
       onChange={vi.fn()} onAdd={vi.fn()} onSkip={vi.fn()} />);
     expect(screen.getByRole('button', { name: 'Add to sheet' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Skip' })).toBeInTheDocument();
+  });
+});
+
+// His own row labels (docs/ticket-inventory-custom-rows.md). Aaron, 2026-12-05: *"it doesn't support erin st's overflow
+// bands. (FF, BR, 6+ etc)"* and *"what about just a custom band that i'd label, and it carries it until i change it?"*
+describe('ClosingInventoryCard — his own row labels', () => {
+  beforeEach(() => localStorage.clear());
+
+  it('⭐ "+ band", type "ff": the row is FF, and FF stays a chip on the next card', () => {
+    const { onChange } = card({ status: 'A', row: '' });
+    fireEvent.click(screen.getByRole('button', { name: 'more…' }));
+    fireEvent.click(screen.getByRole('button', { name: '+ band' }));
+    fireEvent.change(screen.getByLabelText('Your own row, like FF'), { target: { value: 'ff' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Use' }));
+    expect(onChange).toHaveBeenLastCalledWith({ row: 'FF' });
+    cleanup();
+    const next = card({ status: 'A', row: '' });
+    fireEvent.click(screen.getByRole('button', { name: 'more…' }));
+    fireEvent.click(screen.getByRole('button', { name: 'FF' }));
+    expect(next.onChange).toHaveBeenLastCalledWith({ row: 'FF' });
+  });
+
+  it('⭐ a carried BR opens "more…" by itself, with BR picked', () => {
+    localStorage.setItem('fg.inventoryCustomRows', JSON.stringify(['BR', 'FF']));
+    card({ status: 'A', row: 'BR' });
+    expect(screen.queryByRole('button', { name: 'more…' })).toBeNull();
+    expect(screen.getByRole('button', { name: 'BR' })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByRole('button', { name: 'FF' })).toHaveAttribute('aria-pressed', 'false');
+  });
+
+  it('a numbered row typed as a band is refused: 7 has its own chip', () => {
+    card({ status: 'A', row: '' });
+    fireEvent.click(screen.getByRole('button', { name: 'more…' }));
+    fireEvent.click(screen.getByRole('button', { name: '+ band' }));
+    fireEvent.change(screen.getByLabelText('Your own row, like FF'), { target: { value: '7' } });
+    expect(screen.getByRole('button', { name: 'Use' })).toBeDisabled();
   });
 });
