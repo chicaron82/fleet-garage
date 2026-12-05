@@ -24,8 +24,11 @@ vi.mock('../../src/context/AuthContext', () => ({
 vi.mock('../../src/lib/vsaTripWrite', () => ({
   writeOrEnqueue: vi.fn(async () => ({ ok: true })),
 }));
+vi.mock('../../src/hooks/overflowMarksBay', () => ({ markOverflowOnBay: vi.fn() }));
 
 import { useOverflowSend } from '../../src/hooks/useOverflowSend';
+import { writeOrEnqueue } from '../../src/lib/vsaTripWrite';
+import { markOverflowOnBay } from '../../src/hooks/overflowMarksBay';
 
 const car = (o: Partial<Vehicle> & { licensePlate: string }): Vehicle => ({
   id: `v-${o.licensePlate}`, unitNumber: null, make: '', model: '', year: 0, color: '',
@@ -103,5 +106,34 @@ describe('useOverflowSend — a stack of key tags', () => {
     await act(async () => { await result.current.scanPhotos([]); });
     expect(result.current.sends).toHaveLength(0);
     expect(readKeytag).not.toHaveBeenCalled();
+  });
+});
+
+// docs/ticket-overflow-send-marks-the-bay-log.md. Aaron, 2026-12-04: *"If we sent them to AV Flight/fast Air can we mark
+// them as sent with note in the log where they went?"*
+describe('useOverflowSend — a saved send marks today\'s list', () => {
+  it('⭐ one typed plate sent to a spot marks its Clean ✈ with that spot', async () => {
+    FLEET = [car({ licensePlate: 'LZM527' })];
+    const { result } = renderHook(() => useOverflowSend());
+    await act(async () => { await result.current.sendPlateTo('lzm527', 'FastAir'); });
+    expect(markOverflowOnBay).toHaveBeenCalledWith('LZM527', 'FastAir', expect.any(String));
+  });
+
+  it('⭐ a logged stack marks each car, with the chosen spot', async () => {
+    FLEET = [car({ licensePlate: 'LUR242', unitNumber: '5424874' }), car({ licensePlate: 'LUR163', unitNumber: '5424999' })];
+    readKeytag
+      .mockResolvedValueOnce({ plate: 'LUR242', unitNumber: '5424874' })
+      .mockResolvedValueOnce({ plate: 'LUR163', unitNumber: '5424999' });
+    const { result } = renderHook(() => useOverflowSend());
+    await act(async () => { await result.current.scanPhotos(['a', 'b']); });
+    await act(async () => { await result.current.logSends(); });
+    expect(vi.mocked(markOverflowOnBay).mock.calls.map(c => [c[0], c[1]])).toEqual([['LUR242', 'AV Flight'], ['LUR163', 'AV Flight']]);
+  });
+
+  it('a send that did not save marks nothing', async () => {
+    vi.mocked(writeOrEnqueue).mockResolvedValueOnce({ ok: false });
+    const { result } = renderHook(() => useOverflowSend());
+    await act(async () => { await result.current.sendPlateTo('LZM527', 'AV Flight'); });
+    expect(markOverflowOnBay).not.toHaveBeenCalled();
   });
 });

@@ -8,6 +8,8 @@
 import { useCallback } from 'react';
 import { addWhiteboardReminder } from '../lib/addWhiteboardReminder';
 import { buildOverflowTrip } from '../lib/overflowTrip';
+import { initialsOf } from '../lib/lotLookout';
+import { markOverflowOnBay } from './overflowMarksBay';
 import { planOverflowScan } from '../lib/overflowScan';
 import { writeOrEnqueue } from '../lib/vsaTripWrite';
 import { addPersonalEvent } from '../lib/addPersonalEvent';
@@ -161,7 +163,8 @@ export function useProposalConfirm(deps: ProposalConfirmDeps) {
         for (let i = 0; i < proposal.vehicles.length; i++) {
           const payload = buildOverflowTrip(proposal.vehicles[i], proposal.destination, user.id, user.branchId, nowMs, i);
           const { ok } = await writeOrEnqueue('insert', payload);
-          if (!ok) allOk = false;
+          if (ok) markOverflowOnBay(proposal.vehicles[i].plate, proposal.destination, initialsOf(user.name ?? null) || 'FG');
+          else allOk = false;
         }
         if (!allOk) throw new Error('Could not log all those sends — check connection and try again.');
         return;

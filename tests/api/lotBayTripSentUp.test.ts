@@ -30,6 +30,13 @@ describe('tripPlate: as the log writes it', () => {
     expect(parseBayLog({ action: 'bayTripSentUp', plate: 'lur 437' }, 'AS')).toEqual({ action: 'bayTripSentUp', plate: 'LUR437', by: 'AS' });
     expect(parseBayLog({ action: 'bayTripSentUp', plate: '' }, 'AS')).toHaveProperty('error');
   });
+  it('an overflow send names a known spot; any other spot is refused', () => {
+    expect(parseBayLog({ action: 'bayTripSentUp', plate: 'lzm 527', where: 'AV Flight' }, 'AS'))
+      .toEqual({ action: 'bayTripSentUp', plate: 'LZM527', where: 'AV Flight', by: 'AS' });
+    expect(parseBayLog({ action: 'bayTripSentUp', plate: 'LZM527', where: 'FastAir' }, 'AS')).toHaveProperty('where', 'FastAir');
+    expect(parseBayLog({ action: 'bayTripSentUp', plate: 'LZM527', where: 'Regent' }, 'AS')).toHaveProperty('error');
+    expect(parseBayLog({ action: 'bayTripSentUp', plate: 'LZM527', where: '' }, 'AS')).toHaveProperty('error');
+  });
 });
 
 describe('⭐ sentUpByTrip', () => {
@@ -64,5 +71,32 @@ describe('⭐ sentUpByTrip', () => {
     const inBay = lot([line(5, null, null)]);
     expect((await sentUpByTrip(inBay.db, 'LUR437', TODAY)).row).toBeNull();
     expect((await sentUpByTrip(lot([]).db, 'LUR437', TODAY)).row).toBeNull();
+  });
+});
+
+// An overflow send says where it went (docs/ticket-overflow-send-marks-the-bay-log.md). Aaron, 2026-12-04: *"If we sent
+// them to AV Flight/fast Air can we mark them as sent with note in the log where they went?"*
+describe('⭐ sentUpByTrip with a spot (an overflow send)', () => {
+  it('⭐ marks today\'s Clean and writes the spot as its note', async () => {
+    const l = lot([line(5, 'clean', '2026-11-09T18:56:00.000Z', { note: null })]);
+    const out = await sentUpByTrip(l.db, 'LUR437', TODAY, 'AV Flight');
+    expect(out.row).toMatchObject({ id: 5, sent_up: true, note: 'AV Flight' });
+    expect(l.row(5)).toMatchObject({ sent_up: true, note: 'AV Flight' });
+    expect(l.bay()).toMatchObject({ cleans: 4, dirties: 2 });
+  });
+  it('⭐ a note he wrote stays his: marked, note untouched', async () => {
+    const l = lot([line(5, 'clean', '2026-11-09T18:56:00.000Z', { note: 'scratch on the bumper' })]);
+    await sentUpByTrip(l.db, 'LUR437', TODAY, 'FastAir');
+    expect(l.row(5)).toMatchObject({ sent_up: true, note: 'scratch on the bumper' });
+  });
+  it('a line he already marked by hand is left exactly as it is, note and all', async () => {
+    const l = lot([line(5, 'clean', '2026-11-09T18:56:00.000Z', { sent_up: true, note: null })]);
+    expect((await sentUpByTrip(l.db, 'LUR437', TODAY, 'AV Flight')).row).toBeNull();
+    expect(l.row(5)).toMatchObject({ sent_up: true, note: null });
+  });
+  it('with no spot, the trip form\'s mark writes no note', async () => {
+    const l = lot([line(5, 'clean', '2026-11-09T18:56:00.000Z', { note: null })]);
+    await sentUpByTrip(l.db, 'LUR437', TODAY);
+    expect(l.row(5)).toMatchObject({ sent_up: true, note: null });
   });
 });

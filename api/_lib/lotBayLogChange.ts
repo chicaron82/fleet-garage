@@ -86,13 +86,15 @@ export async function undoSendAll(db: SupabaseClient, ids: readonly number[], to
  * cars not on today's list, and a hand ✈ is his. Moves no count; the trip's −1 is its own call. The phone keeps the row
  * id so the trip's Reset can take back only what it marked.
  */
-export async function sentUpByTrip(db: SupabaseClient, plate: string, today: string) {
-  const { data: lines, error: readErr } = await db.from('lot_bay_log').select('id, exit, sent_up, exited_at')
+export async function sentUpByTrip(db: SupabaseClient, plate: string, today: string, where?: string) {
+  const { data: lines, error: readErr } = await db.from('lot_bay_log').select('id, exit, sent_up, exited_at, note')
     .eq('plate', plate).eq('shift_day', today).not('exited_at', 'is', null).order('exited_at', { ascending: false });
   if (readErr) throw readErr;
-  const newest = (lines ?? [])[0] as { id: number; exit: string | null; sent_up: boolean | null } | undefined;
+  const newest = (lines ?? [])[0] as { id: number; exit: string | null; sent_up: boolean | null; note: string | null } | undefined;
   if (!newest || newest.exit !== 'clean' || newest.sent_up) return { row: null };
-  const { data: row, error } = await db.from('lot_bay_log').update({ sent_up: true })
+  // An overflow send names its spot (docs/ticket-overflow-send-marks-the-bay-log.md); a note he wrote stays his.
+  const mark = where && !newest.note ? { sent_up: true, note: where } : { sent_up: true };
+  const { data: row, error } = await db.from('lot_bay_log').update(mark)
     .eq('id', newest.id).eq('exit', 'clean').eq('sent_up', false).select(BAY_LOG_COLS).maybeSingle();
   if (error) throw error;
   return { row: row ?? null };

@@ -5,9 +5,11 @@ import { vi, describe, it, expect, beforeEach } from 'vitest';
 // batch/error contract, not the DB.
 vi.mock('../../src/lib/vsaTripWrite', () => ({ writeOrEnqueue: vi.fn() }));
 vi.mock('../../src/lib/addWhiteboardReminder', () => ({ addWhiteboardReminder: vi.fn() }));
+vi.mock('../../src/hooks/overflowMarksBay', () => ({ markOverflowOnBay: vi.fn() }));
 
 import { useProposalConfirm } from '../../src/hooks/useProposalConfirm';
 import { writeOrEnqueue } from '../../src/lib/vsaTripWrite';
+import { markOverflowOnBay } from '../../src/hooks/overflowMarksBay';
 import type { OverflowLogProposal } from '../../api/_lib/overflowProposal';
 import type { HoldProposal, RegisterHoldProposal } from '../../api/_lib/holdProposal';
 
@@ -44,6 +46,23 @@ describe('useProposalConfirm — overflow_log branch', () => {
     await result.current(overflow());
     expect(mockWrite).toHaveBeenCalledTimes(2);
     expect(mockWrite).toHaveBeenCalledWith('insert', expect.objectContaining({ arrive_location: 'AV Flight', one_way: true }));
+  });
+
+  // docs/ticket-overflow-send-marks-the-bay-log.md. Aaron, 2026-12-04: *"mark them as sent with note in the log where they went"*.
+  it('⭐ each saved send marks its Clean on today\'s list ✈, with the spot', async () => {
+    vi.mocked(markOverflowOnBay).mockClear();
+    mockWrite.mockResolvedValue({ ok: true });
+    const { result } = renderHook(() => useProposalConfirm(deps));
+    await result.current(overflow());
+    expect(vi.mocked(markOverflowOnBay).mock.calls.map(c => [c[0], c[1]])).toEqual([['LFJ379', 'AV Flight'], ['LUR175', 'AV Flight']]);
+  });
+
+  it('a send that did not save marks nothing', async () => {
+    vi.mocked(markOverflowOnBay).mockClear();
+    mockWrite.mockResolvedValueOnce({ ok: false }).mockResolvedValueOnce({ ok: true });
+    const { result } = renderHook(() => useProposalConfirm(deps));
+    await expect(result.current(overflow())).rejects.toThrow(/could not log/i);
+    expect(vi.mocked(markOverflowOnBay).mock.calls.map(c => c[0])).toEqual(['LUR175']);
   });
 
   it('throws when any write in the batch fails, so the card surfaces the error', async () => {

@@ -12,6 +12,8 @@ import { useVehicleHoldContext } from '../context/VehicleHoldContext';
 import { useAuth } from '../context/AuthContext';
 import { writeOrEnqueue } from '../lib/vsaTripWrite';
 import { buildOverflowTrip } from '../lib/overflowTrip';
+import { initialsOf } from '../lib/lotLookout';
+import { markOverflowOnBay } from './overflowMarksBay';
 import { planOverflowScan } from '../lib/overflowScan';
 import { resolveKeytagScan } from '../lib/resolveKeytagScan';
 import type { Vehicle } from '../types';
@@ -148,6 +150,7 @@ export function useOverflowSend(onLogged?: () => void) {
     );
     const { ok } = await writeOrEnqueue('insert', trip);
     if (!ok) { setErr('Could not log that send — check connection and try again.'); return false; }
+    markOverflowOnBay(match?.licensePlate ?? plate, dest, initialsOf(user.name ?? null) || 'FG');
     setToast(`✓ ${match?.licensePlate ?? plate} → ${dest}`);
     setTimeout(() => setToast(null), 3000);
     onLogged?.();
@@ -164,7 +167,8 @@ export function useOverflowSend(onLogged?: () => void) {
     for (let i = 0; i < sends.length; i++) {
       const trip = buildOverflowTrip({ plate: sends[i].plate, unit: sends[i].unit }, destination, user.id, user.branchId, nowMs, i);
       const { ok } = await writeOrEnqueue('insert', trip);
-      if (!ok) allOk = false;
+      if (ok) markOverflowOnBay(sends[i].plate, destination, initialsOf(user.name ?? null) || 'FG');
+      else allOk = false;
     }
     setLogging(false);
     if (!allOk) { setErr('Could not log all sends — check connection and try again.'); return; }
