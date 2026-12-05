@@ -14,10 +14,11 @@ describe('parseAllowlist', () => {
 });
 
 describe('isAllowed', () => {
-  it('open to all when the allowlist is unset/empty', () => {
-    expect(isAllowed('anyone', undefined)).toBe(true);
-    expect(isAllowed('anyone', '')).toBe(true);
-    expect(isAllowed(null, '')).toBe(true);
+  it('fails closed when the allowlist is unset or empty', () => {
+    expect(isAllowed('anyone', undefined)).toBe(false);
+    expect(isAllowed('anyone', '')).toBe(false);
+    expect(isAllowed('anyone', '  ,  ')).toBe(false);
+    expect(isAllowed(null, '')).toBe(false);
   });
 
   it('allows an exact (case-insensitive) match', () => {

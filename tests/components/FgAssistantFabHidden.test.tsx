@@ -14,8 +14,8 @@ vi.mock('../../src/components/assistant/EffieSettingsPanel', () => ({ EffieSetti
 
 import { FgAssistantFab } from '../../src/components/assistant/FgAssistantFab';
 
-// An empty allowlist means open to all, so the gate under test is the module one, not who is signed in.
-beforeEach(() => { vi.stubEnv('VITE_FG_ASSISTANT_ALLOWED_EMPLOYEE_IDS', ''); });
+// Allowlist the mocked user so the tests below exercise the module gate, not the allowlist gate.
+beforeEach(() => { vi.stubEnv('VITE_FG_ASSISTANT_ALLOWED_EMPLOYEE_IDS', 'aaron'); });
 afterEach(() => { vi.unstubAllEnvs(); });
 
 describe('FgAssistantFab — not over the lot board', () => {
@@ -26,6 +26,13 @@ describe('FgAssistantFab — not over the lot board', () => {
 
   it('is not drawn on Lot Lookout', async () => {
     const { container } = render(<FgAssistantFab module="lot-lookout" />);
+    await waitFor(() => expect(screen.queryByRole('button')).toBeNull());
+    expect(container.innerHTML).toBe('');
+  });
+
+  it('fails closed (hidden) when the allowlist env var is empty', async () => {
+    vi.stubEnv('VITE_FG_ASSISTANT_ALLOWED_EMPLOYEE_IDS', '');
+    const { container } = render(<FgAssistantFab module="my-day" />);
     await waitFor(() => expect(screen.queryByRole('button')).toBeNull());
     expect(container.innerHTML).toBe('');
   });

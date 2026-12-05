@@ -4,9 +4,10 @@
 // read by BOTH the server (process.env, the real cost boundary) and the client
 // (import.meta.env, to hide the FAB). Pure + tested so the gate logic is one place.
 //
-// Open-when-unset: an empty/missing allowlist means "any authed account" (today's
-// behaviour) — the gate only engages once the var names specific IDs. Set it to a
-// single employee ID to lock the assistant to that one account.
+// Fail-closed when unset (2026-12-05, docs/ticket-auth-harden-api-gates.md):
+// an empty or missing allowlist denies everyone rather than silently opening a
+// personal Anthropic key to every authenticated account. The existing env var
+// name stays so Production/Preview config needs no churn.
 
 /** Parse the comma-separated allowlist into normalized (trimmed, lower-cased) IDs. */
 export function parseAllowlist(csv: string | undefined): string[] {
@@ -16,9 +17,11 @@ export function parseAllowlist(csv: string | undefined): string[] {
     .filter(Boolean);
 }
 
-/** True if this employee ID may use the assistant. Empty allowlist = open to all. */
+/** True only when the allowlist is configured and contains this employee ID. */
 export function isAllowed(employeeId: string | null | undefined, csv: string | undefined): boolean {
   const allow = parseAllowlist(csv);
-  if (allow.length === 0) return true; // unset → open to all authed
-  return allow.includes((employeeId ?? '').trim().toLowerCase());
+  if (allow.length === 0) return false; // unset/empty → fail closed
+  const id = (employeeId ?? '').trim().toLowerCase();
+  if (!id) return false;
+  return allow.includes(id);
 }

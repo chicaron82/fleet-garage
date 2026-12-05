@@ -4,25 +4,13 @@
 // date (years inferred from today). Structured output is forced via one required tool.
 // Same key/JWT/allowlist gate as fg-chat.
 import Anthropic from '@anthropic-ai/sdk';
-import { createClient } from '@supabase/supabase-js';
-import { isAllowed } from './_lib/assistantAccess.js';
+import { authenticateAssistant, type AssistantHttpRequest, type AssistantHttpResponse } from './_lib/assistantAuth.js';
 import { parseDocumentDataUrl } from './_lib/imageData.js';
 import { isAvailabilityError } from './_lib/modelFallback.js';
 import type { ParsedSchedule, ParsedShiftType } from './_lib/scheduleParse.js';
 import { buildScheduleRequest, FALLBACK_VISION_MODEL, VISION_MODEL } from './_lib/scheduleVisionRequest.js';
 import { priceUsage } from './_lib/apiSpend.js';
 import { recordSpend } from './_lib/recordSpend.js';
-
-interface FgRequest {
-  method?: string;
-  headers: { authorization?: string };
-  body?: { image?: unknown };
-}
-interface FgResponse {
-  setHeader(name: string, value: string): void;
-  status(code: number): FgResponse;
-  json(body: unknown): void;
-}
 
 // Both attempts share a budget that fits inside the Vercel function ceiling (5m). Note the
 // SDK's own default timeout is 10m — double the ceiling — so without these an outright HANG
@@ -50,39 +38,14 @@ function toSchedule(input: unknown): ParsedSchedule {
   };
 }
 
-export default async function handler(req: FgRequest, res: FgResponse): Promise<void> {
-  if (req.method !== 'POST') {
-    res.status(405).json({ error: 'Method not allowed' });
-    return;
-  }
+export default async function handler(
+  req: AssistantHttpRequest<{ image?: unknown }>,
+  res: AssistantHttpResponse,
+): Promise<void> {
   try {
-    const apiKey = process.env.ANTHROPIC_API_KEY;
-    const supabaseUrl = process.env.VITE_SUPABASE_URL;
-    const supabaseAnonKey = process.env.VITE_SUPABASE_ANON_KEY;
-    if (!apiKey || !supabaseUrl || !supabaseAnonKey) {
-      res.status(500).json({ error: 'Assistant is not configured.' });
-      return;
-    }
-
-    const authHeader = req.headers.authorization;
-    if (!authHeader?.startsWith('Bearer ')) {
-      res.status(401).json({ error: 'Not authenticated.' });
-      return;
-    }
-    const supabase = createClient(supabaseUrl, supabaseAnonKey, {
-      global: { headers: { Authorization: authHeader } },
-      auth: { persistSession: false, autoRefreshToken: false },
-    });
-    const { data: userData, error: userErr } = await supabase.auth.getUser(authHeader.slice(7));
-    if (userErr || !userData.user) {
-      res.status(401).json({ error: 'Not authenticated.' });
-      return;
-    }
-    const employeeId = (userData.user.email ?? '').split('@')[0];
-    if (!isAllowed(employeeId, process.env.VITE_FG_ASSISTANT_ALLOWED_EMPLOYEE_IDS)) {
-      res.status(403).json({ error: "The assistant isn't enabled for this account." });
-      return;
-    }
+    const auth = await authenticateAssistant(req, res);
+    if (!auth.ok) return;
+    const { apiKey, supabase } = auth;
 
     const doc = parseDocumentDataUrl(req.body?.image);
     if (!doc) {
@@ -140,7 +103,13 @@ export default async function handler(req: FgRequest, res: FgResponse): Promise<
     // than none when the whole safety net is him eyeballing rows against the photo.
     res.status(200).json({ schedule: toSchedule(toolUse.input), degraded });
   } catch (err) {
+    // Full detail stays in Vercel logs; the client gets a clean human message — never raw
+    // upstream SDK/Anthropic error JSON (matching api/keytag-read.ts).
     console.error('[fg-schedule-parse] handler error:', err);
-    res.status(500).json({ error: `Parse error: ${err instanceof Error ? err.message : String(err)}` });
+    if (isAvailabilityError(err)) {
+      res.status(503).json({ error: 'The schedule reader is busy right now — try again in a moment.', retryable: true });
+      return;
+    }
+    res.status(500).json({ error: 'Could not read the schedule. Try again.' });
   }
 }

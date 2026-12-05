@@ -10,12 +10,13 @@
 // the answer back as plain text. Read-only by design; write tools are Tier 2,
 // behind a human confirm gate.
 import Anthropic from '@anthropic-ai/sdk';
-import { createClient } from '@supabase/supabase-js';
 // Explicit .js extension + co-located under api/_lib: Vercel TRANSPILES functions
 // (doesn't bundle), so this import stays live at runtime as Node ESM — which needs
 // the extension and a path inside the function dir. A cross-dir extensionless
 // import (../src/...) resolves locally but ERR_MODULE_NOT_FOUNDs on Vercel.
-import { isAllowed } from './_lib/assistantAccess.js';
+import { authenticateAssistant, type AssistantHttpRequest, type AssistantHttpResponse } from './_lib/assistantAuth.js';
+import { MAX_CHAT_IMAGES, sanitizeCallSign, validateChatMessages } from './_lib/chatInput.js';
+import { isAvailabilityError } from './_lib/modelFallback.js';
 import { SYSTEM_PROMPT } from './_lib/effiePrompt.js';
 import { TOOLS } from './_lib/effieTools.js';
 import { todayInWinnipeg, todayLabelWinnipeg } from './_lib/effieHelpers.js';
@@ -26,22 +27,7 @@ import { dispatchToolUse } from './_lib/effie/dispatchToolUse.js';
 import { priceUsage, type SpendLine } from './_lib/apiSpend.js';
 import { recordSpend } from './_lib/recordSpend.js';
 
-// Minimal shapes of the Vercel Node serverless req/res — only what this handler
-// touches. Hand-typed instead of depending on @vercel/node, whose transitive deps
-// carried CVEs into the committed lockfile for what is purely build-time typing.
-interface FgRequest {
-  method?: string;
-  headers: { authorization?: string };
-  body?: { messages?: unknown; module?: unknown; image?: unknown; images?: unknown; callSign?: unknown };
-}
-interface FgResponse {
-  headersSent: boolean;
-  writableEnded: boolean;
-  setHeader(name: string, value: string): void;
-  status(code: number): FgResponse;
-  json(body: unknown): void;
-  end(chunk?: string): void;
-}
+type FgChatBody = { messages?: unknown; module?: unknown; image?: unknown; images?: unknown; callSign?: unknown };
 
 // Effie outgrew "just a plate lookup" — she now routes ~18 tools, interprets inventory
 // sheets, chains keytag→class→register, and reasons over schedule/overflow/memory. Sonnet
@@ -64,12 +50,7 @@ const DRAFT_CLAIM = /\b(drafted|confirm below|on the (confirm )?card|before you 
 const RECOVERY_INSTRUCTION =
   'You told the user you drafted an action and to confirm it on the card, but you did NOT call a propose_* tool this turn — so no card exists and nothing is actually drafted. If you intended to draft an action, call the correct propose_* tool NOW using the details already gathered in this conversation. Do not describe it again — call the tool.';
 
-export default async function handler(req: FgRequest, res: FgResponse): Promise<void> {
-  if (req.method !== 'POST') {
-    res.status(405).json({ error: 'Method not allowed' });
-    return;
-  }
-
+export default async function handler(req: AssistantHttpRequest<FgChatBody>, res: AssistantHttpResponse): Promise<void> {
   // Everything is wrapped: a throw anywhere — env read, createClient, the
   // Anthropic constructor, the tool loop — is logged (Vercel runtime logs) AND
   // returned as JSON for the FAB to show. Nothing escapes as a blind platform 500.
@@ -79,56 +60,24 @@ export default async function handler(req: FgRequest, res: FgResponse): Promise<
   // uncaught and 500s the function. Tier 1 answers are a sentence or two, so we
   // run the loop, collect the final turn's text, and send it once.
   try {
-    const apiKey = process.env.ANTHROPIC_API_KEY;
-    const supabaseUrl = process.env.VITE_SUPABASE_URL;
-    const supabaseAnonKey = process.env.VITE_SUPABASE_ANON_KEY;
-    if (!apiKey || !supabaseUrl || !supabaseAnonKey) {
-      res.status(500).json({ error: 'Assistant is not configured.' });
-      return;
-    }
+    const auth = await authenticateAssistant(req, res);
+    if (!auth.ok) return;
+    const { apiKey, supabase, userId } = auth;
 
-    // Require the caller's Supabase session — reads run as this crew member (RLS).
-    const authHeader = req.headers.authorization;
-    if (!authHeader?.startsWith('Bearer ')) {
-      res.status(401).json({ error: 'Not authenticated.' });
-      return;
-    }
-
-    const supabase = createClient(supabaseUrl, supabaseAnonKey, {
-      global: { headers: { Authorization: authHeader } },
-      auth: { persistSession: false, autoRefreshToken: false },
-    });
-
-    // Cost gate: this runs on a personal Anthropic key, so the assistant is gated to
-    // the allowlisted account(s). Validate the JWT (getUser verifies the signature —
-    // a forged token can't pass and reach a billable Claude call) and check the
-    // employee ID (the part before @fleet-garage.internal) against the allowlist.
-    // Empty allowlist = open to all authed.
-    const { data: userData, error: userErr } = await supabase.auth.getUser(authHeader.slice(7));
-    if (userErr || !userData.user) {
-      res.status(401).json({ error: 'Not authenticated.' });
-      return;
-    }
-    const employeeId = (userData.user.email ?? '').split('@')[0];
-    if (!isAllowed(employeeId, process.env.VITE_FG_ASSISTANT_ALLOWED_EMPLOYEE_IDS)) {
-      res.status(403).json({ error: "The assistant isn't enabled for this account." });
-      return;
-    }
-
-    const messages = (req.body?.messages ?? []) as Anthropic.MessageParam[];
-    if (!Array.isArray(messages) || messages.length === 0) {
-      res.status(400).json({ error: 'No messages provided.' });
+    const validated = validateChatMessages(req.body?.messages);
+    if ('error' in validated) {
+      res.status(400).json({ error: validated.error });
       return;
     }
 
     const anthropic = new Anthropic({ apiKey });
-    const convo: Anthropic.MessageParam[] = [...messages];
+    const convo: Anthropic.MessageParam[] = [...validated.messages];
 
     // Context-awareness: the FAB sends the screen the user is on. Tell the model so
     // it can be relevant ("you're on My Shift") — but it can still answer about any
     // module (the schedule/vehicle tools work from anywhere).
     const moduleName = typeof req.body?.module === 'string' ? req.body.module : '';
-    const callSign = typeof req.body?.callSign === 'string' ? req.body.callSign.trim() : '';
+    const callSign = sanitizeCallSign(req.body?.callSign);
     const todayISO = todayInWinnipeg();
     const contextBits = [
       `Today is ${todayLabelWinnipeg(todayISO)} (${todayISO}, America/Winnipeg). When the user names a date or day with no year ("July 3", "this Friday", "tomorrow"), resolve it to the CURRENT year / the nearest such day — never a past year.`,
@@ -139,7 +88,7 @@ export default async function handler(req: FgRequest, res: FgResponse): Promise<
     const { data: memRows } = await supabase
       .from('effie_memory')
       .select('content')
-      .eq('user_id', userData.user.id)
+      .eq('user_id', userId)
       .order('created_at', { ascending: false })
       .limit(20); // bound the context — a fact store, not a transcript
     const memories = (memRows ?? []).map((m) => m.content).filter((c): c is string => !!c);
@@ -162,6 +111,10 @@ export default async function handler(req: FgRequest, res: FgResponse): Promise<
     const rawImages: unknown[] = Array.isArray(req.body?.images)
       ? req.body!.images as unknown[]
       : req.body?.image != null ? [req.body.image] : [];
+    if (rawImages.length > MAX_CHAT_IMAGES) {
+      res.status(400).json({ error: `Too many photos in one message (max ${MAX_CHAT_IMAGES}).` });
+      return;
+    }
     const images = rawImages
       .map((v) => parseImageDataUrl(v))
       .filter((img): img is NonNullable<typeof img> => img !== null);
@@ -221,7 +174,7 @@ export default async function handler(req: FgRequest, res: FgResponse): Promise<
       const results: Anthropic.ToolResultBlockParam[] = [];
       for (const tu of toolUses) {
         // ⭐ The photos ride along, so a tool that needs to READ them can — see dispatchToolUse.
-        const dispatched = await dispatchToolUse(tu, supabase, userData.user.id, { images, apiKey });
+        const dispatched = await dispatchToolUse(tu, supabase, userId, { images, apiKey });
         if (dispatched.proposal) proposal = dispatched.proposal; // captured out-of-band for the client
         if (dispatched.photoRequest) photoRequest = dispatched.photoRequest;
         results.push({ type: 'tool_result', tool_use_id: tu.id, content: dispatched.content });
@@ -237,7 +190,13 @@ export default async function handler(req: FgRequest, res: FgResponse): Promise<
     res.setHeader('Cache-Control', 'no-store');
     res.status(200).json({ text: answer || '(no answer)', proposal, photoRequest });
   } catch (err) {
+    // Full detail stays in Vercel logs; the client gets a clean human message — never raw
+    // upstream SDK/Anthropic error JSON (matching api/keytag-read.ts).
     console.error('[fg-chat] handler error:', err);
-    res.status(500).json({ error: `Assistant error: ${err instanceof Error ? err.message : String(err)}` });
+    if (isAvailabilityError(err)) {
+      res.status(503).json({ error: 'Effie is busy right now — try again in a moment.', retryable: true });
+      return;
+    }
+    res.status(500).json({ error: 'Effie ran into a problem. Try again.' });
   }
 }

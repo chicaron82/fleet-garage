@@ -28,14 +28,14 @@ export function FgAssistantFab({ module, onNavigate }: { module: string; onNavig
   }, []);
 
   // Only show the FAB to allowlisted accounts (the assistant runs on a personal
-  // API key). Mirrors the server's isAllowed gate in api/_lib/assistantAccess —
-  // empty/unset allowlist = open to all. The server still enforces regardless;
-  // this just hides a button that would 403. Guard sits after all hooks.
+  // API key). Mirrors the server's fail-closed isAllowed gate in api/_lib/assistantAccess —
+  // empty/unset allowlist hides the button rather than assuming open access. The server
+  // still enforces regardless; this just hides a button that would 403. Guard sits after all hooks.
   const allowIds = ((import.meta.env.VITE_FG_ASSISTANT_ALLOWED_EMPLOYEE_IDS as string | undefined) ?? '')
     .split(',')
     .map((s) => s.trim().toLowerCase())
     .filter(Boolean);
-  const allowed = allowIds.length === 0 || (loginId !== null && allowIds.includes(loginId));
+  const allowed = allowIds.length > 0 && loginId !== null && allowIds.includes(loginId);
   if (!allowed) return null;
   // On Effie's own home tab the FAB is redundant clutter — the full module owns the
   // conversation there. Hide it; the shared thread lives on regardless (EffieContext).

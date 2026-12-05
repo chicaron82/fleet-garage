@@ -26,6 +26,7 @@ interface LotHttpRequest {
   headers?: { authorization?: string };
 }
 interface LotHttpResponse {
+  setHeader?(name: string, value: string): void;
   status(code: number): LotHttpResponse;
   json(body: unknown): void;
 }
@@ -46,6 +47,7 @@ export default async function handler(req: LotHttpRequest, res: LotHttpResponse)
     const token = bearerOf(req.headers?.authorization);
     const signedIn = token != null && !(await db.auth.getUser(token)).error;
     try {
+      res.setHeader?.('Cache-Control', 'no-store');
       res.status(200).json(await loadCrew(db, Date.now(), signedIn));
     } catch (e) {
       console.error('[api/lot GET]', e);
