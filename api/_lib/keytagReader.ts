@@ -291,7 +291,7 @@ export async function readKeytagPhoto(
     if (strongInput) { input = strongInput; read = toKeytagRead(strongInput); }
   }
 
-  void recordSpend(supabase, 'keytag-read', spend);
+  await recordSpend(supabase, 'keytag-read', spend);
   if (!read) return null;
 
   // The curated codex is tried first (in toKeytagRead). Only when it MISSES do we consult the

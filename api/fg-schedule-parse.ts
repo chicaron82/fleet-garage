@@ -121,7 +121,8 @@ export default async function handler(req: FgRequest, res: FgResponse): Promise<
     // Credit tracker: price against whichever model actually answered — the fallback is a
     // different rate, and a degraded read that goes unrecorded (or worse, gets priced as the
     // primary) would quietly skew the balance in the exact moment things are already going wrong.
-    void recordSpend(supabase, 'fg-schedule-parse', [
+    // Awaited (internally timeout-bounded & non-fatal) so Vercel doesn't drop it after res.json().
+    await recordSpend(supabase, 'fg-schedule-parse', [
       priceUsage(degraded ? FALLBACK_VISION_MODEL : VISION_MODEL, message.usage),
     ]);
 

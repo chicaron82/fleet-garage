@@ -229,13 +229,13 @@ export default async function handler(req: FgRequest, res: FgResponse): Promise<
       convo.push({ role: 'user', content: results });
     }
 
+    // Bookkeeping BEFORE res.json() so Vercel doesn't freeze the runtime mid-insert;
+    // recordSpend is internally timeout-bounded (~1.5s) and never throws.
+    await recordSpend(supabase, 'fg-chat', spent);
     // Envelope: text answer + an optional drafted hold the client renders as a
     // confirm card. The proxy never writes — the write happens on the user's tap.
     res.setHeader('Cache-Control', 'no-store');
     res.status(200).json({ text: answer || '(no answer)', proposal, photoRequest });
-    // Bookkeeping AFTER the response is sent and deliberately un-awaited: the operator's answer
-    // never waits on a ledger write, and a failed write can't turn a good turn into an error.
-    void recordSpend(supabase, 'fg-chat', spent);
   } catch (err) {
     console.error('[fg-chat] handler error:', err);
     res.status(500).json({ error: `Assistant error: ${err instanceof Error ? err.message : String(err)}` });
