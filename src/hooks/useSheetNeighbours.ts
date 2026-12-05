@@ -1,15 +1,18 @@
 // The car's readings either side of the sheet day, read once the car is picked, so he can judge a typed odo before he
 // saves it (Aaron, 2026-11-10: *"show the odo reading before the date i'm entering for ... this way i can determine if
 // the odo is plausible and guard against an odo that's higher than the later date if its been entered"*).
-// From odometer_readings (migration 168), live rows only. `loading` until both answer; a read that fails is `failed`,
+// From odometer_readings (migration 168), live rows only. `loading` until all three answer; a read that fails is `failed`,
 // never "no readings" (a search that could not run is not a search that found nothing).
 import { useEffect, useState } from 'react';
 import { supabase } from '../lib/supabase';
 import { sheetDayBounds, type Neighbour } from '../lib/sheetDay';
 
-export interface SheetNeighbours { before: Neighbour | null; after: Neighbour | null; state: 'loading' | 'ready' | 'failed' }
+/** `day`: readings ON the sheet day, oldest first (docs/ticket-sheet-card-shows-the-days-own-reading.md). Aaron,
+ *  2026-12-05: *"shouldn't the after also tell me its already been entered for the date?"*: one from his shift sat in
+ *  neither window, and Save then answered "already in". */
+export interface SheetNeighbours { before: Neighbour | null; day: Neighbour[]; after: Neighbour | null; state: 'loading' | 'ready' | 'failed' }
 
-const LOADING: SheetNeighbours = { before: null, after: null, state: 'loading' };
+const LOADING: SheetNeighbours = { before: null, day: [], after: null, state: 'loading' };
 
 export function useSheetNeighbours(vehicleId: string | null, day: string): SheetNeighbours {
   const [got, setGot] = useState<{ key: string; value: SheetNeighbours } | null>(null);
@@ -22,16 +25,14 @@ export function useSheetNeighbours(vehicleId: string | null, day: string): Sheet
     const base = () => supabase.from('odometer_readings').select('km, read_at').eq('vehicle_id', vehicleId).is('voided_at', null);
     void Promise.all([
       base().lt('read_at', b.start).order('read_at', { ascending: false }).limit(1),
+      base().gte('read_at', b.start).lt('read_at', b.end).order('read_at', { ascending: true }).limit(10),
       base().gte('read_at', b.end).order('read_at', { ascending: true }).limit(1),
-    ]).then(([pre, post]) => {
+    ]).then(([pre, on, post]) => {
       if (!live) return;
-      const one = (r: typeof pre) => {
-        const x = r.data?.[0] as { km: number; read_at: string } | undefined;
-        return x ? { km: x.km, at: x.read_at } : null;
-      };
-      setGot({ key: `${vehicleId}|${day}`, value: pre.error || post.error
-        ? { before: null, after: null, state: 'failed' }
-        : { before: one(pre), after: one(post), state: 'ready' } });
+      const all = (r: typeof pre) => ((r.data ?? []) as { km: number; read_at: string }[]).map(x => ({ km: x.km, at: x.read_at }));
+      setGot({ key: `${vehicleId}|${day}`, value: pre.error || on.error || post.error
+        ? { before: null, day: [], after: null, state: 'failed' }
+        : { before: all(pre)[0] ?? null, day: all(on), after: all(post)[0] ?? null, state: 'ready' } });
     });
     return () => { live = false; };
   }, [vehicleId, day]);

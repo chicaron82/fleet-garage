@@ -8,14 +8,20 @@ import { sheetDayBounds, winnipegDay } from '../../src/lib/sheetDay';
 const { rpc } = vi.hoisted(() => ({
   rpc: vi.fn(async (_fn: string, _args: Record<string, unknown>) => ({ data: { status: 'saved', reading_id: 11, sighting_id: 22, current: false, kept: { km: 48350, at: '2026-11-09T19:00:00Z' } } as unknown, error: null as unknown })),
 }));
-// The car's readings either side of the sheet day: `lt` asks for the one before, `gte` for the one after.
-const near = vi.hoisted(() => ({ before: null as null | { km: number; read_at: string }, after: null as null | { km: number; read_at: string } }));
+// The car's readings around the sheet day: `lt` alone asks for the one before, `gte` alone for the one after, and both
+// (gte the day's start, lt its end) for the readings ON the day (docs/ticket-sheet-card-shows-the-days-own-reading.md).
+type Reading = { km: number; read_at: string };
+const near = vi.hoisted(() => ({ before: null as null | Reading, after: null as null | Reading, day: [] as Reading[] }));
 const readings = () => {
-  let side: 'before' | 'after' = 'before';
+  let lt = false, gte = false;
   const q = {
     select: () => q, eq: () => q, is: () => q, order: () => q,
-    lt: () => { side = 'before'; return q; }, gte: () => { side = 'after'; return q; },
-    limit: async () => ({ data: near[side] ? [near[side]] : [], error: null }),
+    lt: () => { lt = true; return q; }, gte: () => { gte = true; return q; },
+    limit: async () => {
+      if (lt && gte) return { data: near.day, error: null };
+      const one = lt ? near.before : near.after;
+      return { data: one ? [one] : [], error: null };
+    },
   };
   return q;
 };
@@ -34,7 +40,7 @@ import { PastGasSheet } from '../../src/components/my-shift/PastGasSheet';
 
 const hit = (plate: string, unit: string) => ({ license_plate: plate, unit_number: unit, make: 'Nissan', model: 'Versa', year: 2025, color: 'Grey', is_hybrid: false, is_tesla: false });
 beforeEach(() => {
-  near.before = null; near.after = null;
+  near.before = null; near.after = null; near.day = [];
   rpc.mockClear();
   searchVehicles.mockReset();
   searchVehicles.mockImplementation(async (q: string) => ({
@@ -163,6 +169,35 @@ describe('⭐ Past gas sheet', () => {
     expect(n).toHaveTextContent('48,350');
     expect(screen.getByTestId('sheet-fit')).toHaveTextContent('Fits: +100 km');
     expect(screen.getByRole('button', { name: /^Save to/ })).toBeEnabled();
+  });
+
+  // Aaron, 2026-12-05: *"when i put in MCN131, the after says "none of file" but when i enter it in. the log shows
+  // "already in FG" ... shouldn't the after also tell me its already been entered for the date?"*
+  it('⭐ a reading already ON the sheet day shows on the card, and typing it says "Already in" before Save', async () => {
+    near.before = { km: 15037, read_at: '2026-12-01T02:47:36Z' };
+    near.day = [{ km: 15122, read_at: '2026-12-04T19:51:37Z' }];
+    open();
+    await typeRow('LUR24', 'LUR247', '15,122');
+    const n = await screen.findByTestId('sheet-neighbours');
+    expect(n).toHaveTextContent('That day');
+    expect(n).toHaveTextContent('15,122 · already in');
+    expect(screen.getByTestId('sheet-fit')).toHaveTextContent('Already in for Fri, Dec 4');
+  });
+
+  it('a different odo on a day that already has one: the day\'s reading shows, and the usual fit speaks', async () => {
+    near.before = { km: 15037, read_at: '2026-12-01T02:47:36Z' };
+    near.day = [{ km: 15122, read_at: '2026-12-04T19:51:37Z' }];
+    open();
+    await typeRow('LUR24', 'LUR247', '15100');
+    expect(await screen.findByTestId('sheet-neighbours')).toHaveTextContent('15,122 · already in');
+    expect(screen.getByTestId('sheet-fit')).toHaveTextContent('Fits: +63 km');
+  });
+
+  it('no reading on the day: no "That day" line at all', async () => {
+    near.before = { km: 48000, read_at: '2026-11-05T18:00:00Z' };
+    open();
+    await typeRow('LUR24', 'LUR247', '48100');
+    expect(await screen.findByTestId('sheet-neighbours')).not.toHaveTextContent('That day');
   });
 
   it('⭐ his guard: higher than the later reading holds Save, and "save anyway" sends it forced', async () => {

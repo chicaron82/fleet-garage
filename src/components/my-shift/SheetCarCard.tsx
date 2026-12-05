@@ -9,6 +9,9 @@ export function SheetCarCard({ car, near, odo, onChange }: {
   car: SheetCar; near: SheetNeighbours; odo: number | null; onChange: () => void;
 }) {
   const fit = odo != null && near.state === 'ready' ? odoFit(odo, near.before, near.after) : null;
+  // Already on the sheet's own day, the server's own rule (same car, same km, same day): said before Save, not after
+  // (docs/ticket-sheet-card-shows-the-days-own-reading.md).
+  const already = odo != null && near.state === 'ready' ? near.day.find(r => r.km === odo) ?? null : null;
   return (
     <div className="rounded-lg border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 px-3 py-2 space-y-1.5" data-testid="sheet-car">
       <div className="flex items-center gap-2">
@@ -28,12 +31,22 @@ export function SheetCarCard({ car, near, odo, onChange }: {
           <>
             <dt className="text-gray-500 dark:text-gray-400">Before</dt>
             <dd className="font-mono tabular-nums text-gray-800 dark:text-gray-200">{near.before ? `${km(near.before.km)} · ${dayOfInstant(near.before.at)}` : 'none on file'}</dd>
+            {near.day.length > 0 && (
+              <>
+                <dt className="text-gray-500 dark:text-gray-400">That day</dt>
+                <dd className="font-mono tabular-nums text-gray-800 dark:text-gray-200">{near.day.map(r => km(r.km)).join(' · ')} · already in</dd>
+              </>
+            )}
             <dt className="text-gray-500 dark:text-gray-400">After</dt>
             <dd className="font-mono tabular-nums text-gray-800 dark:text-gray-200">{near.after ? `${km(near.after.km)} · ${dayOfInstant(near.after.at)}` : 'none on file'}</dd>
           </>
         )}
       </dl>
-      {fit && (
+      {already ? (
+        <p data-testid="sheet-fit" className="text-xs font-semibold text-gray-600 dark:text-gray-300">
+          Already in for {dayOfInstant(already.at)}
+        </p>
+      ) : fit && (
         <p role={fit.kind === 'ok' ? undefined : 'alert'} data-testid="sheet-fit"
           className={`text-xs font-semibold ${fit.kind === 'ok' ? 'text-green-700 dark:text-green-400' : 'text-amber-700 dark:text-amber-400'}`}>
           {fit.kind === 'low' && `Lower than ${dayOfInstant(near.before!.at)}'s ${km(near.before!.km)}. A misread?`}
