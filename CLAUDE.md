@@ -885,7 +885,7 @@ ghost. It bit the header mis-tap fix `619fade` (2026-08-11), whose fix lived in 
 **Write boundary (DiZee is a mock account, scoped writes OK as of 2026-06-16):**
 self-scoped writes are free — anything affecting only DiZee's own numbers
 (off-standard, airport flips, own shift/closing logs). Vehicle/hold ops are OK
-on **HRZ-prefixed mock vehicles only** (`src/data/mock.ts`), borrow-and-return
+on **HRZ-prefixed mock vehicles only** (rows in the live `vehicles` table, unit_number starting `HRZ-`), borrow-and-return
 (clear/release what you create). Off-limits: real (non-HRZ) vehicles, other
 crew's records, destructive ops on real data. Note frontline writes are
 role-gated (`isVSA = 'VSA' || 'Lead VSA'`) — the bot's `profiles.role` is set

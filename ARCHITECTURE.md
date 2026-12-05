@@ -66,28 +66,47 @@ Both `handleStart` and `handleArrived` delegate to these helpers.
 
 ## Context Architecture
 
-State management is split into 4 domain-specific React contexts:
+State management is split across domain-specific React contexts — 3 shell-level
+providers in `src/main.tsx` (wrapping `App`) plus 10 authenticated providers in
+`src/App.tsx`:
 
 | Provider | Hook | Owns |
 |----------|------|------|
-| `VehicleHoldProvider` | `useVehicleHoldContext()` | vehicles, holds, staleHolds, write ops, realtime holds |
-| `WashbayProvider` | `useWashbayContext()` | washbay logs, handoff notes, shift checkpoints, realtime |
-| `IssueProvider` | `useIssueContext()` | facility issues CRUD |
-| `LostFoundProvider` | `useLostFoundContext()` | lost & found items (plate matching via vehicles) |
+| `AuthProvider` | `useAuth()` | Supabase session, login/logout, active branch |
+| `ProfilesProvider` | `useProfiles()` | Live `profiles` table (`Map<id, Profile>`) |
+| `PreferencesProvider` | `usePreferences()` | User UI settings (theme, landing tab, sparkles) |
+| `EffieProvider` | `useEffie()` | Shared Effie conversation thread, memory, TTS, composer draft |
+| `ScheduleProvider` | `useSchedule()` | Weekly/monthly shifts, today's shifts, PTO/sick tallies |
+| `VehicleHoldProvider` | `useVehicleHoldContext()` | Vehicles, holds, staleHolds, EV loans, keytag audits, realtime sync |
+| `WashbayProvider` | `useWashbayContext()` | Washbay logs, handoff notes, shift checkpoints, realtime |
+| `IssueProvider` | `useIssueContext()` | Facility issues & faults CRUD |
+| `LostFoundProvider` | `useLostFoundContext()` | Lost & found items (plate matching via vehicles) |
+| `PendingWritesProvider` | `usePendingWrites()` | Staged/pending Effie & scan writes shared with sidebar badge |
+| `FleetBalanceProvider` | `useFleetBalanceContext()` | Daily fleet balance entries & projections |
+| `ActiveSessionsProvider` | `useActiveSessions()` | Live in-progress VSA trips & off-standard timer (pauses when hidden) |
+| `ScanRouterProvider` | `useScanRouter()` | Shared keytag/barcode scan overlay & routing |
 
-### Provider tree (in `App.tsx`)
+*(The public read-only `/lot/view` route bypasses all 13 providers in `src/main.tsx` and mounts `LotEntry` directly.)*
+
+### Provider tree (`main.tsx` → `App.tsx`)
 
 ```
-ScheduleProvider
-  └─ VehicleHoldProvider
-       └─ WashbayProvider
-            └─ IssueProvider
-                 └─ LostFoundProvider
-                      └─ AppShell + Routes
+AuthProvider → ProfilesProvider → PreferencesProvider → App
+  └─ EffieProvider
+       └─ ScheduleProvider
+            └─ VehicleHoldProvider
+                 └─ WashbayProvider
+                      └─ IssueProvider
+                           └─ LostFoundProvider
+                                └─ PendingWritesProvider
+                                     ├─ FleetBalanceProvider
+                                     │    └─ ActiveSessionsProvider
+                                     │         └─ ScanRouterProvider → AppShell + Routes
+                                     └─ FgAssistantFab
 ```
 
-`LostFoundProvider` depends on `VehicleHoldProvider` (for plate→vehicle
-matching), so it must be nested inside it.
+`LostFoundProvider` and `ScanRouterProvider` depend on `VehicleHoldProvider`
+(for plate→vehicle matching), so they must stay nested inside it.
 
 ### Domain hooks only (the `useGarage()` shim is gone)
 
@@ -117,25 +136,43 @@ and React context plumbing.
 
 ```
 src/components/
-├── analytics/       AnalyticsView, fleet balance, shift summary
+├── analytics/       AnalyticsView, fleet balance, shift summary, PDF exports
+├── assistant/       FgAssistantFab, EffieModule, conversation, proposal cards
 ├── audit/           AuditView, AuditForm
 ├── check-in/        CheckInView, hold panel, routing, selectors
 ├── dashboard/       HoldsView (main holds screen), summary cards, stale alerts
-├── holds/           NewHoldForm, release, repair, damage presets
-├── issue-log/       IssueLogView, card
+├── holds/           NewHoldForm, release, repair, damage presets, zone backfill
+├── issue-log/       IssueLogView, IssueCard, fault list
 ├── layout/          Sidebar, AppShell
 ├── lost-and-found/  LostAndFoundView, card, list, modal
+├── lot/             Public read-only /lot/view page, BayBoard, LotEntry
+├── lot-lookout/     LotLookoutView (in-app Erin St bay count & bay log)
 ├── manifest/        ManifestView (outbound manifest)
-├── movement/        MovementLogView, TripStartForm, DriverLiveForm, trips
-├── my-shift/        MyShiftView, approvals, export
-├── off-standard/    OffStandardTimeLog, OffStd* sheets
-├── shared/          Toast, scanner, photo, modals, whiteboard
-├── vehicle/         VehicleHistory, RegisterVehicleForm, FleetMasterView
+├── movement/        MovementLogView, TripStartForm, DriverLiveForm, overflow sends
+├── my-day/          MyDayView (single-operator daily cockpit)
+├── my-shift/        MyShiftView, closing inventory, airport flip, approvals, export
+├── off-standard/    OffStandardTimeLog, OffStd* sheets, OTH PDF export
+├── pending/         PendingWritesSection, EffieAuditSection
+├── scan-router/     ScanRouterOverlay, identity card, notices, plate hints
+├── schedule/        ScheduleScreen, import modal/grid, PTO request sheets/PDF
+├── shared/          Toast, scanner, photo, modals, login/logout, PWA update prompt
+├── vehicle/         VehicleHistory, RegisterVehicleForm, FleetMasterView, keytag audit
 └── washbay/         Closing log, live section, handoff
 ```
 
-Each subdirectory has a barrel `index.ts`. Lazy imports in `App.tsx` point
-directly to subdirectory files (e.g. `./components/holds/NewHoldForm`).
+Each subdirectory has a barrel `index.ts` where appropriate. Lazy imports in
+`App.tsx` point directly to subdirectory files (e.g. `./components/holds/NewHoldForm`).
+
+### Serverless API (`api/`)
+
+Four Vercel Node ESM functions back features that hold server secrets (`ANTHROPIC_API_KEY`
+or `SUPABASE_SERVICE_ROLE_KEY`), sharing helpers under `api/_lib/` (explicit `.js` import
+extensions required by Vercel ESM, enforced by `tests/architecture/api-import-extensions.test.ts`):
+
+- `api/fg-chat.ts` — Effie chat + vision tool loop (RLS-scoped JWT, fail-closed allowlist)
+- `api/keytag-read.ts` — Key-tag vision reader with two-tier model escalation & codex
+- `api/fg-schedule-parse.ts` — Printed/PDF schedule vision parser with availability fallback
+- `api/lot.ts` — Public `GET` crew counts (`/lot/view`) and authenticated `POST` Erin St bay/log writes
 
 ### Naming conventions
 

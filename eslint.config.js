@@ -49,34 +49,6 @@ export default defineConfig([
     },
   },
   {
-    // Gate: USERS mock data must only flow through useUserResolver and useTeamMembers.
-    // A direct import anywhere else surfaces fake employee names on real branches —
-    // the exact regression the attribution split was built to prevent. BRANCH_CONFIGS
-    // from the same file is legitimate public static config and is not restricted.
-    // To add a new legitimate consumer (e.g. a test fixture), extend the ignores list.
-    files: ['src/**/*.{ts,tsx}'],
-    ignores: [
-      'src/hooks/useUserResolver.ts',
-      'src/hooks/useTeamMembers.ts',
-      'src/data/mock.ts',
-    ],
-    rules: {
-      'no-restricted-imports': [
-        'error',
-        {
-          patterns: [
-            {
-              group: ['**/data/mock'],
-              importNames: ['USERS'],
-              message:
-                'Import USERS through useUserResolver or useTeamMembers — direct access surfaces fake employee data on real branches.',
-            },
-          ],
-        },
-      ],
-    },
-  },
-  {
     // Test mocks often need a param purely for its TYPE (so a real caller's args type-check and
     // `.mock.calls` infers correctly), with no use for the value itself — e.g. a Supabase chain
     // mock typed to accept a payload it never reads. Standard `_`-prefix convention, scoped to

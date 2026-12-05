@@ -40,16 +40,14 @@ export function PtoRequestActionSheet({ user, entitlement, used, onClose }: Prop
     const year  = today.slice(0, 4);
     supabase
       .from('shifts')
-      // pto_approved landed in 067; stale database.types.ts doesn't know that column yet
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      .select('date, pto_approved, pto_alternate_date' as any)
+      .select('date, pto_approved, pto_alternate_date')
       .eq('user_id', user.id)
       .eq('shift_type', 'pto')
       .gte('date', today)
       .lte('date', `${year}-12-31`)
       .order('date', { ascending: true })
       .then(({ data }) => {
-        const rows = (data ?? []) as unknown as { date: string; pto_approved: boolean | null; pto_alternate_date: string | null }[];
+        const rows = data ?? [];
         setPendingDays(rows.filter(r => !r.pto_approved).map(r => r.date));
         setApprovedDays(rows.filter(r => r.pto_approved).map(r => r.date));
         const alts: Record<string, string> = {};
