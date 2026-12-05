@@ -1,4 +1,5 @@
 import { supabase } from './supabase';
+import { fetchAll, dedupeById } from './fetchAll';
 import { readOnce } from './networkBlip';
 import { deriveWithWinner, factsFromRow, type HoldDerivedStatus } from './vehicle-status';
 
@@ -251,24 +252,28 @@ export async function loadFleet(branchId: string): Promise<FleetVehicle[]> {
   const today = new Date().toLocaleDateString('en-CA'); // YYYY-MM-DD
 
   const [vehiclesRes, holdsRes] = await Promise.all([
-    readOnce(() => supabase
+    fetchAll((from, to) => readOnce(() => supabase
       .from('vehicles')
       .select('id, unit_number, license_plate, make, model, year, color, branch_id, is_tesla, is_hybrid, has_mobile_cable, has_j1772_adapter, rental_class, key_count, keytag_photo_url, created_at, odometer_at')
       .eq('branch_id', branchId)
       // Archived (sold/auctioned) cars are a separate concern everywhere else in the app
       // (VehicleHoldContext filters `!v.archivedAt`); the master view + its health counts
       // are the LIVE fleet, so exclude them here too.
-      .is('archived_at', null)),
-    readOnce(() => supabase
+      .is('archived_at', null)
+      .order('id')
+      .range(from, to))),
+    fetchAll((from, to) => readOnce(() => supabase
       .from('holds')
       .select('id, vehicle_id, hold_types, status, created_at, releases(release_type, actual_return, created_at)')
       .eq('branch_id', branchId)
-      .in('status', ['ACTIVE', 'RELEASED'])),
+      .in('status', ['ACTIVE', 'RELEASED'])
+      .order('id')
+      .range(from, to))),
   ]);
   if (vehiclesRes.error || holdsRes.error) throw new FleetLoadError('The fleet could not load.');
 
-  const vehicles = (vehiclesRes.data ?? []) as unknown as FleetVehicleRow[];
-  const holds = (holdsRes.data ?? []) as unknown as HoldRow[];
+  const vehicles = dedupeById(vehiclesRes.data as unknown as FleetVehicleRow[]);
+  const holds = dedupeById(holdsRes.data as unknown as HoldRow[]);
 
   // Build inventory plate→status map from today's session
   const inventoryMap = new Map<string, string>();

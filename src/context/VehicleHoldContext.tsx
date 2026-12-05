@@ -8,6 +8,7 @@ import { supabase } from '../lib/supabase';
 import { mapVehicle, mapHold } from '../lib/garage-mappers';
 import { useVehicleOperations } from './useVehicleOperations';
 import { isStaleHold } from '../lib/holdFilters';
+import { fetchAll, dedupeById } from '../lib/fetchAll';
 import { useFleetSync } from '../hooks/useFleetSync';
 import { releaseStreak as computeReleaseStreak } from '../lib/chronicIssues';
 import { makeEvAssetLoanOps, loadOpenLoans, type EvLoanReturnOutcome } from './evAssetLoanWrite';
@@ -174,13 +175,29 @@ export function VehicleHoldProvider({ children }: { children: React.ReactNode })
   useEffect(() => {
     async function load() {
       try {
-        const [{ data: vData }, { data: hData }, loans] = await Promise.all([
-          supabase.from('vehicles').select('*').order('created_at', { ascending: false }),
-          supabase.from('holds').select('*, releases(*), repairs(*)').order('flagged_at', { ascending: false }),
+        const [vRes, hRes, loans] = await Promise.all([
+          fetchAll((from, to) => supabase
+            .from('vehicles')
+            .select('*')
+            .order('created_at', { ascending: false })
+            .order('id', { ascending: false })
+            .range(from, to)),
+          fetchAll((from, to) => supabase
+            .from('holds')
+            .select('*, releases(*), repairs(*)')
+            .order('flagged_at', { ascending: false })
+            .order('id', { ascending: false })
+            .range(from, to)),
           loadOpenLoans(),
         ]);
-        setAllVehicles((vData ?? []).map(mapVehicle));
-        setAllHolds((hData ?? []).map(mapHold));
+        if (vRes.error || hRes.error) {
+          console.error('[VehicleHoldContext] Initial load failed:', vRes.error ?? hRes.error);
+          setLoadError(true);
+          setLoading(false);
+          return;
+        }
+        setAllVehicles(dedupeById(vRes.data.map(mapVehicle)));
+        setAllHolds(dedupeById(hRes.data.map(mapHold)));
         setEvAssetLoans(loans);
       } catch (err) {
         console.error('[VehicleHoldContext] Initial load failed:', err);

@@ -7,6 +7,7 @@
 //      credentials to when he showed FG to the GM and AGM.
 import { useEffect, useState } from 'react';
 import { supabase } from '../lib/supabase';
+import { fetchAll } from '../lib/fetchAll';
 import { outsideOdoSightings, type OdoChangeRow } from '../lib/outsideOdoSightings';
 import { windowCounts } from '../lib/recentSightings';
 
@@ -20,26 +21,6 @@ const SEEDED_AUTHORS = [
 
 /** The movement column compares against the record as it stood this long ago. */
 const WEEK_MS = 7 * 86_400_000;
-
-// ⚠️⚠️ THE API RETURNS AT MOST 1,000 ROWS PER REQUEST, WHATEVER `.limit()` ASKS FOR. This hook used to
-// ask for `.limit(20000)` sightings and silently got the first 1,000. On 2026-09-10 the table held
-// 1,131, so the "cars met" card read 801 sightings / 455 cars since Aug 17 against a true 926 / 491
-// since Aug 16. The number looked reasonable, which is why nothing caught it; the gap grew every day.
-// Found while building the top 10 on the same rows, by checking the card against a direct count.
-// So every query here pages, in a stable order (`id`), until a short page says it's done.
-const PAGE = 1000;
-async function fetchAll<T>(
-  page: (from: number, to: number) => PromiseLike<{ data: T[] | null; error: unknown }>,
-): Promise<{ data: T[]; error: unknown }> {
-  const data: T[] = [];
-  for (let from = 0; ; from += PAGE) {
-    const res = await page(from, from + PAGE - 1);
-    if (res.error) return { data, error: res.error };
-    const rows = res.data ?? [];
-    data.push(...rows);
-    if (rows.length < PAGE) return { data, error: null };
-  }
-}
 
 export interface FleetHistoryRows {
   /** `flagged_at` for every real hold since the record starts — feeds the monthly bars. */

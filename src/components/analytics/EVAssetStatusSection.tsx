@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { supabase } from '../../lib/supabase';
+import { fetchAll } from '../../lib/fetchAll';
 import type { BranchId } from '../../types';
 import { formatUnitNumber } from '../../lib/formatUnitNumber';
 
@@ -62,19 +63,21 @@ export function EVAssetStatusSection({ activeBranch }: Props) {
 
       if (!teslas.length) { setRows([]); setLoading(false); return; }
 
-      // 2. Most recent EV-logged trip per plate — all in one query, dedup in JS
+      // 2. Most recent EV-logged trip per plate — paged across all time, deduped in JS
       const plates = teslas.map(t => t.licensePlate);
-      const { data: tripData } = await supabase
+      const { data: tripData } = await fetchAll((from, to) => supabase
         .from('vsa_trips')
         .select('vehicle_plate, ev_cable_status, ev_adapter_status, depart_time')
         .is('voided_at', null)   // a voided send did not happen
         .in('vehicle_plate', plates)
         .not('ev_cable_status', 'is', null)
-        .order('depart_time', { ascending: false });
+        .order('depart_time', { ascending: false })
+        .order('id', { ascending: false })
+        .range(from, to));
 
       // Latest trip per plate
       const latestByPlate = new Map<string, EVTripRecord>();
-      for (const t of (tripData ?? [])) {
+      for (const t of tripData) {
         const plate = (t.vehicle_plate as string).toUpperCase();
         if (!latestByPlate.has(plate)) {
           latestByPlate.set(plate, {
