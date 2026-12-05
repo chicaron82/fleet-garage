@@ -19,7 +19,7 @@ if [ -n "$stray" ]; then
 fi
 
 echo "── lint ───────────────────────────────────────"
-npx eslint .
+npx eslint --cache .
 
 echo "── typecheck ──────────────────────────────────"
 npx tsc -b
@@ -30,6 +30,9 @@ echo "── typecheck api/ as Vercel does (non-strict) ─"
 # `x && typeof x === 'object'`) passes `tsc -b` above and prints errors in every build log —
 # three sat there for days, unseen, until /reflect 92 (66e233df). Both views must pass.
 npx tsc --noEmit -p tsconfig.api.json --strict false
+
+echo "── build ──────────────────────────────────────"
+npx vite build
 
 echo "── tests ──────────────────────────────────────"
 # Worker cap: default-parallel vitest gets starved into 30s timeouts when the

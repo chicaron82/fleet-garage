@@ -23,8 +23,14 @@ jobs:
       - name: Type check
         run: npx tsc -b
 
+      - name: Type check api/ (Vercel non-strict)
+        run: npx tsc --noEmit -p tsconfig.api.json --strict false
+
       - name: Lint
-        run: npm run lint
+        run: npx eslint .
+
+      - name: Build
+        run: npx vite build
 
       - name: Test
         run: npm test

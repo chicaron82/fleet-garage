@@ -99,11 +99,12 @@ export default defineConfig({
       'Cross-Origin-Embedder-Policy': 'credentialless',
     },
     // Plain `vite` doesn't run the Vercel serverless functions in api/, so
-    // /api/fg-chat (Effie) 404s locally. Proxy the two actual function endpoints to
-    // the deployed backend so they answer in dev too. NOTE: this hits the DEPLOYED
-    // backend (prod env + keys) — it exercises *deployed* Effie, not local edits to
-    // api/fg-chat.ts; for that use `vercel dev`. Dev already shares the prod Supabase
-    // project, so this adds no new data exposure.
+    // /api/fg-chat (Effie), /api/keytag-read, /api/lot, and /api/fg-schedule-parse
+    // 404 locally. Proxy the four actual function endpoints to the deployed backend
+    // so they answer in dev too. NOTE: this hits the DEPLOYED backend (prod env +
+    // keys) — it exercises *deployed* endpoints, not local edits to api/*.ts; for
+    // that use `vercel dev`. Dev already shares the prod Supabase project, so this
+    // adds no new data exposure.
     //
     // Scoped to the exact endpoint paths, NOT a blanket '/api' prefix: some of Effie's
     // helpers (api/_lib/holdProposal.ts, photoRequest.ts, lostItemProposal.ts) are
@@ -120,6 +121,14 @@ export default defineConfig({
         changeOrigin: true,
       },
       '/api/fg-schedule-parse': {
+        target: 'https://fleet-garage.vercel.app',
+        changeOrigin: true,
+      },
+      '/api/keytag-read': {
+        target: 'https://fleet-garage.vercel.app',
+        changeOrigin: true,
+      },
+      '/api/lot': {
         target: 'https://fleet-garage.vercel.app',
         changeOrigin: true,
       },

@@ -38,3 +38,6 @@ test-results/
 playwright-report/
 blob-report/
 .last-run.json
+
+# Local ESLint cache (npm run lint uses --cache; CI stays uncached)
+.eslintcache
