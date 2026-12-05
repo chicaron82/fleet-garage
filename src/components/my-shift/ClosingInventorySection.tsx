@@ -51,6 +51,10 @@ export function ClosingInventorySection() {
   const [overrodeExclusion, setOverrode] = useState(false);
   /** A plate he typed because the tag would not read — resolved against the fleet, not assumed new. */
   const [typed, setTyped] = useState('');
+  /** The car just finished was TYPED, so the plate box takes the cursor back for the next, like the gas sheet's
+   *  (docs/ticket-inventory-typed-plate-keeps-focus.md). Aaron: *"for closing inventory, i have to re-select the field in
+   *  order to enter in the next"*. A SCANNED car leaves it alone: focus there would pop the keyboard over Scan. */
+  const [refocus, setRefocus] = useState(false);
   /** A row already on the sheet, being corrected in place. */
   const [editing, setEditing] = useState<{ index: number; entry: InventoryEntry } | null>(null);
   /**
@@ -171,6 +175,7 @@ export function ClosingInventorySection() {
     committing.current = false;
     setEdits({});
     setOverrode(false);
+    setRefocus(typed !== '');
     setTyped('');
     reset();
   }
@@ -257,7 +262,7 @@ export function ClosingInventorySection() {
                   ⭐ And it matches the Movement Log now, on his call: a typeahead over plate OR unit
                   number, because the reason he is typing is usually that one of the two is
                   unreadable. Picking a suggestion skips the resolve entirely. */}
-              <VehicleLookup busy={reading}
+              <VehicleLookup busy={reading} autoFocus={refocus}
                 onPick={c => setTyped('vehicle' in c ? c.vehicle.license_plate : c.typed)} />
             </>
           )}
