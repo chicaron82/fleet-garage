@@ -2,7 +2,7 @@ import { useCallback, useSyncExternalStore } from 'react';
 import {
   startParse, subscribeParse, getParseState, resetParse, adoptParse, parsingImage, type JobState,
 } from '../lib/scheduleParseJob';
-import type { ParsedSchedule } from '../../api/_lib/scheduleParse';
+import type { ParsedSchedule } from '../../shared/scheduleParse';
 
 // Client side of the schedule-photo import (Phase 1). READ-ONLY — nothing is written here; the
 // preview is the product.

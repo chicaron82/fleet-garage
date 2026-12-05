@@ -3,7 +3,7 @@
 // client surface importing it would drag server-only code into the browser bundle. Split out
 // 2026-09-11 when My Day grew a "what went to AV Flight / FastAir" card, so the card and Effie's
 // `lookup_sent` answer the question with ONE implementation rather than two that drift.
-import { shiftBusinessDate } from './shiftDay.js';
+import { shiftBusinessDate } from '../../shared/shiftDay.js';
 import { OVERFLOW_DESTINATIONS, type OverflowDestination } from './overflowProposal.js';
 
 /** One `vsa_trips` row, as much of it as the manifest needs. */

@@ -1,4 +1,4 @@
-import type { IssueFault } from '../../api/_lib/issueFaults';
+import type { IssueFault } from '../../shared/issueFaults';
 // ── Core Types ─────────────────────────────────────────────────────────────────
 
 export type Module = 'my-day' | 'holds' | 'movement-log' | 'my-shift' | 'lost-and-found' | 'audits' | 'analytics' | 'schedule' | 'issue-log' | 'manifest' | 'fleet-master' | 'lot-lookout' | 'effie';

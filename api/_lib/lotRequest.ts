@@ -6,7 +6,7 @@
 // write (2026-10-14) was retired with the last page that used it, /lot/erin, on 2026-11-05.
 import type { BayRequest } from './lotBay.js';
 import { parseBayLog, BAY_LOG_ACTIONS, type BayLogRequest } from './lotBayLog.js';
-import { parseBoard, BOARD_ACTIONS, type BoardRequest } from './lotBayBoard.js';
+import { parseBoard, BOARD_ACTIONS, type BoardRequest } from '../../shared/lotBayBoard.js';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 

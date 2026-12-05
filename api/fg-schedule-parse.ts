@@ -7,7 +7,7 @@ import Anthropic from '@anthropic-ai/sdk';
 import { authenticateAssistant, type AssistantHttpRequest, type AssistantHttpResponse } from './_lib/assistantAuth.js';
 import { parseDocumentDataUrl } from './_lib/imageData.js';
 import { isAvailabilityError } from './_lib/modelFallback.js';
-import type { ParsedSchedule, ParsedShiftType } from './_lib/scheduleParse.js';
+import type { ParsedSchedule, ParsedShiftType } from '../shared/scheduleParse.js';
 import { buildScheduleRequest, FALLBACK_VISION_MODEL, VISION_MODEL } from './_lib/scheduleVisionRequest.js';
 import { priceUsage } from './_lib/apiSpend.js';
 import { recordSpend } from './_lib/recordSpend.js';

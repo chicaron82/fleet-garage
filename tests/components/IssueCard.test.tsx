@@ -3,7 +3,7 @@ import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import '@testing-library/jest-dom/vitest';
 import type { FacilityIssue } from '../../src/types';
-import type { IssueFault } from '../../api/_lib/issueFaults';
+import type { IssueFault } from '../../shared/issueFaults';
 
 // ⭐⭐ THE MACHINE IS THE RECORD (Aaron, 2026-09-20): *"instead of having a second mat machine issue
 // for it eating mats, we'd just rename the record as mat machine, and what's currently wrong with it

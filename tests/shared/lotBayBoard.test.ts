@@ -3,7 +3,7 @@
 // useable / 1 driver pulled to drop off to regent / gone for the day or when it comes "merry christmas""*.
 import { describe, it, expect } from 'vitest';
 import { parseLotRequest } from '../../api/_lib/lotRequest';
-import { boardAdd, boardClear, BoardRefusal, boardSince, isOnBoard, BOARD_LINES_MAX } from '../../api/_lib/lotBayBoard';
+import { boardAdd, boardClear, BoardRefusal, boardSince, isOnBoard, BOARD_LINES_MAX } from '../../shared/lotBayBoard';
 
 describe('the parse: one short line, and how long it lasts', () => {
   it('⭐ his line, folded to one, Today or until cleared', () => {

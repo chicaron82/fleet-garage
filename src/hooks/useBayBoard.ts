@@ -5,7 +5,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { supabase } from '../lib/supabase';
 import { shiftDateStr } from '../lib/shiftDay';
-import { isOnBoard } from '../../api/_lib/lotBayBoard';
+import { isOnBoard } from '../../shared/lotBayBoard';
 import { postLotSignedIn } from './useLotPin';
 
 export interface BoardLine { id: number; body: string; lasts: 'today' | 'cleared'; shiftDay: string }

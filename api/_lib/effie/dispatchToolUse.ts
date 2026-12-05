@@ -5,7 +5,7 @@
 // change: the branch order, input casts, and the catch-all fallback are identical to the original.
 import type Anthropic from '@anthropic-ai/sdk';
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { PHOTO_CONTEXTS, type PhotoContext } from '../photoRequest.js';
+import { PHOTO_CONTEXTS, type PhotoContext } from '../../../shared/photoRequest.js';
 import { type Proposal } from '../holdProposal.js';
 import {
   executeLookup,

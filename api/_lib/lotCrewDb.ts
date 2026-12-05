@@ -6,7 +6,7 @@
 // is the schedule (docs/ticket-crew-line-is-the-schedule.md). The table stays, unused.
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { crewOf, crewSummary, type CrewMember, type CrewSummary, type RosterRow } from './lotCrew.js';
-import { shiftBusinessDate } from './shiftDay.js';
+import { shiftBusinessDate } from '../../shared/shiftDay.js';
 
 export interface CrewPayload {
   summary: CrewSummary;

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { openFaultsByIssue, downSince, faultsSummary, faultFromRow, type IssueFaultRow } from '../../../api/_lib/issueFaults';
+import { openFaultsByIssue, downSince, faultsSummary, faultFromRow, type IssueFaultRow } from '../../shared/issueFaults';
 
 // ⭐ A machine can be down for more than one reason (migration 150). The auto wash on 2026-09-24:
 // the rinse pipe snapped that afternoon, and the passenger wheel brush had been dead ~a month.

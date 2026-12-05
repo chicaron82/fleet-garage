@@ -4,7 +4,7 @@
 import type Anthropic from '@anthropic-ai/sdk';
 import { LOST_ITEM_LOCATIONS } from './lostItemProposal.js';
 import { NAV_DESTINATIONS } from './navProposal.js';
-import { PHOTO_CONTEXTS } from './photoRequest.js';
+import { PHOTO_CONTEXTS } from '../../shared/photoRequest.js';
 import { OVERFLOW_TOOLS } from './effie/overflowTools.js';
 
 export const TOOLS: Anthropic.Tool[] = [

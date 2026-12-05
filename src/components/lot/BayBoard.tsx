@@ -4,7 +4,7 @@
 // BayBoardEditor is his (Lot Lookout); BayBoardView is what the read-only page shows: his words, the bay's voice, a day
 // on a kept line and never a time.
 import { useState } from 'react';
-import { BOARD_LINE_MAX, BOARD_LINES_MAX, boardSince } from '../../../api/_lib/lotBayBoard';
+import { BOARD_LINE_MAX, BOARD_LINES_MAX, boardSince } from '../../../shared/lotBayBoard';
 import type { BoardLine } from '../../hooks/useBayBoard';
 
 const sinceOf = (l: BoardLine, today: string) => boardSince({ lasts: l.lasts, shift_day: l.shiftDay }, today);

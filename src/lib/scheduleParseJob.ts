@@ -14,7 +14,7 @@
 // not exist when the answer arrives, so the job persists it — otherwise "come back later" would only
 // work if he happened to be watching at the right moment.
 import { supabase } from './supabase';
-import type { ParsedSchedule } from '../../api/_lib/scheduleParse';
+import type { ParsedSchedule } from '../../shared/scheduleParse';
 import { loadImportDraft, saveImportDraft } from './scheduleImportDraft';
 
 export type JobState =

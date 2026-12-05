@@ -2,7 +2,7 @@
 // shift rows to write. No I/O — the time defaults + the full-day predicate are injected,
 // so it's fully testable. 'unknown' cells are skipped (never write a guess); the human
 // should have corrected them in the preview.
-import type { ParsedShiftType } from '../../api/_lib/scheduleParse';
+import type { ParsedShiftType } from '../../shared/scheduleParse';
 import type { ShiftType } from '../types';
 
 /** Add n days to an ISO date (YYYY-MM-DD), staying in UTC to avoid TZ drift. */

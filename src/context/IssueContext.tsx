@@ -1,7 +1,7 @@
 import { createContext, useContext, useEffect, useState } from 'react';
 import { useAuth } from './AuthContext';
 import { supabase } from '../lib/supabase';
-import { openFaultsByIssue, type IssueFaultRow } from '../../api/_lib/issueFaults';
+import { openFaultsByIssue, type IssueFaultRow } from '../../shared/issueFaults';
 import { mapIssue } from '../lib/garage-mappers';
 import { useIssues, type IssuesSlice } from './useIssues';
 

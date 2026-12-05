@@ -1,7 +1,7 @@
 import { describe, it, expect, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import { ScheduleImportGrid } from '../../src/components/schedule/ScheduleImportGrid';
-import type { ParsedSchedule } from '../../api/_lib/scheduleParse';
+import type { ParsedSchedule } from '../../shared/scheduleParse';
 
 // The import preview marks a cell that puts someone on a day they can't work (lib/workDays,
 // migration 144). The live preview needs a paid vision read, so the seam is pinned here instead.

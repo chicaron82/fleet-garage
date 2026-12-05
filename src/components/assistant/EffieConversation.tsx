@@ -21,7 +21,7 @@ import { EffieImageStrip } from './EffieImageStrip';
 import { moduleGreeting } from '../../lib/assistantGreeting';
 import { photosForProposalConfirm } from '../../lib/photosForProposal';
 import { stripForSpeech } from '../../lib/speechText';
-import { photoCaptionFor, photoButtonLabel } from '../../../api/_lib/photoRequest';
+import { photoCaptionFor, photoButtonLabel } from '../../../shared/photoRequest';
 import { isAffirmation } from '../../lib/affirmation';
 import { SendIcon, CameraIcon, PaperclipIcon, MicIcon, TypingDots } from './AssistantIcons';
 import type { Screen } from '../../types';

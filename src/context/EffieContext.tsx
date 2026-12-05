@@ -14,7 +14,7 @@ import { useEffieMemory } from '../hooks/useEffieMemory';
 import { useSpeechSynthesis } from '../hooks/useSpeechSynthesis';
 import { useKokoroSynthesis, type KokoroSynthesisApi } from '../hooks/useKokoroSynthesis';
 import { stripForSpeech } from '../lib/speechText';
-import type { PhotoContext } from '../../api/_lib/photoRequest';
+import type { PhotoContext } from '../../shared/photoRequest';
 
 export interface EffieTts {
   enabled: boolean;

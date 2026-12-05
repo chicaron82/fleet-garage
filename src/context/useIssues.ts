@@ -1,7 +1,7 @@
 import { useState, useMemo } from 'react';
 import type { FacilityIssue, IssueSeverity, BranchId } from '../types';
 import type { User } from '../types';
-import type { IssueFault } from '../../api/_lib/issueFaults';
+import type { IssueFault } from '../../shared/issueFaults';
 import { supabase, writeWithRefresh } from '../lib/supabase';
 import { uploadIssuePhoto, uploadIssueFaultPhoto } from '../lib/garage-uploads';
 import { withSubmitLock } from '../lib/submitLock';

@@ -4,7 +4,7 @@
 // His rulings, 2026-10-29: one car at a time (*"i can't start a new one when i'm still working on the previous one"*),
 // four exits, and a skipped car is a bump, not a verdict (*"skip to do later"*), so its restart points back at it.
 
-import { shiftBusinessDate } from './shiftDay.js';
+import { shiftBusinessDate } from '../../shared/shiftDay.js';
 import { isEvModel } from './vehicleClassCodex.js';
 import { OVERFLOW_DESTINATIONS, type OverflowDestination } from './overflowProposal.js';
 

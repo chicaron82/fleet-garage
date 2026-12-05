@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { photoCaptionFor, photoButtonLabel, PHOTO_CONTEXTS } from '../../../api/_lib/photoRequest';
+import { photoCaptionFor, photoButtonLabel, PHOTO_CONTEXTS } from '../../shared/photoRequest';
 
 describe('photoRequest', () => {
   it('captions each context so it reads (and routes) correctly — never "damage" on a keytag', () => {

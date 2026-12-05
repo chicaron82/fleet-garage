@@ -4,7 +4,7 @@ import {
   __resetParseJobForTests,
 } from '../../src/lib/scheduleParseJob';
 import { loadImportDraft, clearImportDraft } from '../../src/lib/scheduleImportDraft';
-import type { ParsedSchedule } from '../../api/_lib/scheduleParse';
+import type { ParsedSchedule } from '../../shared/scheduleParse';
 
 vi.mock('../../src/lib/supabase', () => ({
   supabase: { auth: { getSession: async () => ({ data: { session: { access_token: 't' } } }) } },

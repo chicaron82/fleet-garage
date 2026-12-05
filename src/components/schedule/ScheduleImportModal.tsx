@@ -14,7 +14,7 @@ import { compressDocumentImage, readFileAsDataUrl } from '../../lib/image';
 import { loadImportDraft, saveImportDraft, clearImportDraft } from '../../lib/scheduleImportDraft';
 import { getTypeDefaults } from '../../lib/shiftDefaults';
 import { isFullDayShift } from '../../types';
-import { matchSchedule, type RosterProfile, type ParsedShiftType } from '../../../api/_lib/scheduleParse';
+import { matchSchedule, type RosterProfile, type ParsedShiftType } from '../../../shared/scheduleParse';
 import { buildImportShifts, dateRange, nextType, type ImportRow } from '../../lib/scheduleImportBuild';
 import { isStatDay } from '../../lib/stats';
 import { findClopens, formatClopen } from '../../lib/scheduleClopens';

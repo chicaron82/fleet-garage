@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { supabase } from '../../lib/supabase';
-import { downSince, faultsSummary } from '../../../api/_lib/issueFaults';
+import { downSince, faultsSummary } from '../../../shared/issueFaults';
 import { hapticLight, hapticMedium } from '../../lib/haptics';
 import { daysOpen } from './issueDate';
 import { ShareAction } from '../shared';

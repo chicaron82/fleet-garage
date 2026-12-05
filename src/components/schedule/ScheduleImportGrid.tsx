@@ -1,7 +1,7 @@
 // The verify grid for a parsed schedule (Phase 1). Read-only cells (the human eyeballs
 // them against the photo); the only editable bit is the per-row name → roster assignment,
 // since name-matching is the fuzzy part. Cell editing + the write are Phase 2.
-import type { ParsedSchedule, ParsedShiftType, RosterProfile } from '../../../api/_lib/scheduleParse';
+import type { ParsedSchedule, ParsedShiftType, RosterProfile } from '../../../shared/scheduleParse';
 import { shiftLabel } from '../../lib/shiftLabel';
 
 const TYPE_STYLE: Record<ParsedShiftType, string> = {

@@ -20,7 +20,7 @@ import { isAvailabilityError } from './_lib/modelFallback.js';
 import { SYSTEM_PROMPT } from './_lib/effiePrompt.js';
 import { TOOLS } from './_lib/effieTools.js';
 import { todayInWinnipeg, todayLabelWinnipeg } from './_lib/effieHelpers.js';
-import { type PhotoContext } from './_lib/photoRequest.js';
+import { type PhotoContext } from '../shared/photoRequest.js';
 import { type Proposal } from './_lib/holdProposal.js';
 import { parseImageDataUrl } from './_lib/imageData.js';
 import { dispatchToolUse } from './_lib/effie/dispatchToolUse.js';

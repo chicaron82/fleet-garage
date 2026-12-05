@@ -13,7 +13,7 @@
 // ⭐ THE PRIORITY, AND IT DECIDES THE DESIGN: his CORRECTIONS are irreplaceable; the PHOTO is not.
 // He is holding the paper and can re-shoot it in seconds. So when storage runs short the draft is
 // saved WITHOUT the image rather than not at all — never lose the work to save the picture.
-import type { ParsedSchedule, ParsedShiftType } from '../../api/_lib/scheduleParse';
+import type { ParsedSchedule, ParsedShiftType } from '../../shared/scheduleParse';
 
 const STORAGE_KEY = 'fg_schedule_import_draft';
 

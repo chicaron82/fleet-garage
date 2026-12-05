@@ -9,7 +9,7 @@ import { supabase } from '../lib/supabase';
 import { loadThread, loadThreadStamped, saveThread, clearThread, shouldAdoptThread, unpackWrappedStamped, type StampedThread } from '../lib/effieThread';
 import { loadServerThreadStamped, saveServerThread } from '../lib/effieThreadSync';
 import type { Proposal } from '../../api/_lib/holdProposal';
-import type { PhotoContext } from '../../api/_lib/photoRequest';
+import type { PhotoContext } from '../../shared/photoRequest';
 
 export interface ChatMessage {
   role: 'user' | 'assistant';

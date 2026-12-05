@@ -3,7 +3,7 @@ import {
   loadImportDraft, saveImportDraft, clearImportDraft, isDraftFresh, draftHasWork,
   type ImportDraft,
 } from '../../src/lib/scheduleImportDraft';
-import type { ParsedSchedule } from '../../api/_lib/scheduleParse';
+import type { ParsedSchedule } from '../../shared/scheduleParse';
 
 const sheet = { staff: [{ name: 'Vladimir', cells: [] }] } as unknown as ParsedSchedule;
 const base = { image: 'data:image/jpeg;base64,AAA', schedule: sheet, degraded: false,

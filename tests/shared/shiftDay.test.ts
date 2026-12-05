@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { shiftBusinessDate } from '../../../api/_lib/shiftDay';
+import { shiftBusinessDate } from '../../shared/shiftDay';
 
 // Winnipeg summer = CDT (UTC-5). The whole point of these cases is the midnight→04:00
 // window: those hours belong to the PREVIOUS shift-day, and a naive h24 read of

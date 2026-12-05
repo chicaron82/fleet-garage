@@ -6,7 +6,7 @@ import { useWriteGuard } from '../../hooks/useWriteGuard';
 import { PhotoError } from '../shared/PhotoError';
 import { daysOpen } from './issueDate';
 import type { FacilityIssue } from '../../types';
-import type { IssueFault } from '../../../api/_lib/issueFaults';
+import type { IssueFault } from '../../../shared/issueFaults';
 
 // Every open fault on one machine — its own note, photo, day count and Clear (migration 150).
 //
