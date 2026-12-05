@@ -200,4 +200,64 @@ describe('VehicleHoldProvider: pages past Supabase 1,000-row cap', () => {
     expect(getByTestId('vehicles').textContent).toBe(String(PAGE_SIZE + 4));
     expect(getByTestId('holds').textContent).toBe(String(PAGE_SIZE + 4));
   });
+
+  it('⭐ indexed lookups: archived car invisible to getVehicle, visible to getAnyVehicle, and getHoldsForVehicle returns isolated copy', async () => {
+    from.mockImplementation((table: string) => {
+      if (table === 'ev_asset_loans') {
+        return { select: () => ({ eq: () => Promise.resolve({ data: [], error: null }) }) };
+      }
+      const b: Record<string, unknown> = {};
+      b.select = () => b;
+      b.order = () => b;
+      b.range = () => {
+        if (table === 'vehicles') {
+          return Promise.resolve({
+            data: [
+              rawVehicle(1),
+              { ...rawVehicle(2), archived_at: '2026-11-01T00:00:00Z' },
+            ],
+            error: null,
+          });
+        }
+        return Promise.resolve({
+          data: [
+            { ...rawHold(1), vehicle_id: 'v-1', flagged_at: '2026-12-05T12:00:00Z' },
+            { ...rawHold(2), vehicle_id: 'v-1', flagged_at: '2026-12-01T12:00:00Z' },
+          ],
+          error: null,
+        });
+      };
+      return b;
+    });
+
+    const box: { ctx?: ReturnType<typeof useVehicleHoldContext> } = {};
+    function Capture() {
+      const ctx = useVehicleHoldContext();
+      return (
+        <button
+          data-testid="ready"
+          disabled={ctx.loading}
+          onClick={() => { box.ctx = ctx; }}
+        >
+          {String(!ctx.loading)}
+        </button>
+      );
+    }
+
+    const { getByTestId } = render(<VehicleHoldProvider><Capture /></VehicleHoldProvider>);
+    await waitFor(() => expect(getByTestId('ready').textContent).toBe('true'));
+    getByTestId('ready').click();
+    const ctxRef = box.ctx!;
+
+    expect(ctxRef.getVehicle('v-1')?.id).toBe('v-1');
+    expect(ctxRef.getVehicle('v-2')).toBeUndefined();
+    expect(ctxRef.getVehicleByUnit('u2')).toBeUndefined();
+    expect(ctxRef.getAnyVehicle('v-2')?.id).toBe('v-2');
+    expect(ctxRef.getActiveHold('v-1')?.id).toBe('h-1');
+
+    const holdsCopy = ctxRef.getHoldsForVehicle('v-1');
+    holdsCopy.reverse();
+    holdsCopy.pop();
+    expect(ctxRef.getHoldsForVehicle('v-1').map(h => h.id)).toEqual(['h-1', 'h-2']);
+  });
 });

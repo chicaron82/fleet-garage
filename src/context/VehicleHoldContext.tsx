@@ -1,5 +1,4 @@
 import { createContext, useContext, useState, useEffect, useMemo, useRef } from 'react';
-import { holdLatestActivity } from '../lib/displayHold';
 import type { UpdateFieldsResult } from './vehicleFieldsWrite';
 import type { KeytagAuditEdits, KeytagAuditSaveResult, KeytagFlag } from './keytagAuditWrite';
 import type { Vehicle, Hold, Release, Repair, HoldType, DetailReason, MechanicalSubType, EvSource, EvAssetLoan, EvLoanAsset, VehicleStatus, Disposition, VinSource } from '../types';
@@ -9,6 +8,7 @@ import { mapVehicle, mapHold } from '../lib/garage-mappers';
 import { useVehicleOperations } from './useVehicleOperations';
 import { isStaleHold } from '../lib/holdFilters';
 import { fetchAll, dedupeById } from '../lib/fetchAll';
+import { indexVehicles, indexVehiclesById, indexHoldsByVehicle } from '../lib/fleetIndexes';
 import { useFleetSync } from '../hooks/useFleetSync';
 import { releaseStreak as computeReleaseStreak } from '../lib/chronicIssues';
 import { makeEvAssetLoanOps, loadOpenLoans, type EvLoanReturnOutcome } from './evAssetLoanWrite';
@@ -294,8 +294,14 @@ export function VehicleHoldProvider({ children }: { children: React.ReactNode })
   // change made while the phone was in his pocket is simply lost. useFleetSync is the other half.
   useFleetSync(setAllVehicles);
 
-  // ── Computed values ──────────────────────────────────────────────────────────
-  const getVehicle = (id: string) => vehicles.find(v => v.id === id);
+  // ── Computed values (O(1) Map indexes — lib/fleetIndexes) ────────────────────
+  // Two lists, two indexes: `vehicleIndex` covers IN-SERVICE cars (`vehicles`) only,
+  // while `allVehiclesById` covers `allVehicles` (archived too) for `getAnyVehicle` alone.
+  const vehicleIndex = useMemo(() => indexVehicles(vehicles), [vehicles]);
+  const allVehiclesById = useMemo(() => indexVehiclesById(allVehicles), [allVehicles]);
+  const holdIndex = useMemo(() => indexHoldsByVehicle(holds), [holds]);
+
+  const getVehicle = (id: string) => vehicleIndex.byId.get(id);
   /** ⭐ The record screen's lookup — the ONE place archived cars must resolve (2026-09-15).
    *
    *  Aaron: *"i really just need the ability to view archived vehicles without having to restore it
@@ -306,22 +312,22 @@ export function VehicleHoldProvider({ children }: { children: React.ReactNode })
    *  trips, the register form — asks "is this a car in service?" and must keep getting `undefined`
    *  for an archived one. Widening the shared accessor would silently let an archived car be flagged,
    *  scanned onto a trip or re-registered. One screen needs the wider view; one screen gets it. */
-  const getAnyVehicle = (id: string) => allVehicles.find(v => v.id === id);
+  const getAnyVehicle = (id: string) => allVehiclesById.get(id);
   const getVehicleByUnit = (unitNumber: string) =>
-    vehicles.find(v => v.unitNumber?.toLowerCase() === unitNumber.toLowerCase());
+    vehicleIndex.byUnit.get(unitNumber.toLowerCase());
 
   // `holdLatestActivity` is shared with the Holds worklist (lib/displayHold). It used to be defined
   // here AND in HoldsView, byte-identical — one domain rule with two copies, which is a rule that
   // can drift. Change it there and both a car's own hold order and the board's agree by construction.
+  // Returns a fresh `.slice()` copy so a caller sorting/pushing in place cannot mutate the index.
   const getHoldsForVehicle = (vehicleId: string) =>
-    holds.filter(h => h.vehicleId === vehicleId)
-         .sort((a, b) => holdLatestActivity(b) - holdLatestActivity(a));
+    (holdIndex.byVehicle.get(vehicleId) ?? []).slice();
 
   const getActiveHold = (vehicleId: string) =>
-    holds.find(h => h.vehicleId === vehicleId && h.status === 'ACTIVE');
+    holdIndex.firstActiveByVehicle.get(vehicleId);
 
   const getActiveHolds = (vehicleId: string) =>
-    holds.filter(h => h.vehicleId === vehicleId && h.status === 'ACTIVE');
+    (holdIndex.activeByVehicle.get(vehicleId) ?? []).slice();
 
   const releaseStreak = (vehicleId: string): number => computeReleaseStreak(holds, vehicleId);
 
