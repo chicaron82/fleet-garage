@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, lazy, Suspense } from 'react';
+import { useState, useEffect, useLayoutEffect, useCallback, useRef, lazy, Suspense } from 'react';
 import { DamageZoneBackfillView } from './components/holds/DamageZoneBackfillView';
 import { useAuth } from './context/AuthContext';
 import { VehicleHoldProvider } from './context/VehicleHoldContext';
@@ -50,6 +50,13 @@ export default function App() {
   const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
   const [prevUserId, setPrevUserId] = useState(user?.id);
   const [fleetRefreshKey, setFleetRefreshKey] = useState(0);
+  // Pending browser-history writes queued by derived-state transitions below and flushed
+  // synchronously in useLayoutEffect (never mid-render). Ref identity makes each flush
+  // idempotent under <StrictMode>'s double-invoked effects.
+  const [pendingSeed, setPendingSeed] = useState<{ userId: string; screen: Screen } | null>(null);
+  const [pendingSnap, setPendingSnap] = useState<Screen | null>(null);
+  const appliedSeedRef = useRef<{ userId: string; screen: Screen } | null>(null);
+  const appliedSnapRef = useRef<Screen | null>(null);
 
   // Drain any queued offline writes on mount / refocus / reconnect (see hook).
   useOfflineQueueFlush();
@@ -112,11 +119,29 @@ export default function App() {
         role: user.role,
         activeBranch: user.branchId,
       });
-      window.history.replaceState({ appRoot: true }, '', '/');
-      window.history.pushState({ ...targetScreen, _depth: 1 }, '', screenToPath(targetScreen));
       setScreen(targetScreen);
+      setPendingSeed({ userId: user.id, screen: targetScreen });
+    } else {
+      setPendingSeed(null);
     }
   }
+
+  useLayoutEffect(() => {
+    if (!pendingSeed || appliedSeedRef.current === pendingSeed) return;
+    appliedSeedRef.current = pendingSeed;
+    window.history.replaceState({ appRoot: true }, '', '/');
+    window.history.pushState({ ...pendingSeed.screen, _depth: 1 }, '', screenToPath(pendingSeed.screen));
+  }, [pendingSeed]);
+
+  useLayoutEffect(() => {
+    if (!pendingSnap || appliedSnapRef.current === pendingSnap) return;
+    appliedSnapRef.current = pendingSnap;
+    window.history.replaceState(
+      { ...pendingSnap, _depth: Math.max(depthOf(window.history.state), 1) },
+      '',
+      screenToPath(pendingSnap),
+    );
+  }, [pendingSnap]);
 
   // Persist active module so it survives a page refresh
   useEffect(() => {
@@ -154,8 +179,8 @@ export default function App() {
   if (!canAccessScreen(screen, user.role, user.branchId)) {
     const def = getDefaultScreenForRole(user.role, user.branchId);
     if (screen.name !== def.name) {
-      window.history.replaceState({ ...def, _depth: Math.max(depthOf(window.history.state), 1) }, '', screenToPath(def));
       setScreen(def);
+      setPendingSnap({ ...def });
     }
     return null;
   }
