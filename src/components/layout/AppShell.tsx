@@ -116,8 +116,8 @@ export function AppShell({ activeModule, screenKey, onNavigate, children }: Prop
       </div>
 
       <div className="flex-1 flex flex-col min-w-0">
-        {/* ONE top bar at every size (2026-09-10). It used to be phone-only, so 🔍 and 📷 were too, and
-            couch command had no way to either. Aaron: *"i'm aiming for consistency throughout. not
+        {/* ONE top bar at every size (2026-09-10). It used to be phone-only, so 🔍 was too, and
+            couch command had no way to reach it. Aaron: *"i'm aiming for consistency throughout. not
             building one method for mobile and another method for desktop the same flow should work
             for both."* Only ☰ is phone-only, because only the phone has a drawer to open. */}
         <div className="relative flex items-center justify-between px-4 py-3 bg-white dark:bg-gray-900 border-b border-gray-200 dark:border-gray-800 sticky top-0 z-40 transition-colors">
@@ -155,9 +155,12 @@ export function AppShell({ activeModule, screenKey, onNavigate, children }: Prop
             <BayPill activeModule={activeModule} onNavigate={handleNavigate} />
             {/* Erin St's count, "7/3", on every screen (2026-10-16): his updates had cost a trip to My Day after every car. */}
             <ErinPill />
-            {/* 🔍 The typing door into the SAME scan sheet (2026-09-10): plate or unit, keyboard up,
-                no camera. Same card, same menu, same sighting rule — looking never counts as seen,
-                only a change does. Its room came from moving the bell + avatar into the drawer. */}
+            {/* 🔍 The single header lookup door (Aaron, 2026-12-05 — overturning the earlier 1-tap
+                header 📷 ruling): 📷 used to sit right beside 🔍, and thumbs aiming for typed search
+                kept firing the camera by mistake. Aaron now types known cars and limits camera scans
+                to unseen vehicles so OCR fills registration — so 📷 moved inside cold 🔍 Find a car
+                (two taps away from My Day; My Day's card stays 1-tap). Same sheet, same sighting
+                rule — looking never counts as seen, only a change does. */}
             <button
               type="button"
               onClick={scanRouter.search}
@@ -167,21 +170,9 @@ export function AppShell({ activeModule, screenKey, onNavigate, children }: Prop
             >
               🔍
             </button>
-            {/* Universal scan-router — reachable from every module (the other door is the My Day
-                card). Always-visible icon, not tap-to-expand: scanning is one tap, not two. */}
-            <button
-              type="button"
-              onClick={scanRouter.scan}
-              aria-label="Scan a key tag"
-              title="Scan a key tag"
-              className="text-lg leading-none px-1 cursor-pointer hover:opacity-70 transition"
-            >
-              📷
-            </button>
-            {/* Divider + gap: a thumb reaching for 📷 used to clip the notification bell beside
-                it, so the constant-tap scan stays separated from its neighbour — now ☰, which is
-                rightmost since 2026-09-10 (the top-left corner was a reach in a wrist brace). The
-                bell and avatar moved into the drawer: one placement at every size. */}
+            {/* Divider + gap: separates the constant-tap lookup from ☰, which is rightmost since
+                2026-09-10 (the top-left corner was a reach in a wrist brace). The bell and avatar
+                moved into the drawer: one placement at every size. */}
             <div className="md:hidden w-px h-5 bg-gray-200 dark:bg-gray-700 mx-1" aria-hidden="true" />
             <button
               onClick={() => setSidebarOpen(o => !o)}

@@ -25,7 +25,8 @@ const read = (p: string) => readFileSync(join(process.cwd(), p), 'utf8');
 
 const PROVIDER = 'src/context/ScanRouterContext.tsx';
 const OVERLAY  = 'src/components/scan-router/ScanRouterOverlay.tsx';
-const ENTRIES  = ['src/components/layout/AppShell.tsx', 'src/components/my-day/MyDayView.tsx'];
+const SHELL    = 'src/components/layout/AppShell.tsx';
+const MY_DAY   = 'src/components/my-day/MyDayView.tsx';
 
 describe('scan-router: the camera opens on the first tap', () => {
   it('mounts the file input in the provider, outside the overlay\'s conditional render', () => {
@@ -74,12 +75,23 @@ describe('scan-router: the camera opens on the first tap', () => {
     expect(src).toMatch(/\}, \[pickedNonce/);
   });
 
-  it('routes both entry points at scan(), never a bare open()', () => {
-    for (const entry of ENTRIES) {
-      const src = read(entry);
-      expect(src).toContain('scanRouter.scan');
-      expect(src).not.toContain('scanRouter.open');
-    }
+  it('routes camera entry points at scan(), never a bare open(), and keeps 📷 out of the header', () => {
+    const myDay = read(MY_DAY);
+    expect(myDay).toContain('scanRouter.scan');
+    expect(myDay).not.toContain('scanRouter.open');
+
+    // Overlay's cold-search camera bar calls scan() synchronously with no await before it.
+    const overlay = read(OVERLAY);
+    const coldSearch = overlay.slice(overlay.indexOf("mode === 'search' && ("), overlay.indexOf("mode === 'camera' && ("));
+    expect(coldSearch).toMatch(/onClick=\{\(\) => \{[^}]*scan\(\);/);
+    expect(coldSearch).not.toMatch(/await\b/);
+    expect(overlay).not.toContain('scanRouter.open');
+
+    // Aaron, 2026-12-05: 📷 left the header so thumbs aiming for 🔍 stop firing the camera.
+    const shell = read(SHELL);
+    expect(shell).toContain('scanRouter.search');
+    expect(shell).not.toContain('scanRouter.scan');
+    expect(shell).not.toContain('scanRouter.open');
   });
 
   // Aaron, 2026-10-14: aiming for "km on the dash", a fat finger hit "📷 Scan a tag" — the button

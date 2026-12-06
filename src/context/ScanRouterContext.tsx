@@ -1,5 +1,6 @@
-// The scan-router's one shared instance. Both camera entry points (the My Day card + the header 📷)
-// call scan(); the header 🔍 calls search(), which opens the same sheet typing-first (2026-09-10).
+// The scan-router's one shared instance. Camera triggers (the My Day card + inside the sheet)
+// call scan(); the header 🔍 calls search(), which opens the same sheet typing-first (2026-09-10;
+// header 📷 retired 2026-12-05 — see AppShell.tsx).
 // The overlay is rendered once here, at app scope. A context (not props)
 // because the two triggers live in different trees — the header is in AppShell, the card is deep
 // in a screen — and prop-drilling an opener through both would be the god-shell it's meant to avoid.

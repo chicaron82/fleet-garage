@@ -292,11 +292,26 @@ export function ScanRouterOverlay({ navigate, mode, onClose }: Props) {
           </div>
         </div>
 
-        {/* empty:hidden — opened from 🔍 with nothing looked up yet, every child below renders
-            nothing, and the bare padding showed as a blank strip under the sticky lookup. */}
+        {/* empty:hidden — keeps collapsed if nothing below renders. */}
         <div className="p-4 space-y-3 empty:hidden">
-          {/* The snap prompt is the CAMERA door's cold state. Opened from 🔍 there is no tag in hand
-              by definition, so the sheet leads with the typing instead. */}
+          {/* ⭐ Cold search's camera door (Aaron, 2026-12-05): 📷 left the header so thumbs aiming
+              for 🔍 stop firing the camera by mistake. Sits right under the lookup (above the
+              auto-focused virtual keyboard) and hides once a car loads (the sticky bottom button
+              takes over). Calls scan() synchronously in this tap — never clearing half-typed text
+              if the camera is cancelled (2026-10-14 fat-finger rule). */}
+          {!scanRead && mode === 'search' && (
+            <button
+              type="button"
+              disabled={reading}
+              onClick={() => { setErrMsg(''); scan(); }}
+              className="w-full rounded-xl border border-gray-200 dark:border-gray-700 px-4 py-3 text-sm font-medium text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-gray-800 disabled:opacity-50 cursor-pointer disabled:cursor-not-allowed transition"
+            >
+              {reading ? 'Reading…' : '📷 Scan a key tag'}
+            </button>
+          )}
+
+          {/* The snap prompt is the CAMERA door's cold state (reached from My Day's 1-tap card,
+              or after cancelling the camera from cold 🔍). */}
           {!scanRead && mode === 'camera' && (
             <>
               <p className="text-xs text-gray-500 dark:text-gray-400">Snap the tag — FG will tell you what the car is and what you can do with it.</p>

@@ -27,21 +27,32 @@ async function watchInput(page: import('@playwright/test').Page) {
 
 const clicks = (page: import('@playwright/test').Page) => page.evaluate(() => window.__scanClicks ?? -1);
 
-test('header 📷 → camera fires and the overlay opens, in ONE tap', async ({ page }) => {
+test('header has 🔍 only; cold 🔍 → 📷 Scan a key tag fires the camera in ONE tap and keeps half-typed text', async ({ page }) => {
   await page.goto('/', { waitUntil: 'networkidle' });
   await watchInput(page);
 
-  await page.getByRole('button', { name: 'Scan a key tag' }).first().click();
+  // Header 📷 retired 2026-12-05 — only 🔍 sits in the top bar.
+  await expect(page.locator('button[aria-label="Scan a key tag"]')).toHaveCount(0);
+
+  await page.getByRole('button', { name: 'Find a car' }).first().click();
+  const dialog = page.getByRole('dialog', { name: 'Find a car' });
+  await expect(dialog).toBeVisible();
+
+  const input = dialog.getByPlaceholder('Plate or unit');
+  await input.fill('LUR');
+
+  await dialog.getByRole('button', { name: /Scan a key tag/ }).click();
 
   expect(await clicks(page)).toBe(1);
+  // Cancelling the camera leaves the half-typed query intact (2026-10-14 fat-finger rule).
   await expect(page.getByRole('dialog', { name: 'Scan a key tag' })).toBeVisible();
+  await expect(page.getByRole('dialog', { name: 'Scan a key tag' }).getByRole('textbox')).toHaveValue('LUR');
 });
 
 test('My Day card → same one tap, same overlay', async ({ page }) => {
   await page.goto('/', { waitUntil: 'networkidle' });
   await watchInput(page);
 
-  // The card carries its subtitle; the header button does not.
   await page.getByText('Register, flag, log a found item, or start a trip').click();
 
   expect(await clicks(page)).toBe(1);
@@ -52,7 +63,7 @@ test('cancelling the camera leaves the snap prompt as a fallback, not a dead end
   await page.goto('/', { waitUntil: 'networkidle' });
   await watchInput(page);
 
-  await page.getByRole('button', { name: 'Scan a key tag' }).first().click();
+  await page.getByText('Register, flag, log a found item, or start a trip').click();
   const dialog = page.getByRole('dialog', { name: 'Scan a key tag' });
   await expect(dialog).toBeVisible();
 
