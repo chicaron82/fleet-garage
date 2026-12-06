@@ -4,7 +4,7 @@
 // eyeballed before they reach the crew. READ/RENDER ONLY — never drives writes
 // to crew tables (trusted-PoC RLS is allow-all; the bot could, so it mustn't).
 //
-//   node scripts/verify-fg.mjs <path> <name> [steps]      (IMG=1 to load real photos)
+//   node scripts/verify-fg.mjs <path> <name> [steps]      (IMG=1 to load real photos; API_WRITES=1 to let a step POST to /api)
 //   e.g. node scripts/verify-fg.mjs /schedule schedule "Share PTO request"
 //        node scripts/verify-fg.mjs /my-shift inv "Closing Inventory > type:Look up a vehicle=LUR306"
 import { chromium } from 'playwright';
@@ -100,6 +100,18 @@ const ctx = await browser.newContext({
 // with IMG=1 rather than hiding a wrong claim.
 if (process.env.IMG !== '1') {
   await ctx.route(/supabase\.(co|in)\/storage\//, route => route.abort());
+}
+
+// ⚠️⚠️ WRITES TO /api ARE CUT BY DEFAULT — set API_WRITES=1 only when the render is ABOUT a deployed write.
+// The dev server proxies /api/lot, /api/keytag-read, /api/fg-chat and /api/fg-schedule-parse to the DEPLOYED backend
+// (and FG_URL=https://… renders the deployed site outright), so a step that taps a count, a trip or a send changes
+// Erin St's REAL count, the real bay, or a paid model call. That happened to the flow tests: 15 bot taps took the
+// live count 42 → 27 before the 2026-12-06 line-check (Zee) caught it, and tests/flows/_support.ts now cuts them.
+// This helper is the other automated browser on that same proxy, so it gets the same cut: reads go through, every
+// other method fails as if there were no signal, and the app's own no-signal path answers.
+if (process.env.API_WRITES !== '1') {
+  await ctx.route('**/api/**', route =>
+    route.request().method() === 'GET' ? route.continue() : route.abort('internetdisconnected'));
 }
 
 const page = await ctx.newPage();
