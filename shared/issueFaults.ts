@@ -6,8 +6,8 @@
 // one still down". The machine is the record; each thing wrong with it is a fault with its own note,
 // photo, start and Clear. docs/September/ticket-faults-as-rows.md
 //
-// Lives under api/_lib so Effie (a Vercel function, which cannot import src/) and the app read the
-// SAME rule — the tagColour arrangement.
+// Lives under shared/ so Effie (a Vercel function, which cannot import src/) and the app read the
+// SAME rule.
 
 /** One thing wrong with a machine. */
 export interface IssueFault {

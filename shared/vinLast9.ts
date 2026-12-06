@@ -1,7 +1,7 @@
 // The last 9 of the VIN, as printed on a key tag ("Last9vin: 9TR289777").
 //
-// Lives in api/_lib so BOTH sides can import it: the Vercel function that reads the tag and the
-// client write that stores it (client → api/_lib is allowed; the reverse isn't). One definition, so
+// Lives in shared/ so BOTH sides can import it: the Vercel function that reads the tag and the
+// client write that stores it (shared/ sits strictly below api/ and src/). One definition, so
 // the reader and the writer can never disagree about what counts as a usable VIN — the same reason
 // LETTER_TO_DIGIT is "the one copy" in platePrefix.ts.
 //

@@ -43,7 +43,7 @@ export async function executeLookupIssues(supabase: SupabaseClient, input: { sta
   const { data, error } = await q;
   if (error) throw error;
   // ⭐ What's wrong with each machine NOW — its OPEN faults (migration 150), the same rule the card
-  // uses (api/_lib/issueFaults). A machine can be down for more than one reason; she says all of them.
+  // uses (shared/issueFaults). A machine can be down for more than one reason; she says all of them.
   // A failed read costs the faults, never the list.
   const { data: faultRows } = await supabase
     .from('issue_faults')

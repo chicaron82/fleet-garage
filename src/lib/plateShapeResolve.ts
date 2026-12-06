@@ -5,7 +5,7 @@
 // the shape says which character you got wrong.
 //
 // ⚠️⚠️ FG ALREADY KNEW THIS AND NEVER USED IT WHERE IT WOULD HELP. `expectedPlateShape` lives in
-// api/_lib/owningArea and was imported by exactly two files: `fleetAudit` (which runs over records
+// shared/owningArea and was imported by exactly two files: `fleetAudit` (which runs over records
 // already SAVED) and the module defining it. The scan path applied only `correctManitobaPlate` —
 // Manitoba, by name and design. So with the tag in his hand and the owning area printed on it, FG
 // could not use the one fact that resolves the read. The knowledge and the moment it was needed

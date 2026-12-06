@@ -45,7 +45,7 @@ export interface IssueRow {
   title: string;
   severity: string;
   reportedLabel: string;
-  /** What is wrong with the machine NOW — its open faults (api/_lib/issueFaults, migration 150). */
+  /** What is wrong with the machine NOW — its open faults (shared/issueFaults, migration 150). */
   fault?: string;
 }
 

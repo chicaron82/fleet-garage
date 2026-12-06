@@ -23,8 +23,8 @@
 // province signal — a foreign plate (VR…, SB…, OCC…, DBHJ…) never matches one, so its body is
 // never touched. That gate is what lets this correct digits at all without a province table.
 //
-// Lives in api/_lib so both the Vercel fn (api/fg-chat) and client code can import it
-// (client → api/_lib is allowed; the reverse isn't). Scoped to MB prefixes on purpose
+// Lives in shared/ so both the Vercel fn (api/fg-chat) and client code can import it
+// (shared/ sits strictly below api/ and src/). Scoped to MB prefixes on purpose
 // — Aaron's call, so foreign plates are never "corrected" toward an MB prefix.
 
 /** The known Manitoba plate prefixes in this fleet. Extend as new prefixes appear.

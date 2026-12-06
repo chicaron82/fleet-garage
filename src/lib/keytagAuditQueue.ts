@@ -38,7 +38,7 @@ export type { KeytagAuditResult };
  *  ⚠️ Still excluded, and this one stands:
  *   • `licensePlate` — it is the MATCH KEY that found this record, and changing it is a re-plate,
  *     which `plateWrite` already owns with its own overwrite semantics and its own warning.
- *  See `KeytagRead` in api/_lib/keytagRead.ts: make and model are DERIVED from the class code, not
+ *  See `KeytagRead` in shared/keytagRead.ts: make and model are DERIVED from the class code, not
  *  printed, so they are not auditable off a tag either. */
 export type AuditField = 'owningArea' | 'rentalClass' | 'classCode' | 'unitNumber' | 'vinLast9';
 

@@ -1,9 +1,8 @@
 // A drafted "remember this about the operator" the AI proposes but never writes.
 // Pure (tested), like lostItemProposal: the proxy builds one from the model's tool
 // call, the client renders it as a confirm card, and only the user's tap writes the
-// row to effie_memory. Self-contained — api/_lib must NOT cross-import src (Vercel
-// transpiles functions, so a cross-dir import ERR_MODULE_NOT_FOUNDs at runtime); the
-// client re-declares the shape and maps it back.
+// row to effie_memory. Self-contained — shared/ must NOT import src/ or api/ (bottom
+// layer, loaded by Vercel Node ESM too); the client re-declares the shape and maps it back.
 
 export interface MemoryProposal {
   kind: 'memory';

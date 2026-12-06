@@ -2,8 +2,8 @@
 // Pure (tested), like holdProposal: the proxy builds one from the parsed request, the
 // client renders it as a confirm card, and only the user's tap calls the real
 // addLostFoundItem. The location slots mirror src/types LostFoundLocation — duplicated,
-// not imported, because api/_lib must NOT cross-import src (Vercel transpiles functions,
-// so a cross-dir import ERR_MODULE_NOT_FOUNDs at runtime). The client maps the value back.
+// not imported, because shared/ must stay strictly below src/ and api/ (bottom layer,
+// loaded by Vercel Node ESM too). The client maps the value back.
 
 export const LOST_ITEM_LOCATIONS = ['visor', 'front_seat', 'back_seat', 'trunk', 'under_seat', 'other'] as const;
 export type LostItemLocation = (typeof LOST_ITEM_LOCATIONS)[number];

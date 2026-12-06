@@ -39,7 +39,7 @@ function walk(dir: string, out: string[] = []): string[] {
 }
 
 /** Relative specifiers only — bare package names ('@supabase/supabase-js') must NOT have one. */
-const RELATIVE = /(?:from\s+|import\s*\(\s*)['"](\.[^'"]*)['"]/g;
+const RELATIVE = /(?:from\s+|import\s*\(\s*|import\s+)['"](\.[^'"]*)['"]/g;
 const FORBIDDEN_FROM_SHARED = /(?:^|\/)(?:api|src)(?:\/|$)/;
 const FORBIDDEN_FROM_SRC = /(?:^|\/)api(?:\/|$)/;
 
@@ -100,6 +100,10 @@ describe('api/, shared/, and src/ import extensions & layering', () => {
     const specs = [...broken.matchAll(RELATIVE)].map(m => m[1]);
     expect(specs).toEqual(['./_lib/keytagEscalation']);
     expect(specs.every(s => s.endsWith('.js'))).toBe(false);
+    const sideEffect = "import './_lib/sideEffect';";
+    const sideEffectSpecs = [...sideEffect.matchAll(RELATIVE)].map(m => m[1]);
+    expect(sideEffectSpecs).toEqual(['./_lib/sideEffect']);
+    expect(sideEffectSpecs.every(s => s.endsWith('.js'))).toBe(false);
     expect(FORBIDDEN_FROM_SHARED.test('../api/_lib/keytagRead.js')).toBe(true);
     expect(FORBIDDEN_FROM_SHARED.test('../src/lib/shiftDay.js')).toBe(true);
     expect(FORBIDDEN_FROM_SHARED.test('./vehicleClassCodex.js')).toBe(false);

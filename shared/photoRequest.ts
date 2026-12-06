@@ -3,7 +3,7 @@
 // sheet); the client renders an inline upload button in her reply and captions the
 // attached photo to match. The caption is more than cosmetic — it's the message text
 // Effie reads, so "Here's a photo of the key tag" routes her to a register/read, not a
-// damage hold. Lives in api/_lib so the server tool and client button share one source.
+// damage hold. Lives in shared/ so the server tool and client button share one source.
 
 export type PhotoContext = 'keytag' | 'damage' | 'lost_item' | 'inventory';
 export const PHOTO_CONTEXTS: readonly PhotoContext[] = ['keytag', 'damage', 'lost_item', 'inventory'];

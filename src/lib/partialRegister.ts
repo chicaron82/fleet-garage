@@ -43,7 +43,7 @@ export function scannedFromRead(read: KeytagRead, plate: string): ScannedIdentit
     //
     // ⭐ The owning is NORMALISED here rather than downstream — tags print `08999`, FG stores
     // `8999`, and a leading zero surviving into the column would make the same branch look like
-    // two (see api/_lib/owningArea.normalizeOwning).
+    // two (see shared/owningArea.normalizeOwning).
     owningArea: normalizeOwning(read.owningArea) || undefined,
     vinLast9: (read.vinLast9 ?? '').trim().toUpperCase() || undefined,
     classCode: normalizeClassCode(read.classCode) || undefined,

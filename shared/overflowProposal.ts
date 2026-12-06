@@ -3,7 +3,7 @@
 // then writes one completed one-way vsa_trips row per vehicle (src/lib/overflowTrip).
 // The Movement Log shows them, and "where's X?" names the real spot across days.
 // Owns the destination taxonomy so the server tool, the client card, and the trip
-// builder all share one source (client/src may import api/_lib; the reverse can't).
+// builder all share one source (shared/ sits strictly below api/ and src/).
 
 /**
  * The overflow spots FG sends surplus vehicles to at end of shift.

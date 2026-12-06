@@ -238,7 +238,7 @@ export interface Vehicle {
   /** The branch that OWNS this car — the number beside the class on the tag ("8199" Winnipeg,
    *  "8193" Calgary…). Null on every vehicle registered before 2026-08-18; it fills in as tags get
    *  scanned, is never backfilled, and is never DERIVED from the unit prefix (those rotate — see
-   *  api/_lib/owningArea.ts). A one-way car kept and re-plated to MB keeps its original owning. */
+   *  shared/owningArea.ts). A one-way car kept and re-plated to MB keeps its original owning. */
   owningArea?: string | null;
   /** Per-field provenance for the key-tag identity fields (make/model/year/color/rentalClass/
    *  unitNumber): which source last set each value. Absent key = inferred/unknown (freely
@@ -697,7 +697,7 @@ export interface FacilityIssue {
   photoUrl?: string;
   status: 'open' | 'resolved' | 'reopened';
   reopenCount: number;
-  /** ⭐ Every OPEN fault on this machine, oldest first (migration 150, api/_lib/issueFaults). The
+  /** ⭐ Every OPEN fault on this machine, oldest first (migration 150, shared/issueFaults). The
    *  machine is open while any fault is; `description` stays the FIRST fault, never overwritten.
    *  Aaron, 2026-09-24: *"there's also another issue for the auto wash."* */
   faults?: IssueFault[];

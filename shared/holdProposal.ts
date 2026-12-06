@@ -13,9 +13,8 @@ import { describeOverflowProposal, type OverflowLogProposal } from './overflowPr
 import { describeUnsendProposal, type UnsendProposal } from './unsendProposal.js';
 
 /** A single backfilled identity field from a keytag read — mirrors src/lib/resolveKeytag's
- *  KeytagFill shape. Duplicated (not imported) on purpose: this file is part of the deployed
- *  fg-chat function's graph, and Vercel transpiles api/ in isolation rather than bundling
- *  across into src/ — a cross-import here builds fine locally but silently fails at deploy. */
+ *  KeytagFill shape. Duplicated (not imported) on purpose: shared/ sits strictly below src/
+ *  and api/ so the deployed fg-chat Node ESM function never pulls browser-side src/ code. */
 export interface VehicleFieldFill {
   field:
     | 'unitNumber' | 'make' | 'model' | 'year' | 'color' | 'rentalClass'

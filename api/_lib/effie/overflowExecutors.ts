@@ -21,7 +21,7 @@ import {
   type OverflowVehicle,
 } from '../../../shared/overflowProposal.js';
 
-// The manifest grouping lives in ../overflowManifest (a leaf module the CLIENT can import too —
+// The manifest grouping lives in shared/overflowManifest (a leaf module the CLIENT can import too —
 // My Day's overflow card reuses it). Re-exported here so this module's long-standing import path
 // keeps working and there is still exactly one implementation.
 export { groupOverflowSends, type SentRow } from '../../../shared/overflowManifest.js';

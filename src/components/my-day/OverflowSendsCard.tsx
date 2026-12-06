@@ -14,7 +14,7 @@ import { shiftDateStr } from '../../lib/shiftDay';
 // to show what was last sent there… Showing the latest send. Expand to see more."* So it opens on the
 // last day that HAS sends — today when there were any, otherwise the 9th, or whenever it last was.
 //
-// ⭐ Reads through Effie's own grouping (hooks/useOverflowSends → api/_lib/overflowManifest), so the
+// ⭐ Reads through Effie's own grouping (hooks/useOverflowSends → shared/overflowManifest), so the
 // card and "what did we send today?" in chat can never give different answers.
 //
 // ⚠️ NOT a single tap target any more. It was one big button; an expandable card cannot be, because
