@@ -14,7 +14,7 @@ vi.mock('../../src/lib/resolveKeytag', async (orig) => ({
 }));
 
 import { planKeytagReread } from '../../src/lib/planKeytagReread';
-import type { KeytagRead } from '../../api/_lib/keytagRead';
+import type { KeytagRead } from '../../shared/keytagRead';
 import type { Vehicle } from '../../src/types';
 
 const v = {

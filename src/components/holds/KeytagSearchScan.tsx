@@ -5,7 +5,7 @@
 // vehicle from the plate is the caller's job (onPlate → search).
 import { useKeytagRead } from '../../hooks/useKeytagRead';
 import { correctManitobaPlate } from '../../../api/_lib/platePrefix';
-import type { KeytagRead } from '../../../api/_lib/keytagRead';
+import type { KeytagRead } from '../../../shared/keytagRead';
 import { usePhotoIntake } from '../../hooks/usePhotoIntake';
 import { PhotoError } from '../shared/PhotoError';
 import { ScanButton } from '../shared/ScanButton';

@@ -29,7 +29,7 @@ import { isEvModel } from '../../../api/_lib/vehicleClassCodex';
 import { EVAssetCheck } from '../movement/EVAssetCheck';
 import { toEvStatus } from '../../lib/ev-detection';
 import { useUserResolver } from '../../hooks/useUserResolver';
-import type { KeytagRead } from '../../../api/_lib/keytagRead';
+import type { KeytagRead } from '../../../shared/keytagRead';
 import type { EvAssetStatus, Vehicle } from '../../types';
 
 const INPUT = 'w-full px-3 py-2 rounded-lg border border-gray-300 dark:border-gray-700 text-sm bg-white dark:bg-gray-900 text-gray-900 dark:text-gray-100 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-fg-yellow transition';

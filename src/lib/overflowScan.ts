@@ -5,7 +5,7 @@
 // the read against the fleet, decide the fleet write + the send vehicle. Reuses the shipped
 // resolve/register/backfill deciders so there's one source of truth.
 import { resolveKeytagScan, newVehicleToRegisterOnScan, backfillFieldsOnScan } from './resolveKeytagScan';
-import type { KeytagRead } from '../../api/_lib/keytagRead';
+import type { KeytagRead } from '../../shared/keytagRead';
 import type { NewVehicle } from '../../api/_lib/holdProposal';
 import type { KeytagFill } from './resolveKeytag';
 import type { Vehicle } from '../types';

@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { classCodeLessonFromScan, classCodeLearnedLabel } from '../../src/lib/classCodeLesson';
-import type { KeytagRead } from '../../api/_lib/keytagRead';
+import type { KeytagRead } from '../../shared/keytagRead';
 import type { Vehicle } from '../../src/types';
 
 /** A read whose class code the codex MISSED — that's what an empty `make` means here

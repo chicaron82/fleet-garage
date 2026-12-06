@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { scannedFromRead, canRegisterPartially, isUnknownClassCode } from '../../src/lib/partialRegister';
-import type { KeytagRead } from '../../api/_lib/keytagRead';
+import type { KeytagRead } from '../../shared/keytagRead';
 
 // The real tag that exposed this: LUR437, unit 5429949, "CDGT 26 BLA 4DR" — CDGT wasn't codexed,
 // so make/model came back empty while everything else read fine.

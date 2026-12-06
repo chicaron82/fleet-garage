@@ -9,7 +9,7 @@ import { VehicleName } from '../shared/VehicleName';
 import { newVehicleFromRead, type KeytagScanResult } from '../../lib/resolveKeytagScan';
 import { KeytagReplateOffer } from '../scan-router/KeytagReplateOffer';
 import { PlateShapeHint } from '../scan-router/PlateShapeHint';
-import type { KeytagRead } from '../../../api/_lib/keytagRead';
+import type { KeytagRead } from '../../../shared/keytagRead';
 import { formatUnitNumber } from '../../lib/formatUnitNumber';
 
 export function ScanBranch({ scan, staged, onRegister, onBackfill, scanNonce }: {

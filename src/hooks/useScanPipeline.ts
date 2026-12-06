@@ -4,7 +4,7 @@ import { recordSighting, holdSighting } from './useVehicleSightings';
 import { logUnknownClassCode, teachClassCode } from './useUnknownClassCode';
 import { isUnknownClassCode } from '../lib/partialRegister';
 import { classCodeLessonFromScan, classCodeLearnedLabel } from '../lib/classCodeLesson';
-import type { KeytagRead } from '../../api/_lib/keytagRead';
+import type { KeytagRead } from '../../shared/keytagRead';
 import type { Vehicle } from '../types';
 
 // Everything that happens ONCE FG HAS A KEYTAG READ — resolve it against the fleet, record the

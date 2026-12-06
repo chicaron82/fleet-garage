@@ -17,7 +17,7 @@
 import { resolveKeytag, type KeytagFill, type KeytagChange, type KeytagConflict } from './resolveKeytag';
 import { keytagExistingFrom, lockedFromSources } from './resolveKeytagScan';
 import { plateCandidates } from '../../api/_lib/platePrefix';
-import type { KeytagRead } from '../../api/_lib/keytagRead';
+import type { KeytagRead } from '../../shared/keytagRead';
 import type { Vehicle } from '../types';
 
 export interface RereadPlan {

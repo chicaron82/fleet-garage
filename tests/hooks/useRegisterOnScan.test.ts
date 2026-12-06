@@ -2,7 +2,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { renderHook, act } from '@testing-library/react';
 import { useRegisterOnScan } from '../../src/hooks/useRegisterOnScan';
 import type { Vehicle } from '../../src/types';
-import type { KeytagRead } from '../../api/_lib/keytagRead';
+import type { KeytagRead } from '../../shared/keytagRead';
 
 // ⭐ Aaron's rule, 2026-09-08, mid shift, after LJF710 went to overflow with an empty record:
 //   "anything that reads keytags shouldn't be tossing out valuable info"

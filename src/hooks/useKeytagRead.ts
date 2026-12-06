@@ -1,6 +1,6 @@
 import { useCallback, useState, useRef } from 'react';
 import { supabase } from '../lib/supabase';
-import type { KeytagRead } from '../../api/_lib/keytagRead';
+import type { KeytagRead } from '../../shared/keytagRead';
 
 // Client side of the key-tag read. POSTs a key-tag photo to /api/keytag-read (which holds
 // the API key) and reads back the structured fields (KeytagRead). READ-ONLY — nothing is

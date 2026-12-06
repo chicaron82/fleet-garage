@@ -1,4 +1,4 @@
-import type { KeytagRead } from '../../api/_lib/keytagRead';
+import type { KeytagRead } from '../../shared/keytagRead';
 
 /** What a failed scan still has worth keeping: its photo and whatever the read did manage. */
 export interface ScanCarryover { photo: string; read: KeytagRead }

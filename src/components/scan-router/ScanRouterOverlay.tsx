@@ -29,7 +29,7 @@ import { failedScanCarryover, readWithTypedKey } from '../../lib/failedScanCarry
 import { rotateDataUrl } from '../../lib/image';
 import { commitPendingSighting } from '../../hooks/useVehicleSightings';
 import { actionImpliesPresence } from '../../lib/sightings';
-import type { KeytagRead } from '../../../api/_lib/keytagRead';
+import type { KeytagRead } from '../../../shared/keytagRead';
 import type { Screen } from '../../types';
 
 interface Props {

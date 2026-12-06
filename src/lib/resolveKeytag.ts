@@ -16,7 +16,7 @@
 // instead of only reporting it — which is how DiZee's 156 inferred rental classes self-heal — but
 // a value the operator manually set outranks any scan. `locked` comes from the vehicle's
 // field_sources (a field marked 'manual'). Pure: never writes, never touches the DB.
-import type { KeytagRead } from '../../api/_lib/keytagRead';
+import type { KeytagRead } from '../../shared/keytagRead';
 import { normalizeOwning } from '../../api/_lib/owningArea';
 
 /** The identity fields of an existing fleet vehicle a read can backfill — a subset of

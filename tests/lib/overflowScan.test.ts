@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { planOverflowScan } from '../../src/lib/overflowScan';
-import type { KeytagRead } from '../../api/_lib/keytagRead';
+import type { KeytagRead } from '../../shared/keytagRead';
 import type { Vehicle } from '../../src/types';
 
 function vehicle(over: Partial<Vehicle>): Vehicle {

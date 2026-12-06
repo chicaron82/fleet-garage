@@ -2,7 +2,7 @@ import { isUnknownClassCode } from '../../lib/partialRegister';
 import { vinFindings, vinFindingHint } from '../../lib/vinChecks';
 import { checkOwningCity, owningLabel } from '../../../api/_lib/owningArea';
 import { nearMissClassCode, describeNearMiss } from '../../../api/_lib/classCodeCandidates';
-import type { KeytagRead } from '../../../api/_lib/keytagRead';
+import type { KeytagRead } from '../../../shared/keytagRead';
 import type { Vehicle } from '../../types';
 
 /**

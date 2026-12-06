@@ -28,7 +28,7 @@ import { evExceptionNowClause, isEvAssetsHold } from '../../lib/evExceptionNow';
 import { cycleLabel, type ConsolidatedDamage } from '../../lib/consolidateDamage';
 import { matchedByUnitLabel, matchedByClippedTagLabel, isPlateMismatch } from '../../lib/matchByUnitNumber';
 import type { KeytagScanResult } from '../../lib/resolveKeytagScan';
-import type { KeytagRead } from '../../../api/_lib/keytagRead';
+import type { KeytagRead } from '../../../shared/keytagRead';
 import { formatUnitNumber } from '../../lib/formatUnitNumber';
 import { ScanArchivedOffer } from './ScanArchivedOffer';
 import { archivedCarFor } from '../../lib/exactCarMatch';

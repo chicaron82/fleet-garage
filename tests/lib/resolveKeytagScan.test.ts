@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { resolveKeytagScan, newVehicleToRegisterOnScan, backfillFieldsOnScan, keytagConflictsOnScan, conflictNote, changeNote, fillNote } from '../../src/lib/resolveKeytagScan';
-import type { KeytagRead } from '../../api/_lib/keytagRead';
+import type { KeytagRead } from '../../shared/keytagRead';
 import type { Vehicle } from '../../src/types';
 import { classifyPlateDifference } from '../../src/lib/plateDifference';
 

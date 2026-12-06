@@ -23,7 +23,7 @@ import { normalizeOwning } from './owningArea.js';
 import { normalizeVinLast9 } from './vinLast9.js';
 import { lookupVehicleClass, normalizeClassCode, classCodeFromRead, isAmbiguousClassCode, isTeachableClassCode, hybridFromRentalClass, hybridFromModel } from './vehicleClassCodex.js';
 import { resolveRentalClass, isCodeShapedClass } from './classPin.js';
-import type { KeytagRead } from './keytagRead.js';
+import type { KeytagRead } from '../../shared/keytagRead.js';
 import { priceUsage } from './apiSpend.js';
 import { recordSpend } from './recordSpend.js';
 import { normalizeTagColour } from './tagColour.js';

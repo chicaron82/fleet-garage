@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import { ScanNotices } from '../../src/components/scan-router/ScanNotices';
 import type { Vehicle } from '../../src/types';
-import type { KeytagRead } from '../../api/_lib/keytagRead';
+import type { KeytagRead } from '../../shared/keytagRead';
 
 // Everything a scan wants to TELL him while he is standing at the car. Every one of these REPORTS
 // and never acts — a scan is a moment of attention, not a moment of decision.

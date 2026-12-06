@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { renderHook, act } from '@testing-library/react';
 import type { Vehicle } from '../../src/types';
-import type { KeytagRead } from '../../api/_lib/keytagRead';
+import type { KeytagRead } from '../../shared/keytagRead';
 
 // ── The three seams this hook reaches through ────────────────────────────────
 const readKeytag = vi.fn<(b: string) => Promise<KeytagRead | null>>();

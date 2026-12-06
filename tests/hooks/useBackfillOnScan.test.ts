@@ -2,7 +2,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { renderHook, act } from '@testing-library/react';
 import { useBackfillOnScan } from '../../src/hooks/useBackfillOnScan';
 import type { Vehicle } from '../../src/types';
-import type { KeytagRead } from '../../api/_lib/keytagRead';
+import type { KeytagRead } from '../../shared/keytagRead';
 
 // ── Fixtures ─────────────────────────────────────────────────────────────────
 

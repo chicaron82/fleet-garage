@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { resolveKeytag, type KeytagExistingVehicle } from '../../src/lib/resolveKeytag';
-import type { KeytagRead } from '../../api/_lib/keytagRead';
+import type { KeytagRead } from '../../shared/keytagRead';
 
 // A fully-known fleet vehicle (the "complete" baseline).
 const known: KeytagExistingVehicle = {

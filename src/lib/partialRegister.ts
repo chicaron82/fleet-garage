@@ -10,7 +10,7 @@
 // "I don't know one field" is not "I know nothing" — and since the codex will always lag a live
 // fleet, the incomplete read is the NORMAL case, not the edge case. Nothing here guesses a make
 // or model (the codex's no-guessing rule stands); it just refuses to discard what was read.
-import type { KeytagRead } from '../../api/_lib/keytagRead';
+import type { KeytagRead } from '../../shared/keytagRead';
 import { normalizeClassCode, isAmbiguousClassCode } from '../../api/_lib/vehicleClassCodex';
 import { normalizeOwning } from '../../api/_lib/owningArea';
 import type { ScannedIdentity } from '../types';

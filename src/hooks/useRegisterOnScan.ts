@@ -4,7 +4,7 @@ import type { MessageTone, ToneMessage } from '../lib/messageTone';
 import { newVehicleToRegisterOnScan, backfillFieldsOnScan, resolveKeytagScan } from '../lib/resolveKeytagScan';
 import type { useAuth } from '../context/AuthContext';
 import type { useVehicleHoldContext } from '../context/VehicleHoldContext';
-import type { KeytagRead } from '../../api/_lib/keytagRead';
+import type { KeytagRead } from '../../shared/keytagRead';
 
 /**
  * Sync the fleet from a movement key-tag scan so a trip isn't logged against a car FG doesn't

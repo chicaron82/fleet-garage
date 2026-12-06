@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { shouldEscalate, corroborates, hasIdentityKey, unitDigits, plateKey } from '../../api/_lib/keytagEscalation';
 import type { FleetHit } from '../../api/_lib/keytagEscalation';
-import type { KeytagRead } from '../../api/_lib/keytagRead';
+import type { KeytagRead } from '../../shared/keytagRead';
 
 const read = (o: Partial<KeytagRead> = {}): KeytagRead => ({ ...o } as KeytagRead);
 

@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { failedScanCarryover, readWithTypedKey } from '../../src/lib/failedScanCarryover';
-import type { KeytagRead } from '../../api/_lib/keytagRead';
+import type { KeytagRead } from '../../shared/keytagRead';
 
 // ⭐⭐ THE PHOTO THAT SURVIVES A FAILED READ (2026-09-20,
 // docs/September/ticket-a-failed-read-is-not-a-verdict.md). Aaron was mining his camera roll for

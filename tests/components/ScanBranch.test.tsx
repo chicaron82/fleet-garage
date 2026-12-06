@@ -3,7 +3,7 @@ import { render, screen, fireEvent } from '@testing-library/react';
 import '@testing-library/jest-dom/vitest';
 import { ScanBranch } from '../../src/components/holds/KeytagScan';
 import type { KeytagScanResult } from '../../src/lib/resolveKeytagScan';
-import type { KeytagRead } from '../../api/_lib/keytagRead';
+import type { KeytagRead } from '../../shared/keytagRead';
 import type { Vehicle } from '../../src/types';
 
 // ⭐ ScanBranch now renders the re-plate offer, which resolves `adoptPlate` from context.

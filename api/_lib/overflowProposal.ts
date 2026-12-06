@@ -54,7 +54,7 @@ export const OVERFLOW_DESTINATIONS: readonly OverflowDestination[] = ['AV Flight
  * the same ones the Movement Log form uses. So this field carries observations, never conclusions,
  * and there is still exactly one implementation of what to do with them.
  */
-export type { KeytagRead } from './keytagRead.js';
+export type { KeytagRead } from '../../shared/keytagRead.js';
 
 /** One vehicle in an overflow batch — resolved to a fleet row where possible. */
 export interface OverflowVehicle {
@@ -66,7 +66,7 @@ export interface OverflowVehicle {
   /** True when the plate didn't match a fleet row (logged as entered). */
   unresolved: boolean;
   /** What the key tag said, when this vehicle came from a photo. Absent for a typed plate. */
-  read?: import('./keytagRead.js').KeytagRead;
+  read?: import('../../shared/keytagRead.js').KeytagRead;
   /** Which attached photo produced it, so the client can attach that image to the car it names. */
   photoIndex?: number;
 }

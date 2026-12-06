@@ -12,7 +12,7 @@
  * fleet is.
  */
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import type { KeytagRead } from '../../../../api/_lib/keytagRead';
+import type { KeytagRead } from '../../../../shared/keytagRead';
 
 const readKeytagPhoto = vi.fn<(...a: unknown[]) => Promise<KeytagRead | null>>();
 vi.mock('../../../../api/_lib/keytagReader.js', () => ({ readKeytagPhoto }));

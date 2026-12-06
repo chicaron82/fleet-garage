@@ -32,7 +32,7 @@
 //
 // Same family as `cityTailInRentalClass` (the keyring hole eating the TOP line, LUR247) — that one
 // loses a row, this one loses a column.
-import type { KeytagRead } from '../../api/_lib/keytagRead';
+import type { KeytagRead } from '../../shared/keytagRead';
 
 /** A Hertz unit number is seven digits, always — printed in two groups ("562 7245"). */
 const UNIT_LEN = 7;

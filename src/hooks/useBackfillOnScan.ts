@@ -18,7 +18,7 @@ import { useCallback, useState } from 'react';
 import { resolveKeytagScan, backfillFieldsOnScan, keytagConflictsOnScan, conflictNote, changeNote, fillNote } from '../lib/resolveKeytagScan';
 import { firstPhotoNote, isBlankField } from '../lib/keytagAuditQueue';
 import type { useVehicleHoldContext } from '../context/VehicleHoldContext';
-import type { KeytagRead } from '../../api/_lib/keytagRead';
+import type { KeytagRead } from '../../shared/keytagRead';
 import { formatUnitNumber } from '../lib/formatUnitNumber';
 
 export function useBackfillOnScan(deps: {

@@ -11,7 +11,7 @@ import { usePendingWritesContext } from '../context/PendingWritesContext';
 import { resolveKeytagScan, newVehicleFromRead, type KeytagScanResult } from '../lib/resolveKeytagScan';
 import { buildRegisterVehicleProposal, buildUpdateVehicleProposal } from '../../api/_lib/holdProposal';
 import { passesDeterministicAutoClear } from '../lib/autoClearGate';
-import type { KeytagRead } from '../../api/_lib/keytagRead';
+import type { KeytagRead } from '../../shared/keytagRead';
 
 export interface KeytagScanState {
   scan: { read: KeytagRead; result: KeytagScanResult } | null;

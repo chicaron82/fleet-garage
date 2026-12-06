@@ -7,7 +7,7 @@ import { plateCandidates } from '../../api/_lib/platePrefix';
 import { matchByUnitNumber } from './matchByUnitNumber';
 import { isClippedRead, matchClippedRead } from './clippedRead';
 import { resolveKeytag, type KeytagResolution, type KeytagFill, type KeytagChange, type KeytagConflict, type KeytagField, type KeytagExistingVehicle } from './resolveKeytag';
-import type { KeytagRead } from '../../api/_lib/keytagRead';
+import type { KeytagRead } from '../../shared/keytagRead';
 import type { NewVehicle } from '../../api/_lib/holdProposal';
 import { normalizeOwning } from '../../api/_lib/owningArea';
 import type { Vehicle, FieldSource } from '../types';

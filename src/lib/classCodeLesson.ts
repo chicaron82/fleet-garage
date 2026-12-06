@@ -16,7 +16,7 @@
 // the operator already entered himself, from the one source FG trusts for identity.
 import { normalizeClassCode } from '../../api/_lib/vehicleClassCodex';
 import { isUnknownClassCode } from './partialRegister';
-import type { KeytagRead } from '../../api/_lib/keytagRead';
+import type { KeytagRead } from '../../shared/keytagRead';
 import type { Vehicle } from '../types';
 
 export interface ClassCodeLesson {

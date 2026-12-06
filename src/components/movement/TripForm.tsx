@@ -10,7 +10,7 @@ import { searchVehicles, detectTeslaByPlate } from '../../lib/ev-detection';
 import { PlateSuggestions } from './PlateSuggestions';
 import type { VehicleSearchResult } from '../../lib/ev-detection';
 import type { EvDispatchWarning } from '../../lib/evDispatch';
-import type { KeytagRead } from '../../../api/_lib/keytagRead';
+import type { KeytagRead } from '../../../shared/keytagRead';
 import { PriorityHint } from './PriorityHint';
 import { EVAssetCheck } from './EVAssetCheck';
 import { PlateInput } from '../shared/VehicleFields';

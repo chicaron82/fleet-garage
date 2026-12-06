@@ -7,7 +7,7 @@
 import { newVehicleFromRead } from './resolveKeytagScan';
 import { scannedFromRead, canRegisterPartially } from './partialRegister';
 import type { KeytagScanResult } from './resolveKeytagScan';
-import type { KeytagRead } from '../../api/_lib/keytagRead';
+import type { KeytagRead } from '../../shared/keytagRead';
 import type { Screen } from '../types';
 import { formatUnitNumber } from './formatUnitNumber';
 
