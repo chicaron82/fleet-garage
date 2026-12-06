@@ -7,7 +7,7 @@
 // can read (trusted-crew allow-all).
 import { useCallback } from 'react';
 import { supabase } from '../lib/supabase';
-import { plateCandidates } from '../../api/_lib/platePrefix';
+import { plateCandidates } from '../../shared/platePrefix';
 
 /** Returns a checker: given a scanned plate, resolves true when it's on the Geotab install
  *  watchlist and NOT yet installed (still pending → hold until installed). */

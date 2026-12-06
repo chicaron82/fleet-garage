@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { normalizeVinLast9 } from '../../api/_lib/vinLast9';
+import { normalizeVinLast9 } from '../../shared/vinLast9';
 
 // ── The guard now on every VIN write path (2026-09-13) ───────────────────────────────────────────
 // Until today `normalizeVinLast9` guarded the SCAN and the MODEL read only. The three paths a PERSON

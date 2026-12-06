@@ -18,8 +18,8 @@
 // ⭐ So this never argues from shape alone. A correction is offered ONLY when the corrected string
 // RESOLVES TO A REAL VEHICLE — which turns a guess into a lookup. `OHH120` + area 8193 → try the
 // digit-leading variant → `0HH120` EXISTS → offer that car. Nothing resolves, nothing is said.
-import { LETTER_TO_DIGIT } from '../../api/_lib/platePrefix';
-import { expectedPlateShape } from '../../api/_lib/owningArea';
+import { LETTER_TO_DIGIT } from '../../shared/platePrefix';
+import { expectedPlateShape } from '../../shared/owningArea';
 import { normalizePlate, plateShape } from './fleetAudit';
 
 /** The inverse of LETTER_TO_DIGIT — what a vision read produces where a LETTER belongs.

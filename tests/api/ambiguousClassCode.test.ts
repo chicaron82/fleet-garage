@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
-import { lookupVehicleClass, isAmbiguousClassCode, isTeachableClassCode } from '../../api/_lib/vehicleClassCodex';
+import { lookupVehicleClass, isAmbiguousClassCode, isTeachableClassCode } from '../../shared/vehicleClassCodex';
 import { toKeytagRead } from '../../api/_lib/keytagReader';
 import { isUnknownClassCode } from '../../src/lib/partialRegister';
 

@@ -14,7 +14,7 @@
 // but because **a finding delivered in conversation has nowhere to live.** This is the home.
 //
 // Pure: no DB, no React. The caller hands in the fleet it already holds.
-import { lookupVehicleClass, hybridFromModel } from '../../api/_lib/vehicleClassCodex';
+import { lookupVehicleClass, hybridFromModel } from '../../shared/vehicleClassCodex';
 
 /** What asserted that this car is a hybrid. */
 export type HybridGapReason = 'model' | 'rental-class' | 'model-code';

@@ -1,8 +1,8 @@
 import { supabase, writeWithRefresh } from '../lib/supabase';
 import type { Vehicle, FieldSource } from '../types';
 import { AUDIT_FIELDS, isBlankField, type AuditField } from '../lib/keytagAuditQueue';
-import { normalizeOwning } from '../../api/_lib/owningArea';
-import { normalizeVinLast9 } from '../../api/_lib/vinLast9';
+import { normalizeOwning } from '../../shared/owningArea';
+import { normalizeVinLast9 } from '../../shared/vinLast9';
 import { findUnitConflict } from '../lib/identityConflict';
 import { resolveSpelledOutModel } from '../lib/spelledOutModel';
 

@@ -25,7 +25,7 @@ import { useGeotabPending } from '../../hooks/useGeotabPending';
 import { FuelLevelSelector, FUEL_LABELS } from '../shared/FuelLevelSelector';
 import { VehicleLookup } from '../shared/VehicleLookup';
 import { BatteryLevelSelector } from '../shared/BatteryLevelSelector';
-import { isEvModel } from '../../../api/_lib/vehicleClassCodex';
+import { isEvModel } from '../../../shared/vehicleClassCodex';
 import { EVAssetCheck } from '../movement/EVAssetCheck';
 import { toEvStatus } from '../../lib/ev-detection';
 import { useUserResolver } from '../../hooks/useUserResolver';

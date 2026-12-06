@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { normalizeOwning, owningLabel, isForeignOwning, checkOwningCity, HOME_OWNING, cityTailInRentalClass } from '../../api/_lib/owningArea';
+import { normalizeOwning, owningLabel, isForeignOwning, checkOwningCity, HOME_OWNING, cityTailInRentalClass } from '../../shared/owningArea';
 
 describe('normalizeOwning', () => {
   it('strips the leading zero the printed tag uses ("08199")', () => {

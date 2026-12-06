@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { offersOnLotCheck, onLotLabel, onLotState } from '../../lib/onLotObservation';
 import { vinFindings, vinFindingHint, VIN_SOURCE_NOTE } from '../../lib/vinChecks';
 import { identityGaps, describeIdentityGaps } from '../../lib/vehicleName';
-import { lookupVehicleClass } from '../../../api/_lib/vehicleClassCodex';
+import { lookupVehicleClass } from '../../../shared/vehicleClassCodex';
 import { useGeotabInstall } from '../../hooks/useGeotabInstall';
 import { asRotation } from '../../lib/keytagPhotoRotation';
 import { useVehicleHoldContext } from '../../context/VehicleHoldContext';

@@ -10,10 +10,11 @@
 // the answer back as plain text. Read-only by design; write tools are Tier 2,
 // behind a human confirm gate.
 import Anthropic from '@anthropic-ai/sdk';
-// Explicit .js extension + co-located under api/_lib: Vercel TRANSPILES functions
-// (doesn't bundle), so this import stays live at runtime as Node ESM — which needs
-// the extension and a path inside the function dir. A cross-dir extensionless
-// import (../src/...) resolves locally but ERR_MODULE_NOT_FOUNDs on Vercel.
+// Explicit .js extension on every relative import: Vercel runs Node ESM on
+// transpiled functions, so extensionless specifiers resolve locally in tsc/vitest
+// but ERR_MODULE_NOT_FOUND at runtime on Vercel. Cross-dir imports into root
+// `../shared/*.js` DO work on Vercel (proved 2026-12-05 in preview pilot) as long
+// as the .js extension is explicit. Enforced by tests/architecture/api-import-extensions.test.ts.
 import { authenticateAssistant, type AssistantHttpRequest, type AssistantHttpResponse } from './_lib/assistantAuth.js';
 import { MAX_CHAT_IMAGES, sanitizeCallSign, validateChatMessages } from './_lib/chatInput.js';
 import { isAvailabilityError } from './_lib/modelFallback.js';

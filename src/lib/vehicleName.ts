@@ -1,4 +1,4 @@
-import { isEvModel } from '../../api/_lib/vehicleClassCodex';
+import { isEvModel } from '../../shared/vehicleClassCodex';
 
 
 /**

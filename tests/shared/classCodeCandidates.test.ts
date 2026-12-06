@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { resolveClassCodePrefix, describePrefixResolution, nearMissClassCode, describeNearMiss } from '../../api/_lib/classCodeCandidates';
+import { resolveClassCodePrefix, describePrefixResolution, nearMissClassCode, describeNearMiss } from '../../shared/classCodeCandidates';
 
 // ⭐ AARON'S IDEA, after FG taught itself `CN = Nissan Sentra` from a truncated read of `CNSS`:
 // "if CN was the only thing that was picked up. what class is it, C? what C class has CN** Sentra!

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { resolveRentalClass } from '../../../api/_lib/classPin';
+import { resolveRentalClass } from '../../shared/classPin';
 
 // ⭐⭐ THE LOOP. Every scan that read a class code AND a rental class upserted the mapping,
 // last-write-wins. So Aaron's correction died to the next scan, forever: *"saves me from constantly

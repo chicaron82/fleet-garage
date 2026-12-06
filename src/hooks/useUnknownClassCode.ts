@@ -9,7 +9,7 @@
 //
 // Append-only and fire-and-forget — a failed log must never interfere with the scan.
 import { supabase } from '../lib/supabase';
-import { normalizeClassCode, isTeachableClassCode } from '../../api/_lib/vehicleClassCodex';
+import { normalizeClassCode, isTeachableClassCode } from '../../shared/vehicleClassCodex';
 
 export async function logUnknownClassCode(code: string, plate: string): Promise<void> {
   const trimmed = normalizeClassCode(code);

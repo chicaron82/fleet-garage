@@ -4,7 +4,7 @@
 // Thin: reuses the shipped keytag read (useKeytagRead) + the MB-prefix safety net; resolving the
 // vehicle from the plate is the caller's job (onPlate → search).
 import { useKeytagRead } from '../../hooks/useKeytagRead';
-import { correctManitobaPlate } from '../../../api/_lib/platePrefix';
+import { correctManitobaPlate } from '../../../shared/platePrefix';
 import type { KeytagRead } from '../../../shared/keytagRead';
 import { usePhotoIntake } from '../../hooks/usePhotoIntake';
 import { PhotoError } from '../shared/PhotoError';

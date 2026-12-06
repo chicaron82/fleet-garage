@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { classCodeFromRead } from '../../api/_lib/vehicleClassCodex';
+import { classCodeFromRead } from '../../shared/vehicleClassCodex';
 import { toKeytagRead } from '../../api/_lib/keytagReader';
 
 // ⭐ Aaron, 2026-09-25, on 0AN391 (a VAN DTG Tesla): "FG keeps putting the model code as the model".

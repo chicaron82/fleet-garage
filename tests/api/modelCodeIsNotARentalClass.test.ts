@@ -18,7 +18,7 @@ vi.mock('../../src/lib/supabase', () => ({
   writeWithRefresh: (op: () => unknown) => op(),
 }));
 
-import { isCodeShapedClass, resolveRentalClass } from '../../api/_lib/classPin';
+import { isCodeShapedClass, resolveRentalClass } from '../../shared/classPin';
 import { toKeytagRead } from '../../api/_lib/keytagReader';
 import { auditWarnings, rentalClassVocabulary } from '../../src/lib/keytagAuditQueue';
 import { pinClassMapping } from '../../src/context/classPinWrite';

@@ -1,6 +1,6 @@
 import { supabase, writeWithRefresh } from '../lib/supabase';
 import { pinClassMapping } from './classPinWrite';
-import type { ClassPinContradiction } from '../../api/_lib/vehicleClassCodex';
+import type { ClassPinContradiction } from '../../shared/vehicleClassCodex';
 import type { Vehicle, FieldSource } from '../types';
 
 // The operator's CONFIRMED TRUTH about a car's identity — a deliberate overwrite, not a suggestion.

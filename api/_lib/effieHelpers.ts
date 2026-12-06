@@ -2,7 +2,7 @@
 // resolution, and the Winnipeg date formatting the schedule/trip tools use. Lifted out
 // of fg-chat verbatim so each tool module imports them instead of living in a god-file.
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { plateCandidates } from './platePrefix.js';
+import { plateCandidates } from '../../shared/platePrefix.js';
 import type { VehicleFact } from './vehicleSummary.js';
 
 /** Canonical plate form for matching — mirrors src/lib/vehicleByPlate.ts normalizePlate. */

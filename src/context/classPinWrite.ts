@@ -1,6 +1,6 @@
 import { supabase, writeWithRefresh } from '../lib/supabase';
-import { classPinContradiction, isAmbiguousClassCode, type ClassPinContradiction } from '../../api/_lib/vehicleClassCodex';
-import { isCodeShapedClass } from '../../api/_lib/classPin';
+import { classPinContradiction, isAmbiguousClassCode, type ClassPinContradiction } from '../../shared/vehicleClassCodex';
+import { isCodeShapedClass } from '../../shared/classPin';
 
 // PIN a class code → rental class mapping, because a person just decided it.
 //

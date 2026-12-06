@@ -4,7 +4,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import { fleetOrigin, isManitobaFleetPlate, type OriginVehicle } from '../../src/lib/fleetOrigin';
-import { owningCity } from '../../api/_lib/owningArea';
+import { owningCity } from '../../shared/owningArea';
 
 let n = 0;
 const car = (licensePlate: string, owningArea: string | null, over: Partial<OriginVehicle> = {}): OriginVehicle =>

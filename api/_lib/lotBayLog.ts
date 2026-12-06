@@ -5,7 +5,7 @@
 // four exits, and a skipped car is a bump, not a verdict (*"skip to do later"*), so its restart points back at it.
 
 import { shiftBusinessDate } from '../../shared/shiftDay.js';
-import { isEvModel } from './vehicleClassCodex.js';
+import { isEvModel } from '../../shared/vehicleClassCodex.js';
 import { OVERFLOW_DESTINATIONS, type OverflowDestination } from '../../shared/overflowProposal.js';
 
 // 'erin' (2026-11-04, migration 164): cleaned for Erin St's own row, so off the dirties and never onto the cleans.

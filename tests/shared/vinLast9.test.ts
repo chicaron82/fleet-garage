@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { normalizeVinLast9, vinYear, vinYearDisagrees } from '../../../api/_lib/vinLast9';
+import { normalizeVinLast9, vinYear, vinYearDisagrees } from '../../shared/vinLast9';
 
 // The last 9 of the VIN, off the key tag. FG read straight past this field for the scanner's whole
 // life; migration 126 stores it because it is the ONLY identifier on that tag that survives a

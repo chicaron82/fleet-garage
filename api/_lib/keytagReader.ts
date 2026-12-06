@@ -19,10 +19,10 @@
 import Anthropic from '@anthropic-ai/sdk';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { shouldEscalate, corroborates, hasIdentityKey, plateKey, unitDigits } from './keytagEscalation.js';
-import { normalizeOwning } from './owningArea.js';
-import { normalizeVinLast9 } from './vinLast9.js';
-import { lookupVehicleClass, normalizeClassCode, classCodeFromRead, isAmbiguousClassCode, isTeachableClassCode, hybridFromRentalClass, hybridFromModel } from './vehicleClassCodex.js';
-import { resolveRentalClass, isCodeShapedClass } from './classPin.js';
+import { normalizeOwning } from '../../shared/owningArea.js';
+import { normalizeVinLast9 } from '../../shared/vinLast9.js';
+import { lookupVehicleClass, normalizeClassCode, classCodeFromRead, isAmbiguousClassCode, isTeachableClassCode, hybridFromRentalClass, hybridFromModel } from '../../shared/vehicleClassCodex.js';
+import { resolveRentalClass, isCodeShapedClass } from '../../shared/classPin.js';
 import type { KeytagRead } from '../../shared/keytagRead.js';
 import { priceUsage } from './apiSpend.js';
 import { recordSpend } from './recordSpend.js';

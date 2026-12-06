@@ -20,8 +20,8 @@
 // and would mislabel a non-Tesla converted out of need. The card copy speaks about the group.
 //
 // Pure: no DB, no React.
-import { MB_PLATE_PREFIXES } from '../../api/_lib/platePrefix';
-import { normalizeOwning, owningCity } from '../../api/_lib/owningArea';
+import { MB_PLATE_PREFIXES } from '../../shared/platePrefix';
+import { normalizeOwning, owningCity } from '../../shared/owningArea';
 import { liveFleet } from './fleetHistory';
 
 export interface OriginVehicle {

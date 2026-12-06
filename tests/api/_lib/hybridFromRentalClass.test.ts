@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { hybridFromRentalClass, lookupVehicleClass } from '../../../api/_lib/vehicleClassCodex';
+import { hybridFromRentalClass, lookupVehicleClass } from '../../../shared/vehicleClassCodex';
 
 // E6 is Hertz's powertrain-hybrid rental group. The codex's own `isHybrid` hint only fires for a
 // class code it KNOWS — and on 2026-08-28 four cars proved that insufficient: two Priuses on an

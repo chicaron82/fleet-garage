@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { correctManitobaPlate, MB_PLATE_PREFIXES, plateCandidates } from '../../../api/_lib/platePrefix';
+import { correctManitobaPlate, MB_PLATE_PREFIXES, plateCandidates } from '../../shared/platePrefix';
 
 describe('correctManitobaPlate', () => {
   it('snaps the U-read-as-M/N misreads to the real prefix (the sheet hazard)', () => {

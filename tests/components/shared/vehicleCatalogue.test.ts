@@ -7,7 +7,7 @@
 // This turns "remember to add it in both places" into a mechanism.
 import { describe, it, expect } from 'vitest';
 import { MAKES_MODELS } from '../../../src/components/shared/vehicleCatalogue';
-import { CODEX_ENTRIES } from '../../../api/_lib/vehicleClassCodex';
+import { CODEX_ENTRIES } from '../../../shared/vehicleClassCodex';
 
 describe('codex ⊆ catalogue', () => {
   it('every make the codex can resolve exists in the catalogue', () => {

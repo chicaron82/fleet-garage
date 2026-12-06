@@ -1,6 +1,6 @@
-import { lookupVehicleClass, isAmbiguousClassCode, normalizeClassCode, sameModelFamily } from '../../api/_lib/vehicleClassCodex';
-import { isCodeShapedClass } from '../../api/_lib/classPin';
-import { modelCodeRuling, misreadOf } from '../../api/_lib/modelCodeRulings';
+import { lookupVehicleClass, isAmbiguousClassCode, normalizeClassCode, sameModelFamily } from '../../shared/vehicleClassCodex';
+import { isCodeShapedClass } from '../../shared/classPin';
+import { modelCodeRuling, misreadOf } from '../../shared/modelCodeRulings';
 
 // What FG has LEARNED about model codes, laid out so a person can audit it.
 //

@@ -17,7 +17,7 @@
 // a value the operator manually set outranks any scan. `locked` comes from the vehicle's
 // field_sources (a field marked 'manual'). Pure: never writes, never touches the DB.
 import type { KeytagRead } from '../../shared/keytagRead';
-import { normalizeOwning } from '../../api/_lib/owningArea';
+import { normalizeOwning } from '../../shared/owningArea';
 
 /** The identity fields of an existing fleet vehicle a read can backfill — a subset of
  *  Vehicle, so the resolver stays decoupled from the full row type. */

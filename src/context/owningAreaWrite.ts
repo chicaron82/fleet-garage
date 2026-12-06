@@ -1,6 +1,6 @@
 import { supabase, writeWithRefresh } from '../lib/supabase';
 import type { Vehicle } from '../types';
-import { normalizeOwning } from '../../api/_lib/owningArea';
+import { normalizeOwning } from '../../shared/owningArea';
 
 /** Records the OWNING branch read off a key tag — but only onto a vehicle that has none yet.
  *

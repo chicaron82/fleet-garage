@@ -3,13 +3,13 @@
 // a miss (`plateCandidates`) — and resolve to new / complete / partial. Pure — the fleet is passed in; the
 // caller (<KeytagScan>) renders the branch and stages the register/backfill.
 // See docs/ticket-misc-effie-keytag-scan.md.
-import { plateCandidates } from '../../api/_lib/platePrefix';
+import { plateCandidates } from '../../shared/platePrefix';
 import { matchByUnitNumber } from './matchByUnitNumber';
 import { isClippedRead, matchClippedRead } from './clippedRead';
 import { resolveKeytag, type KeytagResolution, type KeytagFill, type KeytagChange, type KeytagConflict, type KeytagField, type KeytagExistingVehicle } from './resolveKeytag';
 import type { KeytagRead } from '../../shared/keytagRead';
 import type { NewVehicle } from '../../shared/holdProposal';
-import { normalizeOwning } from '../../api/_lib/owningArea';
+import { normalizeOwning } from '../../shared/owningArea';
 import type { Vehicle, FieldSource } from '../types';
 
 /** A vehicle's field_sources → the fields the operator has LOCKED (source 'manual'). A locked

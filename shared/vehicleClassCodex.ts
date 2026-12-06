@@ -8,8 +8,8 @@
 // THIS FILE IS THE ONLY CODEX IN THE CODEBASE. A second copy lived at
 // src/data/ywgVehicleCodex.ts with zero importers and silently drifted out of sync (4 codes
 // missing, CM3L disagreeing) until a mis-filed CKVA exposed it on 2026-07-19 — deleted in
-// cc50536's follow-up. Client code imports from api/_lib directly (see platePrefix); do NOT
-// mirror this table again.
+// cc50536's follow-up. Both client (`src/`) and serverless (`api/`) import from `shared/`
+// directly; do NOT mirror this table again.
 //
 // The model/year on the tag are read separately (year follows the code, e.g. "25" →
 // 2025); this map is class → make + model only. Variant notes and years from the doc

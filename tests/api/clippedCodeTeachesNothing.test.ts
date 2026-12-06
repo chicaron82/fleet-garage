@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { isTeachableClassCode } from '../../api/_lib/vehicleClassCodex';
+import { isTeachableClassCode } from '../../shared/vehicleClassCodex';
 
 // Aaron, 2026-10-01: *"Also where 'TXF' came from."* From FWC4510's tag, on 2026-09-08: the perforation
 // cut the C off `CTXF`, the scan read `TXF` beside class B4, and the learner taught `TXF → B4`. It

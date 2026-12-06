@@ -3,7 +3,7 @@
 // the client confirms. Split from effieExecutors.ts (2026-07-24, pure move).
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { describeVehicle } from '../vehicleSummary.js';
-import { lookupVehicleClass } from '../vehicleClassCodex.js';
+import { lookupVehicleClass } from '../../../shared/vehicleClassCodex.js';
 import { normalizeTagColour } from '../tagColour.js';
 import { resolveVehicleRow, toVehicleFact } from '../effieHelpers.js';
 import {

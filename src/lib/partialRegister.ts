@@ -11,8 +11,8 @@
 // fleet, the incomplete read is the NORMAL case, not the edge case. Nothing here guesses a make
 // or model (the codex's no-guessing rule stands); it just refuses to discard what was read.
 import type { KeytagRead } from '../../shared/keytagRead';
-import { normalizeClassCode, isAmbiguousClassCode } from '../../api/_lib/vehicleClassCodex';
-import { normalizeOwning } from '../../api/_lib/owningArea';
+import { normalizeClassCode, isAmbiguousClassCode } from '../../shared/vehicleClassCodex';
+import { normalizeOwning } from '../../shared/owningArea';
 import type { ScannedIdentity } from '../types';
 
 /** Everything the tag actually gave us, blanks where it didn't — never null-on-incomplete.

@@ -24,8 +24,8 @@
 
 import { TESLA_KEYCARD_COUNT } from './keyCount';
 import { vehicleLabel } from './vehicleName';
-import { LETTER_TO_DIGIT } from '../../api/_lib/platePrefix';
-import { expectedPlateShape, owningLabel } from '../../api/_lib/owningArea';
+import { LETTER_TO_DIGIT } from '../../shared/platePrefix';
+import { expectedPlateShape, owningLabel } from '../../shared/owningArea';
 import { formatUnitNumber } from './formatUnitNumber';
 
 export interface AuditVehicle {

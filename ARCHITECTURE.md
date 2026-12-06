@@ -163,11 +163,15 @@ src/components/
 Each subdirectory has a barrel `index.ts` where appropriate. Lazy imports in
 `App.tsx` point directly to subdirectory files (e.g. `./components/holds/NewHoldForm`).
 
-### Serverless API (`api/`)
+### Serverless API (`api/`) & Shared Domain (`shared/`)
 
 Four Vercel Node ESM functions back features that hold server secrets (`ANTHROPIC_API_KEY`
-or `SUPABASE_SERVICE_ROLE_KEY`), sharing helpers under `api/_lib/` (explicit `.js` import
-extensions required by Vercel ESM, enforced by `tests/architecture/api-import-extensions.test.ts`):
+or `SUPABASE_SERVICE_ROLE_KEY`), sharing server-only helpers under `api/_lib/` and pure
+client+server domain modules under root `shared/` (23 modules: vehicle codex, plate/VIN/owning
+rules, shift-day cutover, keytag read shapes, Effie proposals, lot bay board). Explicit `.js`
+import extensions under `api/` and `shared/`, plus the bottom-layer (`shared/` never imports
+`api/` or `src/`) and client (`src/` never imports `api/`) boundaries, are enforced by
+`tests/architecture/api-import-extensions.test.ts`:
 
 - `api/fg-chat.ts` — Effie chat + vision tool loop (RLS-scoped JWT, fail-closed allowlist)
 - `api/keytag-read.ts` — Key-tag vision reader with two-tier model escalation & codex

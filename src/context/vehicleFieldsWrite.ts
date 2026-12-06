@@ -1,7 +1,7 @@
 import { supabase, writeWithRefresh } from '../lib/supabase';
 import type { Vehicle, FieldSource } from '../types';
 import type { KeytagFill } from '../lib/resolveKeytag';
-import { normalizeVinLast9 } from '../../api/_lib/vinLast9';
+import { normalizeVinLast9 } from '../../shared/vinLast9';
 import { findUnitConflict } from '../lib/identityConflict';
 
 /** What the write has to say for itself. `unitConflict` means the tag's unit number was NOT applied

@@ -1,4 +1,4 @@
-import { plateCandidates } from '../../api/_lib/platePrefix';
+import { plateCandidates } from '../../shared/platePrefix';
 import { GEOTAB_HOLD_DESC } from './hold-presets';
 import type { Hold, Vehicle } from '../types';
 

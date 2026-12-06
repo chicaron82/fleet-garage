@@ -1,5 +1,5 @@
 import { supabase, writeWithRefresh } from '../lib/supabase';
-import { normalizeVinLast9 } from '../../api/_lib/vinLast9';
+import { normalizeVinLast9 } from '../../shared/vinLast9';
 import type { Vehicle, VinSource } from '../types';
 
 /** Records the LAST 9 OF THE VIN read off a key tag (migrations/126).

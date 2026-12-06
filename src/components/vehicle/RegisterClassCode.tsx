@@ -1,4 +1,4 @@
-import { lookupVehicleClass, normalizeClassCode, isAmbiguousClassCode } from '../../../api/_lib/vehicleClassCodex';
+import { lookupVehicleClass, normalizeClassCode, isAmbiguousClassCode } from '../../../shared/vehicleClassCodex';
 
 // The four characters off the tag's corner, shown so he can check them BEFORE they are stored.
 //

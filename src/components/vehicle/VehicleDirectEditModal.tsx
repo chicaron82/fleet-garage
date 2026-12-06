@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { classPinContradiction, modelCodeMismatch } from '../../../api/_lib/vehicleClassCodex';
+import { classPinContradiction, modelCodeMismatch } from '../../../shared/vehicleClassCodex';
 import { UnitNumberInput, PlateInput } from '../shared/VehicleFields';
 import { VehicleIdentityFields } from '../shared/VehicleIdentityFields';
 import { INPUT } from '../shared/vehicleCatalogue';

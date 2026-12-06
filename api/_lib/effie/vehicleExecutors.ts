@@ -2,9 +2,9 @@
 // last-known location, class-code decode). Split from effieExecutors.ts (2026-07-24, pure move).
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { summarizeLookup, type HoldFact, type VehicleLookupResult } from '../vehicleSummary.js';
-import { plateCandidates } from '../platePrefix.js';
+import { plateCandidates } from '../../../shared/platePrefix.js';
 import { normalizePlate, resolveVehicleRow, toVehicleFact, SCHED_TZ, scheduleDateLabel } from '../effieHelpers.js';
-import { lookupVehicleClass, isAmbiguousClassCode } from '../vehicleClassCodex.js';
+import { lookupVehicleClass, isAmbiguousClassCode } from '../../../shared/vehicleClassCodex.js';
 
 /** Is this plate on the Geotab install watchlist and still pending? Keyed by the
  *  MB-corrected plate, matching how the sheet plates are stored (see migration 095). */

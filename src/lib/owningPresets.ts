@@ -12,7 +12,7 @@
 // option to input manually if its a US car or something totally different from what's known."*
 //
 // Pure: no DB, no React.
-import { knownOwningCodes, owningLabel } from '../../api/_lib/owningArea';
+import { knownOwningCodes, owningLabel } from '../../shared/owningArea';
 
 export interface OwningPreset {
   /** The number, as stored — no leading zero. */

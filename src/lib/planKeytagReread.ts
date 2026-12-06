@@ -16,7 +16,7 @@
 // is an INPUT here, never a lookup.
 import { resolveKeytag, type KeytagFill, type KeytagChange, type KeytagConflict } from './resolveKeytag';
 import { keytagExistingFrom, lockedFromSources } from './resolveKeytagScan';
-import { plateCandidates } from '../../api/_lib/platePrefix';
+import { plateCandidates } from '../../shared/platePrefix';
 import type { KeytagRead } from '../../shared/keytagRead';
 import type { Vehicle } from '../types';
 

@@ -83,9 +83,9 @@ shipped asking him again, in amber.
   not a different car (`sameModelFamily`).
 
 ⭐ **Where a ruling goes, the same turn he gives it:** the entry + comment in
-`api/_lib/vehicleClassCodex.ts`, and one sentence in **`api/_lib/modelCodeRulings.ts`** — the audit card
+`shared/vehicleClassCodex.ts`, and one sentence in **`shared/modelCodeRulings.ts`** — the audit card
 prints it as "Settled:" and stops raising that conflict. A ruling that is only in a conversation, or only
-in a memory note, will be asked again. `tests/api/modelCodeRulings.test.ts` pins them.
+in a memory note, will be asked again. `tests/shared/modelCodeRulings.test.ts` pins them.
 
 ### ⚠️ Keep this list growing — a recurrence that lives only in a conversation will recur
 
@@ -444,11 +444,11 @@ needs **a photo of a different tag**. Same queue, opposite errands.
 
 ## The 330-Line Cap
 
-**All logic files (`src/components`, `src/hooks`, `src/context`, `src/lib`, and
-the `api/` serverless functions + their `api/_lib`) stay under 330 lines.**
+**All logic files (`src/components`, `src/hooks`, `src/context`, `src/lib`,
+`shared/`, and the `api/` serverless functions + their `api/_lib`) stay under 330 lines.**
 
 This is enforced by ESLint (`max-lines`, counting code lines — blank lines and
-comments are skipped). The gate covers `src/**/*.{ts,tsx}` **and `api/**/*.ts`**
+comments are skipped). The gate covers `src/**/*.{ts,tsx}`, **`shared/**/*.ts`**, **and `api/**/*.ts`**
 (the latter added 2026-08-03, `ticket-api-line-gate` — `fg-chat.ts` had crept to
 336 with nothing watching the API layer). The limit exists because FG grew as a proof-of-concept
 without a size guardrail and started accumulating god-components; it is now
@@ -504,15 +504,15 @@ the count above is the canary: if it stops matching
 untested.)*
 
 **Blind spot (narrowed 2026-08-03): the `max-lines` *size* gate now covers `api/`
-too — but the test-coverage *canary* still only watches `src/lib`. So pure logic
-in `api/_lib` (and inline in `api/*.ts`) is size-capped but still slips test-less
+and `shared/` too — but the test-coverage *canary* still only watches `src/lib`. So pure logic
+in `api/_lib` / `shared/` (and inline in `api/*.ts`) is size-capped but still slips test-less
 silently.** Rule of
 thumb: if a piece of logic is subtle enough that you *hand-verify* it (a shift-day
 cutover, a plate-prefix snap, a dedup key), it's subtle enough to deserve a test —
-extract it to `api/_lib` and test it under `tests/api/_lib/` (six older api tests —
-`owningArea`, `keytagEscalation`, `classCodeCandidates`, `vehicleClassCodex`, `apiSpend`,
-`keytag-read-fallback` — sit one level up in `tests/api/`; search both before calling a module
-untested). R35 caught
+put shared pure domain modules in `shared/` tested under `tests/shared/`, or server-only helpers
+in `api/_lib` tested under `tests/api/_lib/` (three older api tests —
+`keytagEscalation`, `apiSpend`, `keytag-read-fallback` — sit one level up in `tests/api/`;
+search both before calling a module untested). R35 caught
 `shiftBusinessDate` inline+untested in `fg-chat.ts` this way (the h23/h24 midnight
 footgun was verified by hand, then pinned in a test).
 

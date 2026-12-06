@@ -28,7 +28,7 @@ import { makeRecordOnLot } from './onLotWrite';
 import { makeRecordOdometer, makeClearOdometer, makeCorrectOdometer, makeConfirmOdometer, makeRestoreOdometer } from './odometerWrite';
 import { makeReleaseUnitNumber } from './identityReconcile';
 import { withSubmitLock } from '../lib/submitLock';
-import { normalizeVinLast9 } from '../../api/_lib/vinLast9';
+import { normalizeVinLast9 } from '../../shared/vinLast9';
 import type { Vehicle, Hold, BranchId, VehicleStatus } from '../types';
 
 interface VehicleOperationsProps {

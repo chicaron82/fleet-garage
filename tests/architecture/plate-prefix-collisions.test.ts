@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { MB_PLATE_PREFIXES, correctManitobaPlate } from '../../api/_lib/platePrefix';
+import { MB_PLATE_PREFIXES, correctManitobaPlate } from '../../shared/platePrefix';
 
 // A CONTRACT ABOUT THE PREFIX LIST ITSELF, not about any one plate.
 //

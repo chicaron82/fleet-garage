@@ -8,8 +8,8 @@
 //
 // Pure: no DB, no React, no fetch. The caller hands in the fleet it already holds.
 import type { KeytagAuditResult, VinSource } from '../types';
-import { cityTailInRentalClass } from '../../api/_lib/owningArea';
-import { isCodeShapedClass } from '../../api/_lib/classPin';
+import { cityTailInRentalClass } from '../../shared/owningArea';
+import { isCodeShapedClass } from '../../shared/classPin';
 export type { KeytagAuditResult };
 
 /** The fields actually PRINTED on a Hertz key tag, and therefore the only ones a person can

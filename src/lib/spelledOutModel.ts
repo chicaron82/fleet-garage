@@ -16,7 +16,7 @@
 // the same refusal as `nearMissCode`. The caller writes it only into a blank make.
 //
 // Pure: no DB, no React. The caller hands in the fleet it already holds.
-import { CODEX_ENTRIES } from '../../api/_lib/vehicleClassCodex';
+import { CODEX_ENTRIES } from '../../shared/vehicleClassCodex';
 
 export interface SpelledOutModel {
   /** The spelling to store: FG's own when it knows the model, otherwise what he typed. */

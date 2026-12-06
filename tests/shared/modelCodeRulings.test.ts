@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { lookupVehicleClass, sameModelFamily, modelCodeMismatch } from '../../api/_lib/vehicleClassCodex';
-import { modelCodeRuling, misreadOf } from '../../api/_lib/modelCodeRulings';
+import { lookupVehicleClass, sameModelFamily, modelCodeMismatch } from '../../shared/vehicleClassCodex';
+import { modelCodeRuling, misreadOf } from '../../shared/modelCodeRulings';
 
 // Aaron, 2026-10-01, reading the Model codes audit: *"CBRS, we keep discussing this, but past you
 // doesn't write it down."* These pin what he said that evening, so the next change to the list has to

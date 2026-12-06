@@ -14,7 +14,7 @@
 // So: when the codex misses on a car that IS on record with a make and model, the vehicle record
 // IS the lesson. Nothing here guesses — the codex's no-guessing rule stands. It only teaches what
 // the operator already entered himself, from the one source FG trusts for identity.
-import { normalizeClassCode } from '../../api/_lib/vehicleClassCodex';
+import { normalizeClassCode } from '../../shared/vehicleClassCodex';
 import { isUnknownClassCode } from './partialRegister';
 import type { KeytagRead } from '../../shared/keytagRead';
 import type { Vehicle } from '../types';

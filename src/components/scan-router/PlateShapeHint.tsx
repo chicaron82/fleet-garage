@@ -1,6 +1,6 @@
 import { useVehicleHoldContext } from '../../context/VehicleHoldContext';
 import { suggestPlateByShape } from '../../lib/plateShapeResolve';
-import { owningLabel } from '../../../api/_lib/owningArea';
+import { owningLabel } from '../../../shared/owningArea';
 import { VehicleName } from '../shared/VehicleName';
 
 /**

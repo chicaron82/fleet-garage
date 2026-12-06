@@ -106,15 +106,12 @@ export default defineConfig({
     // that use `vercel dev`. Dev already shares the prod Supabase project, so this
     // adds no new data exposure.
     //
-    // Scoped to the exact endpoint paths, NOT a blanket '/api' prefix: some of Effie's
-    // helpers (api/_lib/holdProposal.ts, photoRequest.ts, lostItemProposal.ts) are
-    // legitimately imported by client components too (HoldProposalCard, FgAssistantFab)
-    // — a real, non-type runtime import, not just types. A blanket '/api' rule swallows
-    // Vite's own request for those modules and forwards it to production instead, which
-    // has no matching route and falls through vercel.json's SPA rewrite — the browser
-    // gets index.html back for a request expecting a JS module ("Failed to load module
-    // script... MIME type text/html"), and since these are static imports the whole
-    // bundle fails to evaluate: a blank white screen on every page, not just Effie.
+    // Scoped to the exact endpoint paths, NOT a blanket '/api' prefix: historically
+    // client components imported helpers directly from api/_lib/ (now extracted to
+    // root `shared/`), and a blanket '/api' rule swallowed Vite's module requests
+    // and forwarded them to production's SPA rewrite (returning index.html with
+    // MIME text/html -> blank white screen). Keeping exact endpoint paths remains
+    // safer so only the four real serverless functions proxy to prod.
     proxy: {
       '/api/fg-chat': {
         target: 'https://fleet-garage.vercel.app',
