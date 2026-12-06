@@ -1,5 +1,24 @@
 // Shared helpers for the flow tests.
-import type { Page } from '@playwright/test';
+import { test as base, type Page } from '@playwright/test';
+
+/**
+ * ⚠️⚠️ THE FLOWS' `test` — import it from here, never from '@playwright/test' (tests/architecture/flow-api-guard.test.ts).
+ *
+ * vite.config proxies /api/lot, /api/keytag-read, /api/fg-chat and /api/fg-schedule-parse to the DEPLOYED backend.
+ * Once /api/lot joined them (0b8e42df, 2026-12-05), the Start-trip flow took a REAL clean off Erin St and paused the
+ * REAL bay on every gate run, and its Reset raced the start and gave nothing back: 15 cleans, 42 → 27, plus a
+ * "Pulled away" on the read-only link, found by the 2026-12-06 line-check. The flows test the seam (scan → route →
+ * screen), never the deployed functions, so every POST to /api is cut here, as if there were no signal. The app's own
+ * no-signal path answers, and nothing reaches the live count, a paid model, or the bay.
+ */
+export const test = base.extend<{ apiWriteGuard: void }>({
+  apiWriteGuard: [async ({ page }, use) => {
+    await page.route('**/api/**', route =>
+      route.request().method() === 'GET' ? route.continue() : route.abort('internetdisconnected'));
+    await use();
+  }, { auto: true }],
+});
+export { expect } from '@playwright/test';
 
 /**
  * Simulate the scan-router navigating to a screen, by injecting the post-scan `Screen`

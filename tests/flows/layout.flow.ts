@@ -1,6 +1,6 @@
 // Layout regressions no unit test can see — jsdom computes no layout, so these two only ever had a
 // one-off live measurement behind them (Zee, /reflect 2026-09-14). Now they are guarded in the gate.
-import { test, expect } from '@playwright/test';
+import { test, expect } from './_support';
 
 test('Effie\'s home fills the content area — not a FAB-sized card (regression from e1644e8, fixed 50ba608)', async ({ page }) => {
   await page.goto('/effie', { waitUntil: 'networkidle' });

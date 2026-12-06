@@ -233,3 +233,28 @@ describe('useTripLifecycle — the run pauses the bay, and lifts only its own pa
     expect(calls('bayBreak').filter(b => b.on === false)).toEqual([]);
   });
 });
+
+// ⚠️ Found by the 2026-12-06 line-check, on the LIVE bay: the flow test's Start → Reset fired the Reset before the start's
+// take and pause had answered, so both found nothing remembered and did nothing. 15 cleans off the real count (42 → 27)
+// and a "Pulled away" left standing. A real Start on the wrong car → quick Reset is the same race.
+describe('useTripLifecycle — a Reset before the start has answered still gives back what the start did', () => {
+  const AT = '2026-12-06T14:38:23.743+00:00';
+  it('⭐ the clean comes back and the pause lifts, once the start\'s own writes land', async () => {
+    let release!: () => void;
+    const gate = new Promise<void>(r => { release = r; });
+    post.mockImplementation(async (b: Record<string, unknown>) => {
+      const slowStart = (b.action === 'tripClean' && b.delta === -1) || (b.action === 'bayBreak' && b.on === true);
+      if (slowStart) await gate;
+      return { ok: true, status: 200, json: b.action === 'bayBreak' && b.on === true ? { bay: { break_at: AT } } : {} };
+    });
+    const { result } = renderHook(() => useTripLifecycle({}));
+    await act(() => result.current.startTrip('ROUTINE', 'PERSONAL', ''));
+    act(() => result.current.handleReset());   // before the server has answered the start
+    await new Promise(r => setTimeout(r, 0));
+    expect(deltas()).toEqual([-1]);              // nothing given back yet: there is nothing to give back yet
+    await act(async () => { release(); await new Promise(r => setTimeout(r, 0)); });
+    await waitFor(() => expect(deltas()).toEqual([-1, 1]));
+    await waitFor(() => expect(calls('bayBreak').filter(b => b.on === false)).toEqual([expect.objectContaining({ ifAt: AT })]));
+    expect(JSON.parse(store['fg.tripsThatTookAClean'])).toEqual([]);
+  });
+});

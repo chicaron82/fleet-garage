@@ -2,9 +2,8 @@
 // flow (scan → route → screen) and asserts the end-state. Scans are simulated by injecting the
 // post-scan Screen state (see _support.ts). These are the exact journeys that kept surfacing as
 // live-caught bugs (2026-07-19 → 21); the suite makes them a red gate instead of a lot surprise.
-import { test, expect } from '@playwright/test';
+import { test, expect, injectScreen, FIXTURE, nextNonce } from './_support';
 import { readFileSync } from 'node:fs';
-import { injectScreen, FIXTURE, nextNonce } from './_support';
 
 test.beforeEach(async ({ page }) => {
   await page.goto('/lost-and-found', { waitUntil: 'networkidle' });

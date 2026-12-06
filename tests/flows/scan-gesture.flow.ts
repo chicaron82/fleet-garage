@@ -8,7 +8,7 @@
 //
 // The click is intercepted with preventDefault so the real file chooser never opens — we're
 // measuring that the input RECEIVED the click inside the tap, which is the whole mechanism.
-import { test, expect } from '@playwright/test';
+import { test, expect } from './_support';
 
 declare global {
   interface Window { __scanClicks?: number }

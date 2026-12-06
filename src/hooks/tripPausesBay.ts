@@ -25,8 +25,19 @@ function writePaused(items: Paused[]) {
   try { localStorage.setItem(KEY, JSON.stringify(items.slice(-20))); } catch { /* private mode: the return just won't lift it */ }
 }
 
+// ⚠️ A return or Reset that lands before the pause has answered used to find nothing remembered and lift nothing, so
+// the bay stayed "Pulled away" on the read-only link with nobody away. The flow tests left one standing on the live bay
+// (2026-12-06 line-check). So the lift waits for this run's pause to finish first. Module scope: one per phone.
+const pausing = new Map<string, Promise<void>>();
+
 /** The run has started: Pulled away, if nothing else has the bay paused. */
-export async function pauseBayForTrip(tripId: string, by: string): Promise<void> {
+export function pauseBayForTrip(tripId: string, by: string): Promise<void> {
+  const run: Promise<void> = pauseNow(tripId, by).finally(() => { if (pausing.get(tripId) === run) pausing.delete(tripId); });
+  pausing.set(tripId, run);
+  return run;
+}
+
+async function pauseNow(tripId: string, by: string): Promise<void> {
   const r = await postLotSignedIn({ action: 'bayBreak', on: true, kind: 'pulled', ifClear: true, by });
   const at = r.ok && r.json.skipped !== true ? (r.json.bay as { break_at?: unknown } | null | undefined)?.break_at : null;
   if (typeof at === 'string') writePaused([...readPaused().filter(p => p.trip !== tripId), { trip: tripId, at }]);
@@ -34,6 +45,7 @@ export async function pauseBayForTrip(tripId: string, by: string): Promise<void>
 
 /** The run is over (back, ended where it is, or thrown away): lift the pause it set, if it is still that pause. */
 export async function resumeBayForTrip(tripId: string, by: string): Promise<void> {
+  await pausing.get(tripId)?.catch(() => undefined);
   const all = readPaused();
   const mine = all.find(p => p.trip === tripId);
   if (!mine) return;

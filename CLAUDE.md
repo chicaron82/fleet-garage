@@ -795,16 +795,21 @@ strings in `src/`: zero remaining cases, and every standing-habit claim reads un
 
 ## Build & Test
 
-⚠️ **THREE things call themselves "the gate". CI is the weakest: it runs neither the flow tests nor two of gate.sh's
-other steps.**
+⚠️ **THREE things call themselves "the gate". CI is the weakest: it runs neither the flow tests nor the test-placement check.**
 
-| | test placement | lint | `tsc -b` | api non-strict | vitest | **flows** |
-|---|---|---|---|---|---|---|
-| `scripts/gate.sh` | ✓ | ✓ | ✓ | ✓ | ✓ | **✓** |
-| `.git/hooks/pre-push` | ✓ | ✓ | ✓ | ✓ | ✓ | **✓** (it is `exec bash scripts/gate.sh`) |
-| `.github/workflows/ci.yml` | ✗ | ✓ | ✓ | ✗ | ✓ | **✗** |
+| | test placement | lint | `tsc -b` | api non-strict | build | vitest | **flows** |
+|---|---|---|---|---|---|---|---|
+| `scripts/gate.sh` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | **✓** |
+| `.git/hooks/pre-push` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | **✓** (it is `exec bash scripts/gate.sh`) |
+| `.github/workflows/ci.yml` | ✗ | ✓ | ✓ | ✓ | ✓ | ✓ | **✗** |
 
-(api non-strict = `api/` type-checked the way Vercel builds it, `080e4409`. Table updated at the 2026-11-21 line-check, #8.)
+(api non-strict = `api/` type-checked the way Vercel builds it, `080e4409`. CI gained api non-strict + build in `0b8e42df`;
+table caught up at the 2026-12-06 line-check.)
+
+⚠️ **The flows run against the LIVE backend, and dev proxies four `/api` functions to the deployed site.** Every flow
+takes `test` from `tests/flows/_support.ts`, whose auto fixture cuts non-GET `/api` requests
+(`tests/architecture/flow-api-guard.test.ts` enforces the import). Without it, the Start-trip flow drained 15 real cleans
+off Erin St and left the bay paused, one push at a time, all green (found 2026-12-06).
 
 **History, because the fix is the lesson.** Until 2026-08-27 the hook inlined tsc/lint/vitest to
 mirror CI, so a broken **journey** was invisible to `git push` *and* CI while the hook printed "✓ CI

@@ -38,6 +38,12 @@ const isSent = (x: unknown): x is SentByTrip => {
 
 export interface TripCleanNote { text: string; tone: MessageTone }
 
+// ⚠️ A Reset that lands before take() has answered used to find nothing remembered and give nothing back, so the clean
+// was lost for good. The flow tests hit it on every gate run once /api/lot reached the live bay (0b8e42df): 15 cleans
+// off the real count, 42 → 27, found by the 2026-12-06 line-check. A real Start → quick Reset loses one the same way.
+// So giveBack first waits for this trip's take to finish. Module scope, like the remembered list: one per phone.
+const taking = new Map<string, Promise<void>>();
+
 export function useTripTakesClean(by: string) {
   const [note, setNote] = useState<TripCleanNote | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -48,8 +54,7 @@ export function useTripTakesClean(by: string) {
     timer.current = setTimeout(() => setNote(null), NOTE_MS);
   }, []);
 
-  /** The trip has started: one clean off, and ✈ on the car's Clean if it is on today's list. */
-  const take = useCallback(async (tripId: string, plate = '') => {
+  const takeNow = useCallback(async (tripId: string, plate: string) => {
     const [r, sent] = await Promise.all([
       postLotSignedIn({ action: 'tripClean', delta: -1, by }),
       plate.trim() ? postLotSignedIn({ action: 'bayTripSentUp', plate, by }) : Promise.resolve(null),
@@ -72,8 +77,16 @@ export function useTripTakesClean(by: string) {
     }
   }, [by, say]);
 
+  /** The trip has started: one clean off, and ✈ on the car's Clean if it is on today's list. */
+  const take = useCallback((tripId: string, plate = ''): Promise<void> => {
+    const run: Promise<void> = takeNow(tripId, plate).finally(() => { if (taking.get(tripId) === run) taking.delete(tripId); });
+    taking.set(tripId, run);
+    return run;
+  }, [takeNow]);
+
   /** The trip was reset before it arrived: the clean it took goes back, and the ✈ it put on. Nothing it did not do. */
   const giveBack = useCallback(async (tripId: string) => {
+    await taking.get(tripId)?.catch(() => undefined);
     const took = readList(KEY, isText);
     const marks = readList(SENT_KEY, isSent);
     const marked = marks.find(m => m.trip === tripId);
