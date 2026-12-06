@@ -4,7 +4,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import { scheduleDateLabel } from '../effieHelpers.js';
 import { formatLostFound, formatIssues, type LostItem, type IssueRow } from '../moduleReads.js';
 import { openFaultsByIssue, faultsSummary, type IssueFaultRow } from '../../../shared/issueFaults.js';
-import { buildLostItemProposal, describeLostItemProposal, type LostItemProposal } from '../lostItemProposal.js';
+import { buildLostItemProposal, describeLostItemProposal, type LostItemProposal } from '../../../shared/lostItemProposal.js';
 
 /** Read-only: current (unreturned) lost & found items, optionally text-matched. */
 export async function executeSearchLostFound(supabase: SupabaseClient, input: { query?: string; status?: string }): Promise<string> {

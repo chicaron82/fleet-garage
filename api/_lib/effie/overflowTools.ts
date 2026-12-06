@@ -5,7 +5,7 @@
 // owns exactly these three, and OVERFLOW_DESTINATIONS is imported by only this pair — so keeping
 // the schemas beside their executors keeps that import local and gives the domain one home.
 import type Anthropic from '@anthropic-ai/sdk';
-import { OVERFLOW_DESTINATIONS } from '../overflowProposal.js';
+import { OVERFLOW_DESTINATIONS } from '../../../shared/overflowProposal.js';
 
 export const OVERFLOW_TOOLS: Anthropic.Tool[] = [
   {

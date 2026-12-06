@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { supabase } from '../lib/supabase';
-import { OVERFLOW_DESTINATIONS } from '../../api/_lib/overflowProposal';
-import { groupOverflowDays, type OverflowDay, type SentRow } from '../../api/_lib/overflowManifest';
+import { OVERFLOW_DESTINATIONS } from '../../shared/overflowProposal';
+import { groupOverflowDays, type OverflowDay, type SentRow } from '../../shared/overflowManifest';
 
 /**
  * The overflow sends FG has on record, newest shift-day first — the My Day card's rows.

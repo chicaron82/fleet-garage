@@ -2,8 +2,8 @@
 // from fg-chat; each tool's enum pulls from its own proposal/context module, so a new
 // tool's schema lives beside its logic, not in a growing god-file.
 import type Anthropic from '@anthropic-ai/sdk';
-import { LOST_ITEM_LOCATIONS } from './lostItemProposal.js';
-import { NAV_DESTINATIONS } from './navProposal.js';
+import { LOST_ITEM_LOCATIONS } from '../../shared/lostItemProposal.js';
+import { NAV_DESTINATIONS } from '../../shared/navProposal.js';
 import { PHOTO_CONTEXTS } from '../../shared/photoRequest.js';
 import { OVERFLOW_TOOLS } from './effie/overflowTools.js';
 

@@ -2,7 +2,7 @@ import { describe, it, expect, vi } from 'vitest';
 import '@testing-library/jest-dom/vitest';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { HoldProposalCard } from '../../../src/components/assistant/HoldProposalCard';
-import type { Proposal } from '../../../api/_lib/holdProposal';
+import type { Proposal } from '../../../shared/holdProposal';
 
 const proposal: Proposal = {
   kind: 'hold',

@@ -9,7 +9,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { supabase, writeWithRefresh } from '../lib/supabase';
 import { enqueueOfflineAction, getOfflineQueue } from '../lib/offlineQueue';
 import { useAuth } from '../context/AuthContext';
-import type { Proposal } from '../../api/_lib/holdProposal';
+import type { Proposal } from '../../shared/holdProposal';
 import type { Json } from '../types/database.types';
 
 /** Insert a staged-write row, falling back to the offline queue on a dead signal so a stage

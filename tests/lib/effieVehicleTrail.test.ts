@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { proposalTarget, effieWritesForVehicle, describeEffieWrite, type EffieWriteLike }
   from '../../src/lib/effieVehicleTrail';
-import type { Proposal } from '../../api/_lib/holdProposal';
+import type { Proposal } from '../../shared/holdProposal';
 
 const row = (id: string, kind: string, proposal: unknown, createdAt = '2026-08-01T00:00:00Z'): EffieWriteLike => ({
   id, kind, proposal: proposal as Proposal, source: 'effie-chat', status: 'approved',

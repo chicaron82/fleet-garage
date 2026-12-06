@@ -10,7 +10,7 @@
 // must not have needed an MB-prefix correction (a corrected plate is a lower-confidence read).
 // Registers are never eligible (their safety needs read-confidence we don't gate on yet); holds
 // NEVER auto-clear, no matter the signals.
-import type { Proposal } from '../../api/_lib/holdProposal';
+import type { Proposal } from '../../shared/holdProposal';
 
 /** The deterministic read-quality signals the gate weighs. Computed at scan time (they're not on
  *  the stored proposal), so the producer evaluates and records the verdict. */

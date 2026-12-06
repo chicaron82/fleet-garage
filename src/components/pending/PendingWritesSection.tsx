@@ -15,7 +15,7 @@ import { useAuth } from '../../context/AuthContext';
 import { useVehicleHoldContext } from '../../context/VehicleHoldContext';
 import { useLostFoundContext } from '../../context/LostFoundContext';
 import { useEffieMemory } from '../../hooks/useEffieMemory';
-import type { RegisterAssetChoice } from '../../../api/_lib/holdProposal';
+import type { RegisterAssetChoice } from '../../../shared/holdProposal';
 
 export function PendingWritesSection() {
   const { pending, markResolved } = usePendingWritesContext();

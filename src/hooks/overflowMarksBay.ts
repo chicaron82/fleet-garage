@@ -6,7 +6,7 @@
 // Called after the trip itself saved. The send is the thing: it never waits on this, and a mark that can't land just
 // doesn't happen. It moves no count (the count is his).
 import { postLotSignedIn } from './useLotPin';
-import type { OverflowDestination } from '../../api/_lib/overflowProposal';
+import type { OverflowDestination } from '../../shared/overflowProposal';
 
 export function markOverflowOnBay(plate: string, where: OverflowDestination, by: string): void {
   if (!plate.trim()) return;

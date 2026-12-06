@@ -17,8 +17,8 @@ import type { useAuth } from '../context/AuthContext';
 import type { useVehicleHoldContext } from '../context/VehicleHoldContext';
 import type { useLostFoundContext } from '../context/LostFoundContext';
 import type { useEffieMemory } from './useEffieMemory';
-import type { Proposal, RegisterAssetChoice } from '../../api/_lib/holdProposal';
-import type { NavDestination } from '../../api/_lib/navProposal';
+import type { Proposal, RegisterAssetChoice } from '../../shared/holdProposal';
+import type { NavDestination } from '../../shared/navProposal';
 import type { HoldType, Screen } from '../types';
 
 /** Map a navigate proposal's destination to a real app Screen (flagship: the importer). */

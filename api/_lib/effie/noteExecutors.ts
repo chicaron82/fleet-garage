@@ -1,10 +1,10 @@
 // Effie executors — note drafts: memory, next-shift reminder, dated event, navigation offer.
 // All pure (no DB) — each returns a proposal the client confirms. Split from effieExecutors.ts
 // (2026-07-24, pure move).
-import { buildMemoryProposal, describeMemoryProposal, type MemoryProposal } from '../memoryProposal.js';
-import { buildReminderProposal, describeReminderProposal, type ReminderProposal } from '../reminderProposal.js';
-import { buildNavigateProposal, type NavigateProposal } from '../navProposal.js';
-import { buildEventProposal, type EventProposal } from '../eventProposal.js';
+import { buildMemoryProposal, describeMemoryProposal, type MemoryProposal } from '../../../shared/memoryProposal.js';
+import { buildReminderProposal, describeReminderProposal, type ReminderProposal } from '../../../shared/reminderProposal.js';
+import { buildNavigateProposal, type NavigateProposal } from '../../../shared/navProposal.js';
+import { buildEventProposal, type EventProposal } from '../../../shared/eventProposal.js';
 
 /** Draft a memory to save about the operator. Pure — the write happens on the
  *  client's confirm tap (insert into effie_memory), never here. */

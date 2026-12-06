@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { buildReminderProposal, describeReminderProposal } from '../../../api/_lib/reminderProposal';
+import { buildReminderProposal, describeReminderProposal } from '../../shared/reminderProposal';
 
 describe('buildReminderProposal', () => {
   it('builds a reminder carrying the text under the reminder kind', () => {

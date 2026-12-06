@@ -2,7 +2,7 @@ import { describe, it, expect, vi } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import '@testing-library/jest-dom/vitest';
 import { HoldProposalCard } from '../../src/components/assistant/HoldProposalCard';
-import type { Proposal } from '../../api/_lib/holdProposal';
+import type { Proposal } from '../../shared/holdProposal';
 
 // The resurrection bug (docs/bug-misc-effie-confirmed-card-resurrects.md): the card's
 // done/receipt state was card-LOCAL, so closing the chat panel (unmount) and reopening

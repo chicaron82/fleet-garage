@@ -9,7 +9,7 @@ import { useKeytagRead } from './useKeytagRead';
 import { useVehicleHoldContext } from '../context/VehicleHoldContext';
 import { usePendingWritesContext } from '../context/PendingWritesContext';
 import { resolveKeytagScan, newVehicleFromRead, type KeytagScanResult } from '../lib/resolveKeytagScan';
-import { buildRegisterVehicleProposal, buildUpdateVehicleProposal } from '../../api/_lib/holdProposal';
+import { buildRegisterVehicleProposal, buildUpdateVehicleProposal } from '../../shared/holdProposal';
 import { passesDeterministicAutoClear } from '../lib/autoClearGate';
 import type { KeytagRead } from '../../shared/keytagRead';
 

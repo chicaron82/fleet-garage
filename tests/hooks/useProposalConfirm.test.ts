@@ -10,8 +10,8 @@ vi.mock('../../src/hooks/overflowMarksBay', () => ({ markOverflowOnBay: vi.fn() 
 import { useProposalConfirm } from '../../src/hooks/useProposalConfirm';
 import { writeOrEnqueue } from '../../src/lib/vsaTripWrite';
 import { markOverflowOnBay } from '../../src/hooks/overflowMarksBay';
-import type { OverflowLogProposal } from '../../api/_lib/overflowProposal';
-import type { HoldProposal, RegisterHoldProposal } from '../../api/_lib/holdProposal';
+import type { OverflowLogProposal } from '../../shared/overflowProposal';
+import type { HoldProposal, RegisterHoldProposal } from '../../shared/holdProposal';
 
 const mockWrite = vi.mocked(writeOrEnqueue);
 

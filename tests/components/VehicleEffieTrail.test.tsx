@@ -2,7 +2,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import '@testing-library/jest-dom/vitest';
 import type { EffieWriteLike } from '../../src/lib/effieVehicleTrail';
-import type { Proposal } from '../../api/_lib/holdProposal';
+import type { Proposal } from '../../shared/holdProposal';
 
 // The per-car half of Effie's provenance trail. Aaron, 2026-08-29, on the GLOBAL version of this
 // list: *"having a badge persist at 12 reads as if i still need to do something with them"*. So the

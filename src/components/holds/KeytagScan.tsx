@@ -4,7 +4,7 @@
 // fields (backfill staging is a follow-on). Misread guard: a corrected MB prefix shows its
 // show-your-work first. Pure props — the read/resolve/stage lives in useKeytagScan.
 // See docs/ticket-misc-effie-keytag-scan.md.
-import { describeNewVehicle } from '../../../api/_lib/holdProposal';
+import { describeNewVehicle } from '../../../shared/holdProposal';
 import { VehicleName } from '../shared/VehicleName';
 import { newVehicleFromRead, type KeytagScanResult } from '../../lib/resolveKeytagScan';
 import { KeytagReplateOffer } from '../scan-router/KeytagReplateOffer';

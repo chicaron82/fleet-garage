@@ -14,7 +14,7 @@ import { useState, useEffect } from 'react';
 import { supabase } from '../lib/supabase';
 import { useAuth } from '../context/AuthContext';
 import { effieWritesForVehicle, type EffieWriteLike } from '../lib/effieVehicleTrail';
-import type { Proposal } from '../../api/_lib/holdProposal';
+import type { Proposal } from '../../shared/holdProposal';
 
 const MAX_ROWS = 500;
 

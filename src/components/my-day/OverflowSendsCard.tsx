@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useOverflowSends } from '../../hooks/useOverflowSends';
-import type { OverflowDay } from '../../../api/_lib/overflowManifest';
+import type { OverflowDay } from '../../../shared/overflowManifest';
 import { shiftDateStr } from '../../lib/shiftDay';
 
 // What went to the overflow spots, newest day first — the slot the "held too long" card used to hold.

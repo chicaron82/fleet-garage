@@ -6,7 +6,7 @@
 // resolve/register/backfill deciders so there's one source of truth.
 import { resolveKeytagScan, newVehicleToRegisterOnScan, backfillFieldsOnScan } from './resolveKeytagScan';
 import type { KeytagRead } from '../../shared/keytagRead';
-import type { NewVehicle } from '../../api/_lib/holdProposal';
+import type { NewVehicle } from '../../shared/holdProposal';
 import type { KeytagFill } from './resolveKeytag';
 import type { Vehicle } from '../types';
 import { formatUnitNumber } from './formatUnitNumber';

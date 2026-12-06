@@ -6,7 +6,7 @@
 import type Anthropic from '@anthropic-ai/sdk';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { PHOTO_CONTEXTS, type PhotoContext } from '../../../shared/photoRequest.js';
-import { type Proposal } from '../holdProposal.js';
+import { type Proposal } from '../../../shared/holdProposal.js';
 import {
   executeLookup,
   executeProposeHold,

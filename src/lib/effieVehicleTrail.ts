@@ -15,7 +15,7 @@
 // proposal was made by something and approved by someone. This is the narrow slice of the record's
 // history where an actor is honestly knowable, so it is the only slice allowed to name one.
 import { normalizePlate } from './vehicleByPlate';
-import type { Proposal } from '../../api/_lib/holdProposal';
+import type { Proposal } from '../../shared/holdProposal';
 
 export interface EffieWriteLike {
   id: string;

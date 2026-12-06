@@ -22,7 +22,7 @@ import { hapticLight } from '../../lib/haptics';
 import { usePhotoIntake } from '../../hooks/usePhotoIntake';
 import { useOverflowSend, type OverflowSend } from '../../hooks/useOverflowSend';
 import { KeytagReplateOffer } from '../scan-router/KeytagReplateOffer';
-import { OVERFLOW_DESTINATIONS } from '../../../api/_lib/overflowProposal';
+import { OVERFLOW_DESTINATIONS } from '../../../shared/overflowProposal';
 import { Toast } from '../shared/Toast';
 import { PhotoError } from '../../components/shared/PhotoError';
 

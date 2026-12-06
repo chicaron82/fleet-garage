@@ -17,7 +17,7 @@ import { markOverflowOnBay } from './overflowMarksBay';
 import { planOverflowScan } from '../lib/overflowScan';
 import { resolveKeytagScan } from '../lib/resolveKeytagScan';
 import type { Vehicle } from '../types';
-import type { OverflowDestination } from '../../api/_lib/overflowProposal';
+import type { OverflowDestination } from '../../shared/overflowProposal';
 
 export interface OverflowSend {
   plate: string;

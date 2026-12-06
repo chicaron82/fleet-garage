@@ -5,7 +5,7 @@ import {
   describeUnsendProposal,
   describeCandidate,
   type SentCandidate,
-} from '../../../api/_lib/unsendProposal';
+} from '../../shared/unsendProposal';
 
 // Aaron, 2026-09-01. His boss picked five cars for FastAir; he captured five tags and logged them
 // through Effie. A driver ignored the note on the board and took different cars, so three of the

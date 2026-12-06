@@ -6,7 +6,7 @@
 
 import { shiftBusinessDate } from '../../shared/shiftDay.js';
 import { isEvModel } from './vehicleClassCodex.js';
-import { OVERFLOW_DESTINATIONS, type OverflowDestination } from './overflowProposal.js';
+import { OVERFLOW_DESTINATIONS, type OverflowDestination } from '../../shared/overflowProposal.js';
 
 // 'erin' (2026-11-04, migration 164): cleaned for Erin St's own row, so off the dirties and never onto the cleans.
 export type BayExit = 'clean' | 'mhold' | 'bhold' | 'skip' | 'erin';

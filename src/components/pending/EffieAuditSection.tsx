@@ -6,7 +6,7 @@
 import { useState } from 'react';
 import { useEffieWriteAudit, type EffieWriteAuditRow } from '../../hooks/useEffieWriteAudit';
 import { useProfiles } from '../../context/ProfilesContext';
-import type { Proposal } from '../../../api/_lib/holdProposal';
+import type { Proposal } from '../../../shared/holdProposal';
 
 const KIND_LABELS: Record<string, string> = {
   register_vehicle: 'Register',

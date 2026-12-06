@@ -4,7 +4,7 @@ import {
   describeOverflowProposal,
   OVERFLOW_DESTINATIONS,
   type OverflowVehicle,
-} from '../../../api/_lib/overflowProposal';
+} from '../../shared/overflowProposal';
 
 const veh = (plate: string, unresolved = false): OverflowVehicle => ({
   plate,

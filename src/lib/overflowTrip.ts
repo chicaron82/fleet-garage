@@ -5,7 +5,7 @@
 // thing over a generic airport run is a GRANULAR arrive_location instead of the
 // hardcoded 'Airport Run', so "where's X?" can name the real spot days later.
 import type { Database } from '../types/database.types';
-import type { OverflowDestination } from '../../api/_lib/overflowProposal';
+import type { OverflowDestination } from '../../shared/overflowProposal';
 
 type VsaTripInsert = Database['public']['Tables']['vsa_trips']['Insert'];
 

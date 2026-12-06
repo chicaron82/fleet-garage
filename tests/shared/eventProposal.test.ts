@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { buildEventProposal, describeEventProposal } from '../../../api/_lib/eventProposal';
+import { buildEventProposal, describeEventProposal } from '../../shared/eventProposal';
 
 describe('buildEventProposal', () => {
   it('builds a dated event carrying title, date, and time under the event kind', () => {

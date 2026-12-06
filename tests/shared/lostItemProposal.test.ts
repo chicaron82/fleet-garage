@@ -5,7 +5,7 @@ import {
   normalizeLostItemLocation,
   lostItemLocationLabel,
   LOST_ITEM_LOCATIONS,
-} from '../../../api/_lib/lostItemProposal';
+} from '../../shared/lostItemProposal';
 
 describe('buildLostItemProposal', () => {
   it('trims + normalizes a full proposal', () => {

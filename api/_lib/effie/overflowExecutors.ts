@@ -5,26 +5,26 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import { readKeytagPhoto } from '../keytagReader.js';
 import { normalizePlate, resolveVehicleRow } from '../effieHelpers.js';
 import { shiftBusinessDate } from '../../../shared/shiftDay.js';
-import { groupOverflowSends, hhmm, type SentRow } from '../overflowManifest.js';
+import { groupOverflowSends, hhmm, type SentRow } from '../../../shared/overflowManifest.js';
 import {
   buildUnsendProposal,
   describeCandidate,
   pickUnsendTarget,
   type SentCandidate,
   type UnsendProposal,
-} from '../unsendProposal.js';
+} from '../../../shared/unsendProposal.js';
 import {
   buildOverflowProposal,
   OVERFLOW_DESTINATIONS,
   type OverflowDestination,
   type OverflowLogProposal,
   type OverflowVehicle,
-} from '../overflowProposal.js';
+} from '../../../shared/overflowProposal.js';
 
 // The manifest grouping lives in ../overflowManifest (a leaf module the CLIENT can import too —
 // My Day's overflow card reuses it). Re-exported here so this module's long-standing import path
 // keeps working and there is still exactly one implementation.
-export { groupOverflowSends, type SentRow } from '../overflowManifest.js';
+export { groupOverflowSends, type SentRow } from '../../../shared/overflowManifest.js';
 
 /** Read-only: the overflow manifest — which vehicles are at which overflow spot, grouped, for the
  *  operator to copy into a reply. See `groupOverflowSends` for what the scopes actually mean.

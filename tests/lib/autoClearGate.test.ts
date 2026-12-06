@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { passesDeterministicAutoClear } from '../../src/lib/autoClearGate';
-import type { Proposal } from '../../api/_lib/holdProposal';
+import type { Proposal } from '../../shared/holdProposal';
 
 const backfill: Proposal = { kind: 'update_vehicle', vehicleId: 'v1', plate: 'LUR554', fills: [{ field: 'color', value: 'Gray' }] };
 const register: Proposal = { kind: 'register_vehicle', newVehicle: { unitNumber: '9001', plate: 'LUR187', make: 'Ford', model: 'Escape', year: 2024, color: 'Blue' }, isTesla: false };

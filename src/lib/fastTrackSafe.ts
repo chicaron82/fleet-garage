@@ -8,7 +8,7 @@
 // read-confidence signal. A register's safety depends on read confidence we don't store yet, so
 // it is NOT fast-track-safe; a hold ALWAYS waits for eyes, no matter the confidence. Widen this
 // set deliberately (and never to holds) as trust is earned from the misfire data.
-import type { Proposal } from '../../api/_lib/holdProposal';
+import type { Proposal } from '../../shared/holdProposal';
 
 export function isFastTrackSafe(proposal: Proposal): boolean {
   return proposal.kind === 'update_vehicle';

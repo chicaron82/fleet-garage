@@ -8,7 +8,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { supabase } from '../lib/supabase';
 import { loadThread, loadThreadStamped, saveThread, clearThread, shouldAdoptThread, unpackWrappedStamped, type StampedThread } from '../lib/effieThread';
 import { loadServerThreadStamped, saveServerThread } from '../lib/effieThreadSync';
-import type { Proposal } from '../../api/_lib/holdProposal';
+import type { Proposal } from '../../shared/holdProposal';
 import type { PhotoContext } from '../../shared/photoRequest';
 
 export interface ChatMessage {

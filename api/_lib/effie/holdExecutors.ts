@@ -17,7 +17,7 @@ import {
   type RegisterVehicleProposal,
   type UpdateAndHoldProposal,
   type VehicleFieldFill,
-} from '../holdProposal.js';
+} from '../../../shared/holdProposal.js';
 
 /** The six identity fields every register-path proposal needs before it can be drafted. */
 const REQUIRED_REGISTER_FIELDS = ['plate', 'unit_number', 'make', 'model', 'year', 'color'] as const;

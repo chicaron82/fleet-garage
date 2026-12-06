@@ -8,8 +8,8 @@
 // proposal kind is a body + two labels, not another hand-rolled card. Tones: amber =
 // an ops write (hold, lost & found), blue = personal/no-write (memory, navigate).
 import { useState } from 'react';
-import { describeNewVehicle, type Proposal, type RegisterAssetChoice } from '../../../api/_lib/holdProposal';
-import { lostItemLocationLabel } from '../../../api/_lib/lostItemProposal';
+import { describeNewVehicle, type Proposal, type RegisterAssetChoice } from '../../../shared/holdProposal';
+import { lostItemLocationLabel } from '../../../shared/lostItemProposal';
 
 interface Props {
   proposal: Proposal;

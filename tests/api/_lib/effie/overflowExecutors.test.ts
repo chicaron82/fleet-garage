@@ -139,7 +139,7 @@ describe('resolveSentScope — which question was actually asked', () => {
 // in the executor's server-only dependencies (the key-tag reader, a server Supabase client).
 describe('the manifest grouping is importable on its own', () => {
   it('the leaf module and the executor export the same function', async () => {
-    const leaf = await import('../../../../api/_lib/overflowManifest');
+    const leaf = await import('../../../../shared/overflowManifest');
     const viaExecutor = await import('../../../../api/_lib/effie/overflowExecutors');
     expect(leaf.groupOverflowSends).toBe(viaExecutor.groupOverflowSends);
     expect(leaf.groupOverflowSends(ROWS, 'current').total).toBeGreaterThan(0);
