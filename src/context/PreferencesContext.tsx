@@ -4,9 +4,14 @@ import { supabase, writeWithRefresh } from '../lib/supabase';
 import type { Json } from '../types/database.types';
 import type { LandingTab } from '../types';
 import type { ThroughputBasis } from '../lib/throughputBasis';
+import { themeModeOf, type ThemeMode } from '../lib/theme';
+import { useAppliedTheme } from '../hooks/useAppliedTheme';
 
 interface Preferences {
-  darkMode: boolean;
+  /** Light · Auto · Dark (lib/theme). NO default on purpose: see themeModeOf for why. */
+  theme?: ThemeMode;
+  /** The old switch, read only for blobs saved before `theme` existed. New choices write `theme`. */
+  darkMode?: boolean;
   notifyNewFlags: boolean;
   notifyReleases: boolean;
   landingTab: LandingTab;
@@ -69,7 +74,7 @@ interface PreferencesContextValue {
 
 const PreferencesContext = createContext<PreferencesContextValue | null>(null);
 
-const DEFAULT_PREFS: Preferences = { darkMode: false, notifyNewFlags: true, notifyReleases: true, landingTab: 'last-visited', showModuleGuide: true, sparkles: true, showSaleCars: false, throughputBasis: 'gas-sheet' };
+const DEFAULT_PREFS: Preferences = { notifyNewFlags: true, notifyReleases: true, landingTab: 'last-visited', showModuleGuide: true, sparkles: true, showSaleCars: false, throughputBasis: 'gas-sheet' };
 
 function upsertRemote(userId: string, patch: { avatar?: string | null; prefs?: Preferences }) {
   void writeWithRefresh(() => supabase.from('user_preferences').upsert(
@@ -128,14 +133,8 @@ export function PreferencesProvider({ children }: { children: React.ReactNode })
       });
   }, [user?.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // Apply dark mode class to <html>
-  useEffect(() => {
-    if (prefs.darkMode) {
-      document.documentElement.classList.add('dark');
-    } else {
-      document.documentElement.classList.remove('dark');
-    }
-  }, [prefs.darkMode]);
+  // Apply the theme to <html>; on Auto, follow the device live (hooks/useAppliedTheme).
+  useAppliedTheme(themeModeOf(prefs));
 
   const updatePref = <K extends keyof Preferences>(key: K, value: Preferences[K]) => {
     setPrefs(prev => {

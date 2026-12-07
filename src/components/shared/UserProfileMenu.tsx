@@ -6,6 +6,9 @@ import { canRelease } from '../../types';
 import type { LandingTab } from '../../types';
 import { AboutModal } from './AboutModal';
 import { ModuleGuideModal } from './ModuleGuideModal';
+import { THEME_MODES, themeModeOf, type ThemeMode } from '../../lib/theme';
+
+const THEME_LABEL: Record<ThemeMode, string> = { light: 'Light', system: 'Auto', dark: 'Dark' };
 
 export function UserProfileMenu({ dropUp = false }: { dropUp?: boolean } = {}) {
   const { user, logout } = useAuth();
@@ -176,13 +179,23 @@ export function UserProfileMenu({ dropUp = false }: { dropUp?: boolean } = {}) {
               <div>
                 <p className="text-[11px] text-gray-400 dark:text-gray-500 uppercase tracking-widest mb-4 font-bold">Appearance</p>
                 <div className="bg-gray-50 dark:bg-gray-800/30 rounded-2xl p-4 border border-gray-100 dark:border-gray-800">
-                  <label className="flex items-center justify-between cursor-pointer group">
-                    <span className="text-sm font-semibold text-gray-700 dark:text-gray-200">Dark Mode</span>
-                    <div className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors duration-300 ${prefs.darkMode ? 'bg-fg-yellow' : 'bg-gray-300 dark:bg-gray-600'}`}>
-                      <span className={`inline-block h-5 w-5 transform rounded-full bg-white shadow transition-transform duration-300 ${prefs.darkMode ? 'translate-x-5' : 'translate-x-1'}`} />
-                      <input type="checkbox" className="sr-only" checked={prefs.darkMode} onChange={e => updatePref('darkMode', e.target.checked)} />
+                  {/* Light · Auto · Dark (docs/ticket-theme-follow-system.md). Auto follows the device live. */}
+                  <div className="flex items-center justify-between gap-3">
+                    <span className="text-sm font-semibold text-gray-700 dark:text-gray-200">Theme</span>
+                    <div role="group" aria-label="Theme" className="inline-flex rounded-full bg-gray-200 dark:bg-gray-700 p-0.5">
+                      {THEME_MODES.map(m => {
+                        const on = themeModeOf(prefs) === m;
+                        return (
+                          <button key={m} type="button" aria-pressed={on} onClick={() => updatePref('theme', m)}
+                            className={`px-3 py-1 rounded-full text-xs font-bold transition-colors cursor-pointer ${on
+                              ? 'bg-fg-yellow text-gray-900 shadow'
+                              : 'text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white'}`}>
+                            {THEME_LABEL[m]}
+                          </button>
+                        );
+                      })}
                     </div>
-                  </label>
+                  </div>
 
                   {/* Guide chrome, retirable. Off hides the header ℹ️ and the sidebar's per-item ⓘ
                       — but NOT the "📖 Module Guide" item in this same menu, deliberately. That
