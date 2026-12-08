@@ -141,6 +141,25 @@ describe('useTripLifecycle — the trip takes the clean', () => {
     await waitFor(() => expect(calls('bayTripSentUp')).toEqual([{ action: 'bayTripSentUp', plate: 'LUR437', by: 'AS' }]));
   });
 
+  it('⭐ the run pauses the bay only after its clean-take has posted (docs/ticket-run-pause-waits-for-its-clean.md)', async () => {
+    // 2026-12-08: sent side by side, the take's count stamp landed after the pause and ended it. Both runs that morning.
+    // The take's clean is held on the wire, the way the network held it that morning.
+    let land!: () => void;
+    const held = new Promise<void>(r => { land = r; });
+    post.mockImplementation(async (b: Record<string, unknown>) => {
+      if (b.action === 'tripClean') await held;
+      return { ok: true, status: 200, json: {} };
+    });
+    const { result } = renderHook(() => useTripLifecycle({}));
+    act(() => result.current.setVehiclePlate('LUR437'));
+    await act(() => result.current.startTrip('ROUTINE', 'PERSONAL', ''));
+    await waitFor(() => expect(deltas()).toEqual([-1]));
+    await new Promise(r => setTimeout(r, 20));
+    expect(pausePosts()).toEqual([]);   // the old code had sent it by now, beside the take
+    land();
+    await waitFor(() => expect(pausePosts()).toHaveLength(1));
+  });
+
   it('⭐ a trip that is not a shuttle run takes one at start, and its Reset in transit gives it back', async () => {
     const { result } = renderHook(() => useTripLifecycle({}));
     act(() => result.current.setVehiclePlate('LZM542'));

@@ -170,9 +170,10 @@ export function useTripLifecycle({
     }
     setStartError(false);
     setStarting(false);
-    if (!isShuttle && r !== 'OTHER') void erinClean.take(tripId, vehiclePlate);
+    const took = !isShuttle && r !== 'OTHER' ? erinClean.take(tripId, vehiclePlate) : undefined;
     // The run pauses the bay; its return lifts only that pause (docs/ticket-vsa-run-is-a-timer.md). Any run: he's away.
-    void pauseBayForTrip(tripId, by);
+    // After its clean-take answers, or the take's count stamp ends the pause (docs/ticket-run-pause-waits-for-its-clean.md).
+    void pauseBayForTrip(tripId, by, took);
 
     setPendingTripId(tripId);
 

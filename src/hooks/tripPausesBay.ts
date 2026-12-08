@@ -30,14 +30,22 @@ function writePaused(items: Paused[]) {
 // (2026-12-06 line-check). So the lift waits for this run's pause to finish first. Module scope: one per phone.
 const pausing = new Map<string, Promise<void>>();
 
-/** The run has started: Pulled away, if nothing else has the bay paused. */
-export function pauseBayForTrip(tripId: string, by: string): Promise<void> {
-  const run: Promise<void> = pauseNow(tripId, by).finally(() => { if (pausing.get(tripId) === run) pausing.delete(tripId); });
+/**
+ * The run has started: Pulled away, if nothing else has the bay paused.
+ *
+ * ⚠️ `after` is the run's own clean-take, and the pause waits for it (docs/ticket-run-pause-waits-for-its-clean.md).
+ * The take is a count tap: it stamps `cleans_at`, and a pause holds only while nothing has happened since it began. Sent
+ * side by side, whichever landed second won, and on 2026-12-08 both of his runs lost: the run's own clean ended its own
+ * pause in the same second. Waiting puts the pause's stamp after the take's. A failed take still lets the pause go.
+ */
+export function pauseBayForTrip(tripId: string, by: string, after?: Promise<unknown>): Promise<void> {
+  const run: Promise<void> = pauseNow(tripId, by, after).finally(() => { if (pausing.get(tripId) === run) pausing.delete(tripId); });
   pausing.set(tripId, run);
   return run;
 }
 
-async function pauseNow(tripId: string, by: string): Promise<void> {
+async function pauseNow(tripId: string, by: string, after?: Promise<unknown>): Promise<void> {
+  await after?.catch(() => undefined);
   const r = await postLotSignedIn({ action: 'bayBreak', on: true, kind: 'pulled', ifClear: true, by });
   const at = r.ok && r.json.skipped !== true ? (r.json.bay as { break_at?: unknown } | null | undefined)?.break_at : null;
   if (typeof at === 'string') writePaused([...readPaused().filter(p => p.trip !== tripId), { trip: tripId, at }]);
