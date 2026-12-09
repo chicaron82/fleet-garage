@@ -44,12 +44,17 @@ const corolla = {
   classCode: 'TCCR', rentalClass: 'F', status: 'CLEAR',
 };
 let vehicles: Record<string, unknown>[] = [seltos];
+// A pause on the bay, set per test (docs/ticket-back-and-run-end-are-one-move.md); none by default.
+let bayPause: Record<string, unknown> = {};
+const setBreak = vi.fn(async (..._a: unknown[]) => true);
+const requestTripEnd = vi.fn(() => true);
+vi.mock('../../src/lib/tripEndRequest', () => ({ requestTripEnd: () => requestTripEnd() }));
 vi.mock('../../src/hooks/useLotBay', () => ({
-  useLotBay: () => ({ bay: { cleans: 12, cleansBy: 'AS', cleansAt: null, dirties: 9, dirtiesBy: 'AS', dirtiesAt: null, used: 0, usedOn: null },
+  useLotBay: () => ({ bay: { cleans: 12, cleansBy: 'AS', cleansAt: null, dirties: 9, dirtiesBy: 'AS', dirtiesAt: null, used: 0, usedOn: null, ...bayPause },
     log: [], loaded: true, nowMs: Date.parse('2026-10-29T16:30:00Z'), setBay: () => {} }),
 }));
 vi.mock('../../src/hooks/useBayTaps', () => ({
-  useBayTapsSignedIn: () => ({ tapCleans: vi.fn(), stepDirties: vi.fn(), setCount: vi.fn(async () => true), drain: vi.fn(), fill: vi.fn() }),
+  useBayTapsSignedIn: () => ({ tapCleans: vi.fn(), stepDirties: vi.fn(), setCount: vi.fn(async () => true), drain: vi.fn(), fill: vi.fn(), setBreak }),
 }));
 vi.mock('../../src/hooks/useLotCrew', () => ({
   useLotCrew: () => ({
@@ -78,7 +83,7 @@ const { LotLookoutView } = await import('../../src/components/lot-lookout/LotLoo
 afterEach(() => { vi.useRealTimers(); });
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ['Date'] }); vi.setSystemTime(new Date('2026-10-29T20:00:00Z'));
-  rows = []; holds = []; vehicles = [seltos]; vi.clearAllMocks();
+  rows = []; holds = []; vehicles = [seltos]; bayPause = {}; vi.clearAllMocks();
   standbyState = { standby: null, loaded: true, load: loadNext, clear: clearNext };
   // ⚠️ clearAllMocks keeps a queued mockResolvedValueOnce. The "cannot place" test queues one its Enter path never
   // spends, and it answered the NEXT search anywhere in the file with no matches (found 2026-10-31). Reset it here.
@@ -593,3 +598,22 @@ describe('LotLookoutView — Erin, notes, the hold already on the car', () => {
   });
 });
 
+
+// docs/ticket-back-and-run-end-are-one-move.md. Aaron, 2026-12-09: *"Tapping back ends my airport trip and vice versa"*.
+describe('LotLookoutView — Back ends the run', () => {
+  it('⭐ Back on Pulled away asks the pill to end the run, and clears the pause', () => {
+    bayPause = { breakAt: '2026-10-29T16:00:00Z', breakKind: 'pulled', breakNote: 'Running cars' };
+    render(<LotLookoutView onNavigate={vi.fn()} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Back' }));
+    expect(requestTripEnd).toHaveBeenCalledOnce();
+    expect(setBreak).toHaveBeenCalledWith(false);
+  });
+
+  it('Back from a Break clears it and ends no run', () => {
+    bayPause = { breakAt: '2026-10-29T16:00:00Z', breakKind: 'break', breakNote: null };
+    render(<LotLookoutView onNavigate={vi.fn()} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Back' }));
+    expect(requestTripEnd).not.toHaveBeenCalled();
+    expect(setBreak).toHaveBeenCalledWith(false);
+  });
+});

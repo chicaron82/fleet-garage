@@ -46,6 +46,7 @@ vi.mock('../../src/context/ActiveSessionsContext', async (orig) => ({
 }));
 
 import { ActiveSessionPill } from '../../src/components/layout/ActiveSessionPill';
+import { requestTripEnd } from '../../src/lib/tripEndRequest';
 
 beforeEach(() => {
   for (const k of Object.keys(rows)) delete rows[k];
@@ -56,6 +57,35 @@ beforeEach(() => {
 const tripRow = (m: number, auth: string | null = 'PERSONAL') => ({
   id: 't1', depart_time: ago(m), auth_type: auth, queue_at_departure: null, notes: null, ev_cable_status: null,
   ev_adapter_status: null, status: 'in_progress',
+});
+
+describe('⭐ Back on Lot Lookout ends the run the pill\'s way (docs/ticket-back-and-run-end-are-one-move.md)', () => {
+  // Aaron, 2026-12-09: *"Tapping back ends my airport trip and vice versa"*.
+  it('⭐ a Back request holds the same Undo chip, then ends Back at Washbay', async () => {
+    hold.ms = LONG;
+    trip = { id: 't1', startedAt: ago(16), label: 'In Transit', emoji: '🚗' };
+    rows.t1 = tripRow(16);
+    render(<ActiveSessionPill activeModule="lot-lookout" onNavigate={vi.fn()} />);
+    expect(endTrip).not.toHaveBeenCalled();
+    act(() => { expect(requestTripEnd()).toBe(true); });
+    expect(await screen.findByRole('button', { name: /Trip ended, back at Washbay, 16 minutes\. Undo/ })).toBeInTheDocument();
+    expect(endTrip).not.toHaveBeenCalled();   // held, like a tap
+  });
+
+  it('the hold runs out: the run is ended, headless', async () => {
+    trip = { id: 't1', startedAt: ago(16), label: 'In Transit', emoji: '🚗' };
+    rows.t1 = tripRow(16);
+    render(<ActiveSessionPill activeModule="lot-lookout" onNavigate={vi.fn()} />);
+    act(() => { requestTripEnd(); });
+    await waitFor(() => expect(endTrip).toHaveBeenCalledTimes(1));
+  });
+
+  it('no run in progress: a Back request ends nothing', async () => {
+    render(<ActiveSessionPill activeModule="lot-lookout" onNavigate={vi.fn()} />);
+    act(() => { requestTripEnd(); });
+    await act(() => new Promise(r => setTimeout(r, 60)));
+    expect(endTrip).not.toHaveBeenCalled();
+  });
 });
 
 describe('⭐ the trip pill', () => {

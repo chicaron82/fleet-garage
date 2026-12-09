@@ -119,6 +119,7 @@ describe('api/lot — a run\'s own pause, guarded', () => {
         const chain = {
           eq: (k: string, v: unknown) => { filters.push(['eq', k, v]); return chain; },
           is: (k: string, v: unknown) => { filters.push(['is', k, v]); return chain; },
+          gte: (k: string, v: unknown) => { filters.push(['gte', k, v]); return chain; },
           select: () => chain,
           maybeSingle: async () => ({ data: holds ? { id: 1, ...patch } : null, error: null }),
           single: async () => { throw new Error('a guarded pause must not use single()'); },
@@ -185,6 +186,35 @@ describe('api/lot — a run\'s own pause, guarded', () => {
     fakeGuarded(false);
     const r = await call({ action: 'bayBreak', on: false, ifAt: '2026-12-03T17:45:02.465+00:00', by: 'AS' }, 'Bearer good');
     expect(r.json?.skipped).toBe(true);
+  });
+
+  // docs/ticket-back-and-run-end-are-one-move.md. Aaron, 2026-12-09: *"Ending my trip also marks me as back"*. On 12-09
+  // 09:33 his "Running cars" note re-stamped the run's pause a minute after it left, and `ifAt` could no longer lift it.
+  describe('the return lifts any Pulled away since the run left (ifPulledSince)', () => {
+    const LEFT = '2026-12-09T14:32:27.500+00:00';
+    const lift = () => call({ action: 'bayBreak', on: false, ifPulledSince: LEFT, by: 'AS' }, 'Bearer good');
+
+    it('⭐ his note re-stamped it: still lifted, guarded on Pulled away since the run left', async () => {
+      const f = fakeGuarded(true);
+      const r = await lift();
+      expect(r.status).toBe(200);
+      expect(r.json?.skipped).toBe(false);
+      expect(f.filters).toContainEqual(['eq', 'break_kind', 'pulled']);
+      expect(f.filters).toContainEqual(['gte', 'break_at', LEFT]);
+      expect(f.filters).not.toContainEqual(['eq', 'break_at', LEFT]);   // control: not the old exact-stamp guard
+      expect(f.patches[0]).toEqual({ break_at: null, break_note: null });
+    });
+
+    it('a Break, or a pause from before the run: the guard finds nothing, skipped', async () => {
+      fakeGuarded(false);
+      expect((await lift()).json?.skipped).toBe(true);
+    });
+
+    it('only a Back carries it, and only with a real time', async () => {
+      fakeGuarded(true);
+      expect((await call({ action: 'bayBreak', on: true, kind: 'pulled', ifPulledSince: LEFT, by: 'AS' }, 'Bearer good')).status).toBe(400);
+      expect((await call({ action: 'bayBreak', on: false, ifPulledSince: 'soon', by: 'AS' }, 'Bearer good')).status).toBe(400);
+    });
   });
 
   it('the guards only go one way: ifClear on a Back, or ifAt on a pause, is refused', async () => {

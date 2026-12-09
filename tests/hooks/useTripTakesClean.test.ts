@@ -223,7 +223,7 @@ describe('useTripLifecycle — the run pauses the bay, and lifts only its own pa
     expect(calls('bayBreak')[0]).toMatchObject({ on: true, kind: 'pulled', ifClear: true });
     await act(() => result.current.handleArrived(false));
     await new Promise(r => setTimeout(r, 0));
-    expect(calls('bayBreak')[1]).toMatchObject({ on: false, ifAt: AT });
+    expect(calls('bayBreak')[1]).toMatchObject({ on: false, ifPulledSince: AT });
   });
 
   it('ended where it is (one-way) lifts it too, and a run thrown away (Reset) does as well', async () => {
@@ -273,7 +273,7 @@ describe('useTripLifecycle — a Reset before the start has answered still gives
     expect(deltas()).toEqual([-1]);              // nothing given back yet: there is nothing to give back yet
     await act(async () => { release(); await new Promise(r => setTimeout(r, 0)); });
     await waitFor(() => expect(deltas()).toEqual([-1, 1]));
-    await waitFor(() => expect(calls('bayBreak').filter(b => b.on === false)).toEqual([expect.objectContaining({ ifAt: AT })]));
+    await waitFor(() => expect(calls('bayBreak').filter(b => b.on === false)).toEqual([expect.objectContaining({ ifPulledSince: AT })]));
     expect(JSON.parse(store['fg.tripsThatTookAClean'])).toEqual([]);
   });
 });

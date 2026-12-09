@@ -29,7 +29,10 @@ export type LotRequest =
   | { action: 'bayBreak'; on: boolean; by: string; kind: BayPauseKind; note: string | null;
       /** A run's own pause (docs/ticket-vsa-run-is-a-timer.md): `ifClear` pauses only a bay that isn't paused already;
        *  `ifAt` lifts only the pause stamped at that moment, so his Break, or a pause he set by hand, is never lifted. */
-      ifClear?: true; ifAt?: string };
+      ifClear?: true; ifAt?: string;
+      /** The run's return (docs/ticket-back-and-run-end-are-one-move.md): lifts a Pulled away stamped at or after the
+       *  run's own pause, so his note on it (a re-stamp) no longer keeps him away. Never a Break, never an older pause. */
+      ifPulledSince?: string };
 
 /** A typed count at Erin St (dirties, and cleans since migration 156). A cap, so a fat-fingered 2300 is refused. */
 export const DIRTIES_MAX = 300;
@@ -132,8 +135,10 @@ export function parseLotRequest(body: unknown): LotRequest | { error: string } {
       if (note.length > PAUSE_NOTE_MAX) return { error: `Keep the note to ${PAUSE_NOTE_MAX} characters.` };
       if (b.ifClear !== undefined && !(b.ifClear === true && b.on)) return { error: 'Only a pause can wait for a clear bay.' };
       if (b.ifAt !== undefined && !(typeof b.ifAt === 'string' && !b.on && !Number.isNaN(Date.parse(b.ifAt)))) return { error: 'Only Back lifts a pause by its time.' };
+      if (b.ifPulledSince !== undefined && !(typeof b.ifPulledSince === 'string' && !b.on && !Number.isNaN(Date.parse(b.ifPulledSince)))) return { error: 'Only Back lifts a pause by its time.' };
       return { action: 'bayBreak', on: b.on, by, kind, note: note || null,
-        ...(b.ifClear === true ? { ifClear: true as const } : {}), ...(typeof b.ifAt === 'string' ? { ifAt: b.ifAt } : {}) };
+        ...(b.ifClear === true ? { ifClear: true as const } : {}), ...(typeof b.ifAt === 'string' ? { ifAt: b.ifAt } : {}),
+        ...(typeof b.ifPulledSince === 'string' ? { ifPulledSince: b.ifPulledSince } : {}) };
     }
     default:
       return { error: 'Unknown action.' };

@@ -3,7 +3,8 @@
 //
 // • Start: Pulled away, but only on a bay with no pause on it (`ifClear`). His Break, or a Pulled away he set by hand with
 //   his own note, stays exactly as it is, and this run then has nothing to lift.
-// • Return: lifts only the pause stamped when the run left (`ifAt`). If he changed it since (a note, a Break), it stays.
+// • Return: lifts any Pulled away stamped since the run left (`ifPulledSince`), his note's re-stamp included
+//   (2026-12-09, docs/ticket-back-and-run-end-are-one-move.md). A Break he tapped stays.
 // • Remembered by trip id across a reload, like useTripTakesClean's clean, because the run itself survives one.
 // • The run is the thing: it never waits on this, and a pause that can't be set or lifted just doesn't happen.
 import { postLotSignedIn } from './useLotPin';
@@ -58,5 +59,7 @@ export async function resumeBayForTrip(tripId: string, by: string): Promise<void
   const mine = all.find(p => p.trip === tripId);
   if (!mine) return;
   writePaused(all.filter(p => p.trip !== tripId));
-  await postLotSignedIn({ action: 'bayBreak', on: false, ifAt: mine.at, by });
+  // Any Pulled away since the run's own pause, his note's re-stamp included (docs/ticket-back-and-run-end-are-one-move.md,
+  // his *"Ending my trip also marks me as back"*). A Break he tapped stays: the server lifts only kind 'pulled'.
+  await postLotSignedIn({ action: 'bayBreak', on: false, ifPulledSince: mine.at, by });
 }

@@ -56,6 +56,6 @@ describe('a run pauses the bay after its clean-take', () => {
     answer();
     await back;
     expect(actions()).toEqual(['bayBreak:true', 'bayBreak:false']);
-    expect(post.mock.calls[1][0]).toMatchObject({ ifAt: STAMP });
+    expect(post.mock.calls[1][0]).toMatchObject({ ifPulledSince: STAMP });
   });
 });

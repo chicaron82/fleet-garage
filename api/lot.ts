@@ -131,6 +131,15 @@ export default async function handler(req: LotHttpRequest, res: LotHttpResponse)
         : { break_at: null, break_note: null };
       // A run's own pause (docs/ticket-vsa-run-is-a-timer.md): guarded, and a guard that doesn't hold is not an error,
       // it is his own pause being left alone: `skipped`, with the bay as it is.
+      // The run's return (docs/ticket-back-and-run-end-are-one-move.md): any Pulled away stamped since the run's own pause,
+      // his note's re-stamp included. A Break, or a pause older than the run, is not the run's to lift: skipped.
+      if (parsed.ifPulledSince) {
+        const { data: saved, error } = await db.from('lot_bay').update(change).eq('id', 1).eq('break_kind', 'pulled')
+          .gte('break_at', parsed.ifPulledSince).select().maybeSingle();
+        if (error) throw error;
+        res.status(200).json({ ok: true, bay: saved, skipped: !saved });
+        return;
+      }
       if (parsed.ifClear || parsed.ifAt) {
         // Return: only the stamp the run left. Start: "no pause on it" means what his screen means
         // (docs/ticket-run-pause-reads-the-break-like-the-screen.md): a break he came back from by tapping leaves its

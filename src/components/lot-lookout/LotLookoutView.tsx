@@ -33,6 +33,7 @@ import { BayLogList } from '../lot/BayLogList';
 import { BayDayHeader } from '../lot/BayDayHeader';
 import { BayCarryover } from '../lot/BayCarryover';
 import { BayBreakButton, BayBreakStrip } from '../lot/BayBreak';
+import { requestTripEnd } from '../../lib/tripEndRequest';
 import { isOnBreak, lastActivity } from '../../lib/countKept';
 import { ErinCountBlocks, UndoNoteBar } from '../lot/ErinCountBlocks';
 import { LotCrewPanel } from '../my-day/LotCrewPanel';
@@ -189,7 +190,8 @@ export function LotLookoutView({ onNavigate }: { onNavigate: (s: Screen) => void
               </div>
             )}
           </div>
-          {onBreak && <BayBreakStrip kind={erin.bay.breakKind ?? 'break'} onBack={() => void taps.setBreak(false)}
+          {/* Back also ends a run in progress, through the pill's own end (docs/ticket-back-and-run-end-are-one-move.md). */}
+          {onBreak && <BayBreakStrip kind={erin.bay.breakKind ?? 'break'} onBack={() => { if (erin.bay?.breakKind === 'pulled') requestTripEnd(); void taps.setBreak(false); }}
             note={erin.bay.breakNote ?? null} onNote={n => taps.setBreak(true, 'pulled', n)} />}
           <ErinCountBlocks erin={erin} taps={taps} drivers={crew?.summary.driver.on ?? 0} driversPosted={crew?.summary.driver.posted !== false} />
         </section>

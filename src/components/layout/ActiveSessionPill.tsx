@@ -1,4 +1,6 @@
+import { useEffect } from 'react';
 import { useActiveSessions, type ActiveSession, type FocusTab, type SessionKind } from '../../context/ActiveSessionsContext';
+import { onTripEndRequest } from '../../lib/tripEndRequest';
 import { elapsedLabel } from '../../lib/activeSessions';
 import { hapticLight } from '../../lib/haptics';
 import { usePillEnd, type PillHeld, type PillSaid } from '../../hooks/usePillEnd';
@@ -79,6 +81,9 @@ export function ActiveSessionPill({
     onNavigate({ name: 'movement-log' });
   };
   const end = usePillEnd((kind: SessionKind) => go(kind === 'trip' ? 'movement-log' : 'off-standard'));
+  // Back on Lot Lookout ends the run the way this pill does (docs/ticket-back-and-run-end-are-one-move.md).
+  const endTrip = end.tap;
+  useEffect(() => onTripEndRequest(() => { if (trip) void endTrip('trip', trip); }), [trip, endTrip]);
 
   // Each pill suppresses on its own matching tab — the reminder is redundant
   // when you're already looking at the live session card. A held end or its word stays until it lands.
