@@ -191,7 +191,14 @@ export function LotLookoutView({ onNavigate }: { onNavigate: (s: Screen) => void
             )}
           </div>
           {/* Back also ends a run in progress, through the pill's own end (docs/ticket-back-and-run-end-are-one-move.md). */}
-          {onBreak && <BayBreakStrip kind={erin.bay.breakKind ?? 'break'} onBack={() => { if (erin.bay?.breakKind === 'pulled') requestTripEnd(); void taps.setBreak(false); }}
+          {onBreak && <BayBreakStrip kind={erin.bay.breakKind ?? 'break'} onBack={() => {
+            // Undo on the run's end puts Pulled away back, note and all (docs/ticket-back-undo-restores-pulled-away.md).
+            // It waits for Back's own clear to land, so on weak signal the clear can't arrive second and win.
+            const away = erin.bay?.breakKind === 'pulled';
+            const note = erin.bay?.breakNote ?? null;
+            const cleared = taps.setBreak(false);
+            if (away) requestTripEnd({ onUndo: () => void cleared.then(() => taps.setBreak(true, 'pulled', note)) });
+          }}
             note={erin.bay.breakNote ?? null} onNote={n => taps.setBreak(true, 'pulled', n)} />}
           <ErinCountBlocks erin={erin} taps={taps} drivers={crew?.summary.driver.on ?? 0} driversPosted={crew?.summary.driver.posted !== false} />
         </section>

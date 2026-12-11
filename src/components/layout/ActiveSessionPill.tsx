@@ -83,7 +83,7 @@ export function ActiveSessionPill({
   const end = usePillEnd((kind: SessionKind) => go(kind === 'trip' ? 'movement-log' : 'off-standard'));
   // Back on Lot Lookout ends the run the way this pill does (docs/ticket-back-and-run-end-are-one-move.md).
   const endTrip = end.tap;
-  useEffect(() => onTripEndRequest(() => { if (trip) void endTrip('trip', trip); }), [trip, endTrip]);
+  useEffect(() => onTripEndRequest(req => { if (trip) void endTrip('trip', trip, req.onUndo); }), [trip, endTrip]);
 
   // Each pill suppresses on its own matching tab — the reminder is redundant
   // when you're already looking at the live session card. A held end or its word stays until it lands.

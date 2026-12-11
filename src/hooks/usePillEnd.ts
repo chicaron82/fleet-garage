@@ -30,6 +30,9 @@ export function usePillEnd(open: (kind: SessionKind) => void) {
   const [said, setSaid] = useState<Partial<Record<SessionKind, PillSaid>>>({});
   const timers = useRef<Partial<Record<SessionKind, ReturnType<typeof setTimeout>>>>({});
   const busy = useRef<Partial<Record<SessionKind, boolean>>>({});
+  // What an Undo must put back, kept only while an end is HELD (docs/ticket-back-undo-restores-pulled-away.md): Back's
+  // Pulled away. A landed end, or an end that never held (the card opened), drops it.
+  const onUndos = useRef<Partial<Record<SessionKind, () => void>>>({});
   useEffect(() => () => { Object.values(timers.current).forEach(t => t && clearTimeout(t)); }, []);
 
   const sayFor = useCallback((kind: SessionKind, s: PillSaid | null) => {
@@ -39,6 +42,7 @@ export function usePillEnd(open: (kind: SessionKind) => void) {
 
   const commit = useCallback(async (kind: SessionKind, row: PillTripRow | PillOthRow, plan: Extract<PillPlan, { kind: 'end' }>, at: string) => {
     timers.current[kind] = undefined;
+    onUndos.current[kind] = undefined;
     const ender = enderFor(kind);
     let ok = false;
     try {
@@ -57,7 +61,7 @@ export function usePillEnd(open: (kind: SessionKind) => void) {
     sayFor(kind, ok ? { text: plan.logs ? '✓ Saved' : 'Not logged', ok } : { text: '⚠ Not saved', ok });
   }, [enderFor, refresh, sayFor, user]);
 
-  const tap = useCallback(async (kind: SessionKind, s: ActiveSession) => {
+  const tap = useCallback(async (kind: SessionKind, s: ActiveSession, onUndo?: () => void) => {
     if (busy.current[kind]) return;
     // A failed end's chip opens the card, where End can be tried again with the reason on screen.
     if (said[kind] && !said[kind]!.ok) { sayFor(kind, null); open(kind); return; }
@@ -74,6 +78,7 @@ export function usePillEnd(open: (kind: SessionKind) => void) {
     if (plan.kind === 'open') { busy.current[kind] = false; open(kind); return; }
     const at = new Date(nowMs).toISOString();
     setHeld(p => ({ ...p, [kind]: { chip: plan.chip, label: plan.label } }));
+    onUndos.current[kind] = onUndo;
     timers.current[kind] = setTimeout(() => void commit(kind, row, plan, at), PILL_UNDO_MS);
   }, [commit, open, refresh, said, sayFor]);
 
@@ -83,8 +88,11 @@ export function usePillEnd(open: (kind: SessionKind) => void) {
     clearTimeout(t);
     timers.current[kind] = undefined;
     busy.current[kind] = false;
+    const putBack = onUndos.current[kind];
+    onUndos.current[kind] = undefined;
     hapticLight();
     setHeld(p => ({ ...p, [kind]: undefined }));
+    putBack?.();
   }, []);
 
   return { held, said, tap, undo };

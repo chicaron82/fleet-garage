@@ -80,6 +80,42 @@ describe('⭐ Back on Lot Lookout ends the run the pill\'s way (docs/ticket-back
     await waitFor(() => expect(endTrip).toHaveBeenCalledTimes(1));
   });
 
+  // docs/ticket-back-undo-restores-pulled-away.md: Back cleared Pulled away at the tap, so Undo must put it back.
+  it('⭐ Undo on a Back-started end runs its put-back, once, and writes no end', async () => {
+    hold.ms = LONG;
+    trip = { id: 't1', startedAt: ago(16), label: 'In Transit', emoji: '🚗' };
+    rows.t1 = tripRow(16);
+    const onUndo = vi.fn();
+    render(<ActiveSessionPill activeModule="lot-lookout" onNavigate={vi.fn()} />);
+    act(() => { requestTripEnd({ onUndo }); });
+    fireEvent.click(await screen.findByRole('button', { name: /Undo/ }));
+    expect(onUndo).toHaveBeenCalledOnce();
+    expect(endTrip).not.toHaveBeenCalled();
+  });
+
+  it('the hold runs out: the end lands and the put-back never runs', async () => {
+    trip = { id: 't1', startedAt: ago(16), label: 'In Transit', emoji: '🚗' };
+    rows.t1 = tripRow(16);
+    const onUndo = vi.fn();
+    render(<ActiveSessionPill activeModule="lot-lookout" onNavigate={vi.fn()} />);
+    act(() => { requestTripEnd({ onUndo }); });
+    await waitFor(() => expect(endTrip).toHaveBeenCalledTimes(1));
+    expect(onUndo).not.toHaveBeenCalled();
+  });
+
+  it('a later plain tap + Undo never runs an earlier Back\'s put-back', async () => {
+    hold.ms = LONG;
+    trip = { id: 't1', startedAt: ago(16), label: 'In Transit', emoji: '🚗' };
+    rows.t1 = tripRow(16);
+    const onUndo = vi.fn();
+    render(<ActiveSessionPill activeModule="lot-lookout" onNavigate={vi.fn()} />);
+    act(() => { requestTripEnd({ onUndo }); });
+    fireEvent.click(await screen.findByRole('button', { name: /Undo/ }));
+    fireEvent.click(await screen.findByRole('button', { name: /End In Transit/ }));
+    fireEvent.click(await screen.findByRole('button', { name: /Undo/ }));
+    expect(onUndo).toHaveBeenCalledOnce();   // the Back's own Undo only
+  });
+
   it('no run in progress: a Back request ends nothing', async () => {
     render(<ActiveSessionPill activeModule="lot-lookout" onNavigate={vi.fn()} />);
     act(() => { requestTripEnd(); });

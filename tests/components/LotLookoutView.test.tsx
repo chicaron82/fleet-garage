@@ -2,7 +2,7 @@
 // airport status and swatches making it strictly erin st / turning it into a VSA module for cleaning"*. One car in the
 // bay, four exits, Erin St's count in the header's own blocks, today's list, the crew, the links. Signed in, no PIN.
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { render, screen, fireEvent, waitFor, act } from '@testing-library/react';
 import type { CrewMember } from '../../src/lib/lotCrew';
 import type { BayLogRow } from '../../src/lib/lotBayLog';
 
@@ -47,8 +47,8 @@ let vehicles: Record<string, unknown>[] = [seltos];
 // A pause on the bay, set per test (docs/ticket-back-and-run-end-are-one-move.md); none by default.
 let bayPause: Record<string, unknown> = {};
 const setBreak = vi.fn(async (..._a: unknown[]) => true);
-const requestTripEnd = vi.fn(() => true);
-vi.mock('../../src/lib/tripEndRequest', () => ({ requestTripEnd: () => requestTripEnd() }));
+const requestTripEnd = vi.fn((_req?: { onUndo?: () => void }) => true);
+vi.mock('../../src/lib/tripEndRequest', () => ({ requestTripEnd: (req?: { onUndo?: () => void }) => requestTripEnd(req) }));
 vi.mock('../../src/hooks/useLotBay', () => ({
   useLotBay: () => ({ bay: { cleans: 12, cleansBy: 'AS', cleansAt: null, dirties: 9, dirtiesBy: 'AS', dirtiesAt: null, used: 0, usedOn: null, ...bayPause },
     log: [], loaded: true, nowMs: Date.parse('2026-10-29T16:30:00Z'), setBay: () => {} }),
@@ -615,5 +615,30 @@ describe('LotLookoutView — Back ends the run', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Back' }));
     expect(requestTripEnd).not.toHaveBeenCalled();
     expect(setBreak).toHaveBeenCalledWith(false);
+  });
+
+  // docs/ticket-back-undo-restores-pulled-away.md: an accidental Back, then Undo on the run's end.
+  it('⭐ Undo on the end Back started puts Pulled away back, with his note', async () => {
+    bayPause = { breakAt: '2026-10-29T16:00:00Z', breakKind: 'pulled', breakNote: 'Running cars' };
+    render(<LotLookoutView onNavigate={vi.fn()} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Back' }));
+    const onUndo = requestTripEnd.mock.calls[0][0]?.onUndo;
+    expect(onUndo).toBeTypeOf('function');
+    expect(setBreak).toHaveBeenCalledTimes(1);   // the clear only, until Undo
+    onUndo!();
+    await waitFor(() => expect(setBreak).toHaveBeenLastCalledWith(true, 'pulled', 'Running cars'));
+  });
+
+  it('⚠️ the put-back waits for Back\'s own clear to land, so the clear can never arrive second', async () => {
+    bayPause = { breakAt: '2026-10-29T16:00:00Z', breakKind: 'pulled', breakNote: null };
+    let land!: (v: boolean) => void;
+    setBreak.mockImplementationOnce(() => new Promise<boolean>(r => { land = r; }));   // the clear, held open
+    render(<LotLookoutView onNavigate={vi.fn()} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Back' }));
+    requestTripEnd.mock.calls[0][0]!.onUndo!();
+    await act(() => new Promise(r => setTimeout(r, 20)));
+    expect(setBreak).toHaveBeenCalledTimes(1);   // nothing sent while the clear is in flight
+    land(true);
+    await waitFor(() => expect(setBreak).toHaveBeenLastCalledWith(true, 'pulled', null));
   });
 });

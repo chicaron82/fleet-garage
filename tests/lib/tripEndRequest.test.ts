@@ -13,6 +13,17 @@ describe('tripEndRequest', () => {
     expect(requestTripEnd()).toBe(false);
   });
 
+  it('carries Back\'s put-back to the listener (docs/ticket-back-undo-restores-pulled-away.md)', () => {
+    const fn = vi.fn();
+    const off = onTripEndRequest(fn);
+    const onUndo = vi.fn();
+    requestTripEnd({ onUndo });
+    expect(fn).toHaveBeenCalledWith({ onUndo });
+    requestTripEnd();
+    expect(fn).toHaveBeenLastCalledWith({});
+    off();
+  });
+
   it('a stale unsubscribe never removes the newer listener', () => {
     const offOld = onTripEndRequest(vi.fn());
     const fresh = vi.fn();
