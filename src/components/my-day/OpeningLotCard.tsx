@@ -2,6 +2,13 @@ import { useState } from 'react';
 import { useWashbayContext } from '../../context/WashbayContext';
 import { findPriorShiftLog, buildBackfillClose } from '../../lib/washbayLineage';
 import { shiftDateStr } from '../../lib/shiftDay';
+import { useAuth } from '../../context/AuthContext';
+import { useLotBay } from '../../hooks/useLotBay';
+import { useBayTapsSignedIn } from '../../hooks/useBayTaps';
+import { useUndoNote } from '../../hooks/useUndoNote';
+import { UndoNoteBar } from '../lot/ErinCountBlocks';
+import { countUntouchedToday } from '../../lib/lotBay';
+import { initialsOf } from '../../lib/lotLookout';
 
 const CARD = 'rounded-xl border transition-colors';
 const STEP_BTN =
@@ -78,6 +85,13 @@ export function OpeningLotCard({ openedToday = true }: { openedToday?: boolean }
   const [dirties, setDirties] = useState(0);
   const [cleans, setCleans] = useState(0);
   const [saving, setSaving] = useState(false);
+  // The Erin pill takes the same numbers (docs/ticket-walked-into-sets-the-pill.md). Aaron, 2026-12-11: *"could that
+  // also update the pill count once submitted so i don't have to do update it there too?"*.
+  const { user } = useAuth();
+  const erin = useLotBay();
+  const [note, show, clearNote] = useUndoNote();
+  const taps = useBayTapsSignedIn(erin, show, initialsOf(user?.name ?? null) || 'FG');
+  const noteBar = note && <div className="mt-2"><UndoNoteBar note={note} clear={clearNote} /></div>;
 
   // Last night logged (or already backfilled) → show what was inherited, read-only.
   if (priorLog) {
@@ -102,6 +116,7 @@ export function OpeningLotCard({ openedToday = true }: { openedToday?: boolean }
             )}
           </>
         )}
+        {noteBar}
       </section>
     );
   }
@@ -112,7 +127,13 @@ export function OpeningLotCard({ openedToday = true }: { openedToday?: boolean }
     const ok = await submitWashbayLog(buildBackfillClose(dirties, cleans), shiftDateStr(-1));
     // On success the optimistic update makes findPriorShiftLog match → this card
     // flips to the inherited line above on the next render.
-    if (!ok) setSaving(false);
+    if (!ok) { setSaving(false); return; }
+    // ⚠️ Only while the pill still holds last night. This card shows on mids too, and at 11:00 the pill carries the
+    // morning's real count: last night's numbers must never wipe it. No bay row (no signal): the close stands alone.
+    const pill = erin.bay;
+    if (!pill) return;
+    if (countUntouchedToday(pill)) await taps.setBoth(cleans, dirties);   // its own "Erin set to 7/3" + Undo
+    else show('The Erin pill already has today\'s count, so it was left as is.');
   };
 
   return (
@@ -136,6 +157,7 @@ export function OpeningLotCard({ openedToday = true }: { openedToday?: boolean }
       >
         {saving ? 'Saving…' : openedToday ? 'Log what you opened with' : 'Log last night’s close'}
       </button>
+      {noteBar}
     </section>
   );
 }

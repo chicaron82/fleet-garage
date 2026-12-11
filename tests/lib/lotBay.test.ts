@@ -3,7 +3,7 @@
 // stuck waiting at the airport"*); −1 is "used".
 import { describe, it, expect } from 'vitest';
 import {
-  BAY_STALE_MIN, bayFromInventory, bayFromRow, bayTapLine, clockOf, isBayStale, isCleansFix, usedToday, whenOf,
+  BAY_STALE_MIN, bayFromInventory, countUntouchedToday, bayFromRow, bayTapLine, clockOf, isBayStale, isCleansFix, usedToday, whenOf,
 } from '../../src/lib/lotBay';
 import { UNDO_MS } from '../../src/lib/lotLookout';
 import { businessDateOf } from '../../src/lib/shiftDay';
@@ -121,5 +121,28 @@ describe('whenOf', () => {
   it('a week or more: the date', () => {
     const iso = '2026-11-01T20:15:00Z';
     expect(whenOf(iso, sunday)).toBe(`Nov 1, ${clockOf(iso)}`);
+  });
+});
+
+// docs/ticket-walked-into-sets-the-pill.md: "what you walked into" sets the pill only while it still holds last night.
+describe('countUntouchedToday', () => {
+  const at = (h: number, m = 0, day = 11) => new Date(2026, 11, day, h, m).toISOString();   // local, any TZ
+  const now = new Date(2026, 11, 11, 6, 50);                                                 // his 06:45 open
+
+  it('last night\'s stamps (close at 23:10, a 02:30 straggler) leave it untouched', () => {
+    expect(countUntouchedToday({ cleansAt: at(23, 10, 10), dirtiesAt: at(2, 30) }, now)).toBe(true);
+  });
+
+  it('⭐ a stamp after the 04:00 cutover means the pill already moved today', () => {
+    expect(countUntouchedToday({ cleansAt: at(23, 10, 10), dirtiesAt: at(4, 0) }, now)).toBe(false);
+    expect(countUntouchedToday({ cleansAt: at(6, 49), dirtiesAt: at(23, 10, 10) }, now)).toBe(false);
+  });
+
+  it('a pill never counted is untouched', () => {
+    expect(countUntouchedToday({ cleansAt: null, dirtiesAt: null }, now)).toBe(true);
+  });
+
+  it('at 01:00 "today" is still last night\'s shift-day', () => {
+    expect(countUntouchedToday({ cleansAt: at(22, 0, 10), dirtiesAt: null }, new Date(2026, 11, 11, 1, 0))).toBe(false);
   });
 });

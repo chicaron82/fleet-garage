@@ -13,7 +13,7 @@
 //   • −1 is USED, not "sent up": *"Erin St and the Regent location can poach cleans"*.
 //   • The read-only view shows times, never initials: it is about the count, not about who is in the bay.
 import { UNDO_MS } from './lotLookout';
-import { businessDateOf } from './shiftDay';
+import { businessDateOf, shiftDateStr } from './shiftDay';
 
 export const BAY_STALE_MIN = 30;
 /** Mirrors DIRTIES_MAX in api/_lib/lotRequest.ts (the server refuses past it; the page says so first). */
@@ -36,6 +36,16 @@ export interface LotBay {
   breakKind?: BayPauseKind;
   /** His own line on Pulled away (migration 172); null = none. Means nothing without a pulled breakAt. */
   breakNote?: string | null;
+}
+
+/**
+ * Nothing has moved the count since this shift-day began: the pill still holds last night
+ * (docs/ticket-walked-into-sets-the-pill.md). My Day's "what you walked into" may set it only then; on a mid at 11:00
+ * the pill already carries the morning's real count, and last night's numbers must not wipe it.
+ */
+export function countUntouchedToday(bay: Pick<LotBay, 'cleansAt' | 'dirtiesAt'>, now: Date = new Date()): boolean {
+  const today = shiftDateStr(0, now);
+  return ![bay.cleansAt, bay.dirtiesAt].some(at => !!at && businessDateOf(at) === today);
 }
 
 /** Mirrors PAUSE_NOTE_MAX in api/_lib/lotRequest.ts and the column's check (migration 172). */

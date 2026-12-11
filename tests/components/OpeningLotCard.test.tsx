@@ -1,13 +1,28 @@
-import { describe, it, expect, vi } from 'vitest';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { render, screen, fireEvent, waitFor, act } from '@testing-library/react';
 import { OpeningLotCard } from '../../src/components/my-day/OpeningLotCard';
 
 // ⚠️⚠️ 69 CLEAN, 31 DIRTY — Aaron, 2026-09-08, walking into a full lot: *"that's a lot of carry over
 // from last night for the stepper."* A hundred taps on a ± control, all thumb, by a man with
 // arthritis. The ± are right for a nudge of one and wrong for the case this card exists to serve.
-vi.mock('../../src/context/WashbayContext', () => ({
-  useWashbayContext: () => ({ washbayLogs: [], submitWashbayLog: vi.fn() }),
+const { submit, setBoth, pill } = vi.hoisted(() => ({
+  submit: vi.fn(async (..._a: unknown[]) => true),
+  setBoth: vi.fn(async (..._a: unknown[]) => undefined),
+  pill: { bay: null as Record<string, unknown> | null },
 }));
+vi.mock('../../src/context/WashbayContext', () => ({
+  useWashbayContext: () => ({ washbayLogs: [], submitWashbayLog: submit }),
+}));
+vi.mock('../../src/context/AuthContext', () => ({ useAuth: () => ({ user: { id: 'u1', name: 'Aaron Sauddin' } }) }));
+vi.mock('../../src/hooks/useLotBay', () => ({
+  useLotBay: () => ({ bay: pill.bay, log: [], loaded: true, nowMs: Date.now(), setBay: vi.fn() }),
+}));
+vi.mock('../../src/hooks/useBayTaps', () => ({ useBayTapsSignedIn: () => ({ setBoth }) }));
+
+beforeEach(() => {
+  submit.mockReset(); submit.mockResolvedValue(true); setBoth.mockClear();
+  pill.bay = { cleans: 4, cleansAt: '2020-01-01T03:00:00Z', dirties: 2, dirtiesAt: '2020-01-01T03:00:00Z' };   // last night, long ago
+});
 
 const dirties = () => screen.getByLabelText('Dirties left in queue') as HTMLInputElement;
 
@@ -60,5 +75,44 @@ describe('OpeningLotCard — A then D', () => {
     render(<OpeningLotCard />);
     const cleans = screen.getByLabelText('Clean, not picked up');
     expect(cleans.compareDocumentPosition(dirties()) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+});
+
+// docs/ticket-walked-into-sets-the-pill.md. Aaron, 2026-12-11: *"could that also update the pill count once submitted so
+// i don't have to do update it there too?"*.
+describe('OpeningLotCard — what you walked into also sets the Erin pill', () => {
+  const log = async (c: string, d: string) => {
+    render(<OpeningLotCard />);
+    fireEvent.change(screen.getByLabelText('Clean, not picked up'), { target: { value: c } });
+    fireEvent.change(dirties(), { target: { value: d } });
+    await act(async () => { fireEvent.click(screen.getByRole('button', { name: /Log what you opened with/ })); });
+  };
+
+  it('⭐ the pill still holds last night: it is set to his numbers, cleans then dirties, after the close saves', async () => {
+    await log('7', '3');
+    expect(submit).toHaveBeenCalledOnce();
+    await waitFor(() => expect(setBoth).toHaveBeenCalledWith(7, 3));
+    expect(submit.mock.invocationCallOrder[0]).toBeLessThan(setBoth.mock.invocationCallOrder[0]);
+  });
+
+  it('⚠️ the pill already moved today (a mid at 11:00): left alone, and the card says so', async () => {
+    pill.bay = { cleans: 9, cleansAt: new Date().toISOString(), dirties: 5, dirtiesAt: '2020-01-01T03:00:00Z' };
+    await log('7', '3');
+    expect(submit).toHaveBeenCalledOnce();
+    expect(setBoth).not.toHaveBeenCalled();
+    expect(await screen.findByText(/already has today's count, so it was left as is/)).toBeInTheDocument();
+  });
+
+  it('a close that failed to save writes nothing to the pill', async () => {
+    submit.mockResolvedValue(false);
+    await log('7', '3');
+    expect(setBoth).not.toHaveBeenCalled();
+  });
+
+  it('no bay row (no signal): the close still saves, the pill is skipped', async () => {
+    pill.bay = null;
+    await log('7', '3');
+    expect(submit).toHaveBeenCalledOnce();
+    expect(setBoth).not.toHaveBeenCalled();
   });
 });
