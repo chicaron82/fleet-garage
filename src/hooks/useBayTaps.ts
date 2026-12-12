@@ -29,9 +29,11 @@ function useBayWriter(state: LotBayState, toast: BayToast, send: Send, by: strin
   // Quick taps answer out of order over a bad signal; only the newest tap's answer may set the number.
   const seq = useRef(0);
 
-  /** Show `next` at once, send `body`, keep the saved row. Returns the saved count, or null when it did not save. */
-  const write = useCallback(async (body: Record<string, unknown>, next: (b: LotBay, at: string) => LotBay): Promise<LotBay | null> => {
-    const before = state.bay;
+  /** Show `next` at once, send `body`, keep the saved row. Returns the saved count, or null when it did not save.
+   *  `base` overrides the render closure's `state.bay` for sequential writes (setBoth) so a failed second write rolls
+   *  back to what the first saved, not to stale pre-call state. */
+  const write = useCallback(async (body: Record<string, unknown>, next: (b: LotBay, at: string) => LotBay, base?: LotBay): Promise<LotBay | null> => {
+    const before = base ?? state.bay;
     if (!before) return null;
     const mine = ++seq.current;
     state.setBay(next(before, new Date().toISOString()));
@@ -127,16 +129,21 @@ function useBayWriter(state: LotBayState, toast: BayToast, send: Send, by: strin
   }, [state, write, by, toast, undoTo]);
 
   /**
-   * Both counts at once, from a closing inventory he just copied out (2026-10-23). A correction like `setCount`, never
-   * counted as used. One Undo puts both back: `bayUndo` restores the whole row, not just the field it names.
+   * Both counts at once, from a closing inventory he just copied out (2026-10-23) or My Day's morning walk-in
+   * (docs/ticket-walked-into-sets-the-pill.md). A correction like `setCount`, never counted as used. One Undo puts both
+   * back: `bayUndo` restores the whole row, not just the field it names.
+   *
+   * `stamp: true` (OpeningLotCard) writes both pools even when the numbers match last night's pill, refreshing today's
+   * "as of" timestamps so verified morning counts don't stay amber-stale. Default skips matching pools so re-copying a
+   * closing inventory stays quiet (docs/December/bug-washbay-setboth-stale-timestamp-and-rollback.md).
    */
-  const setBoth = useCallback(async (cleans: number, dirties: number) => {
+  const setBoth = useCallback(async (cleans: number, dirties: number, { stamp = false }: { stamp?: boolean } = {}) => {
     const before = state.bay;
-    if (!before || (before.cleans === cleans && before.dirties === dirties)) return;
+    if (!before || (!stamp && before.cleans === cleans && before.dirties === dirties)) return;
     const next = (b: LotBay, at: string): LotBay => ({ ...b, cleans, cleansBy: by, cleansAt: at, dirties, dirtiesBy: by, dirtiesAt: at });
     let left: LotBay = before;
-    if (before.cleans !== cleans) { const s = await write({ action: 'cleansSet', count: cleans }, next); if (!s) return; left = s; }
-    if (before.dirties !== dirties) { const s = await write({ action: 'dirties', count: dirties }, next); if (!s) return; left = s; }
+    if (stamp || before.cleans !== cleans) { const s = await write({ action: 'cleansSet', count: cleans }, next, left); if (!s) return; left = s; }
+    if (stamp || before.dirties !== dirties) { const s = await write({ action: 'dirties', count: dirties }, next, left); if (!s) return; left = s; }
     toast(`Erin set to ${cleans}/${dirties}`, undoTo(before, 'cleans', left));
   }, [state, write, by, toast, undoTo]);
 

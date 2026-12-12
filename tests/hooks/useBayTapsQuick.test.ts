@@ -6,10 +6,12 @@ import type { LotBay } from '../../src/lib/lotBay';
 
 const sent: Record<string, unknown>[] = [];
 let reply: (body: Record<string, unknown>) => Record<string, unknown>;
+let failOn: ((body: Record<string, unknown>) => boolean) | null = null;
 vi.mock('../../src/hooks/useLotPin', () => ({
   postLot: vi.fn(),
   postLotSignedIn: vi.fn(async (body: Record<string, unknown>) => {
     sent.push(body);
+    if (failOn?.(body)) return { ok: false, status: 500, json: {}, error: 'No signal.' };
     return { ok: true, status: 200, json: { bay: reply(body) } };
   }),
 }));
@@ -26,10 +28,10 @@ function setup() {
   const notes: { msg: string; undo?: () => void }[] = [];
   const state = { bay, log: [], loaded: true, nowMs: Date.now(), setBay: vi.fn() };
   const { result } = renderHook(() => useBayTapsSignedIn(state, (msg, undo) => notes.push({ msg, undo }), 'AS'));
-  return { result, notes };
+  return { result, notes, state };
 }
 
-beforeEach(() => { sent.length = 0; });
+beforeEach(() => { sent.length = 0; failOn = null; });
 
 describe('useBayTapsSignedIn — quick taps', () => {
   it('⭐ +1 says the counts and nothing else (no slip lecture): both, since a clean takes a dirty', async () => {
@@ -97,5 +99,33 @@ describe('useBayTapsSignedIn — quick taps', () => {
     await act(() => result.current.stepDirties(1));
     expect(sent[0]).toMatchObject({ action: 'dirtiesStep', delta: 1 });
     expect(notes[0].msg).toBe('4 dirties');
+  });
+
+  // docs/bug-washbay-setboth-stale-timestamp-and-rollback.md
+  it('⭐ setBoth with { stamp: true } refreshes both timestamps even when morning counts match last night', async () => {
+    reply = b => (b.action === 'cleansSet' ? row({ cleans: b.count as number }) : row({ dirties: b.count as number }));
+    const { result, notes } = setup();
+    await act(async () => { await result.current.setBoth(9, 3, { stamp: true }); });
+    expect(sent.map(s => s.action)).toEqual(['cleansSet', 'dirties']);
+    expect(notes[0].msg).toBe('Erin set to 9/3');
+    expect(notes[0].undo).toBeTypeOf('function');
+  });
+
+  it('setBoth without { stamp: true } stays quiet on an identical closing-inventory re-copy', async () => {
+    reply = () => row({});
+    const { result, notes } = setup();
+    await act(async () => { await result.current.setBoth(9, 3); });
+    expect(sent).toEqual([]);
+    expect(notes).toEqual([]);
+  });
+
+  it('⭐ setBoth rolls back to the saved cleans (not stale pre-call state) if the second write fails', async () => {
+    reply = b => row({ cleans: b.count as number, dirties: 3 });
+    failOn = b => b.action === 'dirties';
+    const { result, state, notes } = setup();
+    await act(async () => { await result.current.setBoth(7, 5); });
+    expect(sent.map(s => s.action)).toEqual(['cleansSet', 'dirties']);
+    expect(state.setBay).toHaveBeenLastCalledWith(expect.objectContaining({ cleans: 7, dirties: 3 }));
+    expect(notes.map(n => n.msg)).toEqual(['No signal.']);
   });
 });

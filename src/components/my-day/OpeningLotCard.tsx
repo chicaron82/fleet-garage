@@ -132,7 +132,7 @@ export function OpeningLotCard({ openedToday = true }: { openedToday?: boolean }
     // morning's real count: last night's numbers must never wipe it. No bay row (no signal): the close stands alone.
     const pill = erin.bay;
     if (!pill) return;
-    if (countUntouchedToday(pill)) await taps.setBoth(cleans, dirties);   // its own "Erin set to 7/3" + Undo
+    if (countUntouchedToday(pill)) await taps.setBoth(cleans, dirties, { stamp: true });   // its own "Erin set to 7/3" + Undo
     else show('The Erin pill already has today\'s count, so it was left as is.');
   };
 

@@ -91,7 +91,7 @@ describe('OpeningLotCard — what you walked into also sets the Erin pill', () =
   it('⭐ the pill still holds last night: it is set to his numbers, cleans then dirties, after the close saves', async () => {
     await log('7', '3');
     expect(submit).toHaveBeenCalledOnce();
-    await waitFor(() => expect(setBoth).toHaveBeenCalledWith(7, 3));
+    await waitFor(() => expect(setBoth).toHaveBeenCalledWith(7, 3, { stamp: true }));
     expect(submit.mock.invocationCallOrder[0]).toBeLessThan(setBoth.mock.invocationCallOrder[0]);
   });
 
