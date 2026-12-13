@@ -30,6 +30,37 @@ describe('useHoldsWorklist — sale cars behind a checkbox', () => {
   it('⭐ a search still finds a sale car with the box unticked', () => {
     expect(run({ search: 'SALE1' }).filtered.map(v => v.id)).toEqual(['SALE1']);
   });
+
+  it('⭐ hides a HELD car carrying an ACTIVE sale_car hold when unticked, counts it, and shows it when ticked', () => {
+    const tesla = car('TESLA1', 'HELD');
+    const auctionReleased = car('AUCT1', 'HELD');
+    const vehicles = [...fleet, tesla, auctionReleased];
+    const mkHold = (id: string, vehicleId: string, status: string, holdTypes: string[]) => ({
+      id, vehicleId, status, holdTypes, resolvedTypes: [],
+      damageDescription: '', damageZones: [], flaggedAt: '2026-12-10T16:00:00Z',
+    }) as unknown as import('../../src/types').Hold;
+    const holds = [
+      mkHold('h1', 'TESLA1', 'ACTIVE', ['damage']),
+      mkHold('h2', 'TESLA1', 'ACTIVE', ['sale_car']),
+      // Released sale hold on a HELD car: NOT an active sale car on the worklist!
+      mkHold('h3', 'AUCT1', 'ACTIVE', ['damage']),
+      mkHold('h4', 'AUCT1', 'RELEASED', ['sale_car']),
+    ];
+
+    const unticked = run({ vehicles, holds, showSaleCars: false });
+    expect(unticked.filtered.map(v => v.id).sort()).toEqual(['AUCT1', 'HELD1']);
+    expect(unticked.saleCarCount).toBe(3); // SALE1, SALE2, TESLA1 (NOT AUCT1)
+
+    const ticked = run({ vehicles, holds, showSaleCars: true });
+    expect(ticked.filtered.map(v => v.id).sort()).toEqual(['AUCT1', 'HELD1', 'SALE1', 'SALE2', 'TESLA1']);
+
+    // Search still finds the hidden HELD+sale_car vehicle while unticked.
+    expect(run({ vehicles, holds, showSaleCars: false, search: 'TESLA1' }).filtered.map(v => v.id)).toEqual(['TESLA1']);
+
+    // Isolating sale cars shows ONLY the 3 active sale cars cleanly.
+    const onlySale = run({ vehicles, holds, showSaleCars: true, onlySaleCars: true });
+    expect(onlySale.filtered.map(v => v.id).sort()).toEqual(['SALE1', 'SALE2', 'TESLA1']);
+  });
 });
 
 // docs/ticket-holds-filter-pills.md — Aaron, 2026-09-30: "pills to filter the most flagged ones".

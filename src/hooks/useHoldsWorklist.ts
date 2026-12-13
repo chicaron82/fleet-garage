@@ -40,12 +40,19 @@ export function useHoldsWorklist(input: {
   search: string;
   activeStatusFilter: VehicleStatus | null;
   currentPage: number;
-  /** Include SALE_CAR vehicles in the default list (the Holds checkbox). A search finds them either way. */
+  /** Include sale-tagged cars in the default list (the Holds checkbox). A search finds them either way. */
   showSaleCars?: boolean;
+  /** When `showSaleCars` is ticked, isolate ONLY the sale-tagged cars so they don't scatter across work pages. */
+  onlySaleCars?: boolean;
   /** The selected filter pill, if any — narrows WITHIN the status filter, search and sale toggle. */
   activeKind?: HoldKind | null;
 }): HoldsWorklist {
-  const { vehicles, holds, archivedVehicles, search, activeStatusFilter, currentPage, showSaleCars = false, activeKind = null } = input;
+  const { vehicles, holds, archivedVehicles, search, activeStatusFilter, currentPage, showSaleCars = false, onlySaleCars = false, activeKind = null } = input;
+
+  /** Active sale tag — whether SALE_CAR is the car's derived status OR it sits beside an active damage/mechanical hold. */
+  const isSaleCar = (v: Vehicle) =>
+    v.status === 'SALE_CAR'
+    || holds.some(h => h.vehicleId === v.id && h.status === 'ACTIVE' && h.holdTypes.includes('sale_car'));
 
   const counts = {
     held:        vehicles.filter(v => v.status === 'HELD').length,
@@ -75,8 +82,10 @@ export function useHoldsWorklist(input: {
       if (activeStatusFilter !== null) return v.status === activeStatusFilter;
       // CLEAR vehicles drop off the default list — searchable, accessible via "Repaired" card
       if (v.status === 'CLEAR' && search === '') return false;
-      // Sale cars get the same deal, behind a checkbox (2026-09-10): they wait for an auction, not work.
-      if (v.status === 'SALE_CAR' && search === '' && !showSaleCars) return false;
+      // Sale cars get the same deal, behind a checkbox (2026-09-10 / 2026-12-11): any car carrying an ACTIVE
+      // sale_car hold waits for auction, not work — even when an older damage hold keeps its status HELD.
+      if (isSaleCar(v) && search === '' && !showSaleCars) return false;
+      if (onlySaleCars && showSaleCars && search === '' && !isSaleCar(v)) return false;
       return true;
     })
     .sort((a, b) => vehicleLatestActivity(b.id) - vehicleLatestActivity(a.id));
@@ -111,7 +120,9 @@ export function useHoldsWorklist(input: {
     (activeKind ? holds.find(h => h.vehicleId === vehicleId && kindsOfHold(h).includes(activeKind)) : undefined)
     ?? displayHoldFor(holds, vehicleId, status, holdLatestActivity);
 
-  const saleCarCount = vehicles.filter(v => v.status === 'SALE_CAR').length;
+  const saleCarCount = vehicles.filter(v =>
+    v.status !== 'OUT_ON_EXCEPTION' && v.status !== 'AUCTION_SHORT_TERM' && isSaleCar(v)
+  ).length;
 
   return { counts, filtered, paginatedVehicles, totalPages, noMatch, archivedMatchCount, saleCarCount, kindPills: pills, getDisplayHold };
 }

@@ -7,7 +7,6 @@ import { useVehicleHoldContext } from '../../context/VehicleHoldContext';
 import { usePreferences } from '../../context/PreferencesContext';
 import { useBackfillOnScan } from '../../hooks/useBackfillOnScan';
 import { canRelease } from '../../types';
-import { hapticLight } from '../../lib/haptics';
 import type { Vehicle, VehicleStatus } from '../../types';
 import { useUserResolver } from '../../hooks/useUserResolver';
 import { useBarcodeInterceptor } from '../../hooks/useBarcodeInterceptor';
@@ -20,6 +19,7 @@ import { PendingApprovalsSection } from '../my-shift/PendingApprovalsSection';
 import { StaleHoldsAlert } from './StaleHoldsAlert';
 import { HiddenHoldsAlert } from './HiddenHoldsAlert';
 import { HoldKindPills } from './HoldKindPills';
+import { SaleCarsToggle } from '../holds/SaleCarsToggle';
 import type { HoldKind } from '../../lib/holdKinds';
 import { BarcodeToast } from '../shared/BarcodeToast';
 import { PendingVehicleSheet } from '../shared/PendingVehicleSheet';
@@ -128,9 +128,14 @@ export function HoldsView({ onSelectVehicle, onRegisterAndFlag, onOpenZoneBackfi
     onUnrecognized: handleBarcodeUnrecognized,
   });
 
+  const [onlySaleCars, setOnlySaleCars] = useState(false);
+
   // Which cars the board shows, in what order, on which page — all derived, never captured.
   const { counts, filtered, paginatedVehicles, totalPages, noMatch, archivedMatchCount, saleCarCount, kindPills, getDisplayHold } =
-    useHoldsWorklist({ vehicles, holds, archivedVehicles, search, activeStatusFilter, currentPage, showSaleCars: prefs.showSaleCars, activeKind });
+    useHoldsWorklist({
+      vehicles, holds, archivedVehicles, search, activeStatusFilter, currentPage,
+      showSaleCars: prefs.showSaleCars, onlySaleCars: prefs.showSaleCars && onlySaleCars, activeKind,
+    });
 
   const { getName } = useUserResolver();
 
@@ -246,21 +251,17 @@ export function HoldsView({ onSelectVehicle, onRegisterAndFlag, onOpenZoneBackfi
             are pulling sale cars again, and 23 of them sat in this list among cars that need work.
             Unticked hides them; a search still finds them (the deal CLEAR cars already get). The
             count is always shown so a hidden car is never a forgotten one. Remembered per user. */}
-        {saleCarCount > 0 && (
-          <label className="-mt-2 flex items-center gap-2 py-1.5 text-xs text-gray-600 dark:text-gray-400 cursor-pointer select-none">
-            <input
-              type="checkbox"
-              checked={prefs.showSaleCars}
-              onChange={e => { hapticLight(); updatePref('showSaleCars', e.target.checked); setCurrentPage(1); }}
-              className="h-4 w-4 cursor-pointer accent-teal-600"
-            />
-            <span className="font-medium">Show sale cars</span>
-            <span className="rounded-full border border-teal-200 dark:border-teal-800/40 bg-teal-100 dark:bg-teal-900/30 px-1.5 py-0.5 text-[10px] font-bold tabular-nums text-teal-700 dark:text-teal-400">
-              🏷️ {saleCarCount}
-            </span>
-            {!prefs.showSaleCars && <span className="text-gray-400 dark:text-gray-500">hidden · still searchable</span>}
-          </label>
-        )}
+        <SaleCarsToggle
+          count={saleCarCount}
+          showSaleCars={prefs.showSaleCars}
+          onlySaleCars={onlySaleCars}
+          onToggleShow={checked => {
+            updatePref('showSaleCars', checked);
+            if (!checked) setOnlySaleCars(false);
+            setCurrentPage(1);
+          }}
+          onToggleOnly={() => { setOnlySaleCars(v => !v); setCurrentPage(1); }}
+        />
 
         <HoldKindPills pills={kindPills} active={activeKind} onSelect={k => { setActiveKind(k); setCurrentPage(1); }} />
 
