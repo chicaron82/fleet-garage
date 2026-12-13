@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { linkedOpenExceptionChain, collapseRepairable } from '../../src/lib/repairChains';
+import { linkedOpenExceptionChain, collapseRepairable, reHoldCandidates } from '../../src/lib/repairChains';
 
 interface H {
   id: string;
@@ -107,5 +107,45 @@ describe('collapseRepairable', () => {
     const b = openException('b', '2026-08-01T00:00:00Z', 'a');
     const rows = collapseRepairable([a, b], [a, b]);
     expect(rows.map(r => r.hold.id)).toEqual(['b']);
+  });
+});
+
+describe('reHoldCandidates — bug-rehold-copies-newest-not-open-exception', () => {
+  const repaired = (id: string, flaggedAt: string): H => ({
+    id, flaggedAt, linkedHoldId: null, status: 'REPAIRED', release: null,
+  });
+
+  it('⭐ LUR433 shape (open hail exception, newer bumper repaired) defaults to the open exception', () => {
+    const hail = openException('hail-jun', '2026-06-22T15:00:00Z');
+    const bumper = repaired('bumper-oct', '2026-10-02T15:00:00Z');
+    const pick = reHoldCandidates([bumper, hail]);
+    expect(pick.defaultSource?.id).toBe('hail-jun');
+    expect(pick.needsChoice).toBe(false);
+  });
+
+  it('⭐ two open exceptions → requires an explicit pick, never a silent guess', () => {
+    const hail = openException('hail', '2026-06-22T15:00:00Z');
+    const glass = openException('glass', '2026-08-10T15:00:00Z');
+    const oldRepaired = repaired('old', '2026-09-01T15:00:00Z');
+    const pick = reHoldCandidates([hail, glass, oldRepaired]);
+    expect(pick.defaultSource).toBeNull();
+    expect(pick.needsChoice).toBe(true);
+    expect(pick.choices.map(h => h.id)).toEqual(['glass', 'hail']);
+  });
+
+  it('only one earlier hold → defaults to it unchanged', () => {
+    const only = repaired('only', '2026-09-01T15:00:00Z');
+    const pick = reHoldCandidates([only]);
+    expect(pick.defaultSource?.id).toBe('only');
+    expect(pick.needsChoice).toBe(false);
+  });
+
+  it('no open exceptions with multiple earlier holds → requires an explicit pick across them', () => {
+    const a = repaired('a', '2026-07-01T15:00:00Z');
+    const b = repaired('b', '2026-10-01T15:00:00Z');
+    const pick = reHoldCandidates([a, b]);
+    expect(pick.defaultSource).toBeNull();
+    expect(pick.needsChoice).toBe(true);
+    expect(pick.choices.map(h => h.id)).toEqual(['b', 'a']);
   });
 });

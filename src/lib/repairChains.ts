@@ -28,8 +28,43 @@ interface LinkHold {
   release?: { releaseType: string; actualReturn?: string | null } | null;
 }
 
-const isOpenException = (h: LinkHold): boolean =>
+export const isOpenException = (h: LinkHold): boolean =>
   h.status === 'RELEASED' && h.release?.releaseType === 'EXCEPTION' && !h.release.actualReturn;
+
+export interface ReHoldSelection<T> {
+  /** All holds newest-first. */
+  sorted: T[];
+  /** The single unambiguous hold to re-hold from, or null when the operator must pick explicitly. */
+  defaultSource: T | null;
+  /** True when there are multiple open exceptions, or no open exceptions across multiple earlier holds. */
+  needsChoice: boolean;
+  /** The holds offered to pick from when `needsChoice` is true. */
+  choices: T[];
+}
+
+/**
+ * Which earlier hold a re-hold should copy and link to (docs/bug-rehold-copies-newest-not-open-exception.md).
+ *
+ * Defaults ONLY when there is one clear answer: a single open exception (even if a newer hold was later
+ * repaired), or a single earlier hold on the car. Multiple open exceptions — or multiple earlier holds with
+ * no open exception — always ask the operator to pick instead of guessing silently.
+ */
+export function reHoldCandidates<T extends LinkHold & { flaggedAt: string }>(
+  holds: readonly T[],
+): ReHoldSelection<T> {
+  const sorted = [...holds].sort((a, b) => new Date(b.flaggedAt).getTime() - new Date(a.flaggedAt).getTime());
+  const openExceptions = sorted.filter(isOpenException);
+  if (openExceptions.length === 1) {
+    return { sorted, defaultSource: openExceptions[0], needsChoice: false, choices: openExceptions };
+  }
+  if (openExceptions.length > 1) {
+    return { sorted, defaultSource: null, needsChoice: true, choices: openExceptions };
+  }
+  if (sorted.length === 1) {
+    return { sorted, defaultSource: sorted[0], needsChoice: false, choices: sorted };
+  }
+  return { sorted, defaultSource: null, needsChoice: sorted.length > 1, choices: sorted };
+}
 
 /**
  * Every earlier hold in `hold`'s link chain that still holds an OPEN exception, nearest first.
