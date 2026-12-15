@@ -17,6 +17,15 @@ describe('isStatDay', () => {
   it('recognises Christmas Day', () => {
     expect(isStatDay('2026-12-25')).toBe(true);
   });
+  // Not legislated in Manitoba, but Hertz pays it as a stat (Aaron, 2026-11-06 and 2026-12-15). A block import seeds
+  // shifts.is_stat from this calendar, so a missing day here becomes an unpaid stat on every row.
+  it('recognises Boxing Day, which Hertz pays as a stat', () => {
+    expect(isStatDay('2026-12-26')).toBe(true);
+    expect(isStatDay('2027-12-26')).toBe(true);
+  });
+  it('still treats Dec 27 as an ordinary day', () => {
+    expect(isStatDay('2026-12-27')).toBe(false);
+  });
   it('recognises Good Friday 2026 (Apr 3)', () => {
     expect(isStatDay('2026-04-03')).toBe(true);
   });
@@ -64,5 +73,8 @@ describe('getStatName', () => {
   });
   it('returns Thanksgiving name', () => {
     expect(getStatName('2026-10-12')).toBe('Thanksgiving');
+  });
+  it('returns Boxing Day name', () => {
+    expect(getStatName('2026-12-26')).toBe('Boxing Day');
   });
 });

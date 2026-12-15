@@ -1,5 +1,7 @@
-// ── Manitoba Statutory Holidays ───────────────────────────────────────────────
-// Federal + Manitoba-specific stats for Winnipeg location.
+// ── Stat Holidays, as Hertz Winnipeg pays them ────────────────────────────────
+// Manitoba's legislated stats PLUS the days Hertz pays as stat anyway (Terry Fox Day, Truth & Reconciliation,
+// Boxing Day). This is the PAY calendar: a block import seeds shifts.is_stat from it, so a day missing here is
+// an unpaid stat on every imported row (Boxing Day was, until 2026-12-15).
 // Floating holidays computed algorithmically — works for any year.
 
 function pad(n: number): string {
@@ -63,7 +65,8 @@ function buildStatMap(year: number): Map<string, string> {
   m.set(iso(year, 11, 11), 'Remembrance Day');
   m.set(iso(year, 12, 25), 'Christmas Day');
 
-  // Manitoba-specific fixed — none beyond federal
+  // Hertz-paid, not legislated in Manitoba (Aaron, 2026-11-06: "paid as stat last year as well")
+  m.set(iso(year, 12, 26), 'Boxing Day');
 
   // Floating
   m.set(nthMonday(3, 2, year),              'Louis Riel Day');       // 3rd Mon of Feb
