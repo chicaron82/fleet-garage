@@ -20,7 +20,15 @@ REF = 'gugxedtqvuhlwllyqpec'
 UA = 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0 Safari/537.36'
 
 
+# ⚠️ WINNIPEG IS UTC-5 YEAR-ROUND since 2026-11-01, and this Postgres still falls back to -6 for 'America/Winnipeg':
+# from midnight to 1 AM "today" came back as yesterday (found at R113, 2026-12-14; fq.py and bid_facts.py had the same trap).
+# Write (ts at time zone 'UTC') - interval '5 hours'. q() refuses the old form so it can't come back.
+TZ_TRAP = re.compile(r"at\s+time\s+zone\s+'(America/|[+-]\d)", re.I)
+
+
 def q(sql):
+    if TZ_TRAP.search(sql):
+        return {'_error': "refused: this Postgres gets Winnipeg's clock wrong; use (ts at time zone 'UTC') - interval '5 hours'"}
     req = urllib.request.Request(
         f'https://api.supabase.com/v1/projects/{REF}/database/query',
         data=json.dumps({'query': sql}).encode(),
@@ -48,7 +56,7 @@ sh = rows("""select to_char(s.date,'Dy Mon DD') d, s.shift_type,
      to_char(s.start_time,'HH24:MI') st, to_char(s.end_time,'HH24:MI') et
    from shifts s
    where s.user_id = '9f560505-ea86-4dcf-81d6-a9d960c9eae8'
-     and s.date >= (now() at time zone 'America/Winnipeg')::date
+     and s.date >= ((now() at time zone 'UTC') - interval '5 hours')::date
    order by s.date limit 5""")
 for r in sh:
     when = f"{r['st']}-{r['et']}" if r.get('st') else '—'
@@ -61,7 +69,7 @@ print("\n— ON TODAY (working, by role) —")
 roster = rows("""select p.role, count(distinct p.name) n,
      string_agg(distinct p.name, ', ' order by p.name) who
    from shifts s join profiles p on p.id::text = s.user_id::text
-   where s.date = (now() at time zone 'America/Winnipeg')::date
+   where s.date = ((now() at time zone 'UTC') - interval '5 hours')::date
      and s.shift_type not in ('day-off','pto','sick')
    group by p.role order by p.role""")
 roles = {r['role'] for r in roster}
